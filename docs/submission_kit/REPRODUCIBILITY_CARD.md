@@ -144,7 +144,7 @@ Verified production corpora (all enforcing `unified_18factory_strict_source_fact
 
 ## 5. `OpenDCAI/DataFlow-Agent` Patch Check
 
-Against a clean clone of `https://github.com/OpenDCAI/DataFlow-Agent` at verified commit `137ded4fd3dae5eed50fa54b64991c13c677b3e3`:
+Against a clean clone of `https://github.com/OpenDCAI/DataFlow-Agent` at verified commit `137ded4fd3dae5eed50fa54b64991c13c677b3e3` (submitted live as [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1)):
 
 ```bash
 git clone https://github.com/OpenDCAI/DataFlow-Agent /tmp/DataFlow-Agent

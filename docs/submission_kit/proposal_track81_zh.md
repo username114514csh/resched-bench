@@ -44,6 +44,6 @@
 
 ---
 
-## 三、收官待补项（诚实披露）
+## 三、上游跟进项（已提交）
 
-1. **上游 PR 推送与跟进**：向 `OpenDCAI/DataFlow-Agent` 推送上述 `4` 项修复补丁并跟进维护者审阅合入：`[TBD: 上游 PR 提交链接]`。
+1. **上游 PR 审阅跟进**：已向 `OpenDCAI/DataFlow-Agent` 提交上述 `4` 项修复补丁（`52/52` 回归全通过），持续跟进维护者审阅合入：https://github.com/OpenDCAI/DataFlow-Agent/pull/1。

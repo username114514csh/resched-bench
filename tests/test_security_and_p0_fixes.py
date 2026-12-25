@@ -702,5 +702,6 @@ def test_p0_5_dataflow_verl_compute_score_fails_closed_and_no_hardcoded_user_pat
         assert res["success"] is False
 
     runner_src = (ROOT / "resched_bench" / "agent_runner.py").read_text(encoding="utf-8")
-    assert "jojo1" not in runner_src
+    assert "/Users/" not in runner_src
+    assert "/home/" not in runner_src
     assert r"C:\Users" not in runner_src

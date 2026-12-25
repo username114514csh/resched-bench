@@ -250,7 +250,7 @@ Full checksums and upstream URLs are recorded in [data/DATA_SOURCES.md](../../da
 
 ## Ecosystem Alignment
 
-- **`OpenDCAI/DataFlow-Agent`** (`137ded4`): Duck-typed `SandboxClientABC` adapter plus `integrations/opendcai/dataflow_agent_fix.patch` fixing 4 verified upstream bugs (`52/52` pytest pass; see [upstream_bug_report_and_pr.md](../../integrations/opendcai/upstream_bug_report_and_pr.md)).
+- **`OpenDCAI/DataFlow-Agent`** (`137ded4`): Duck-typed `SandboxClientABC` adapter plus `integrations/opendcai/dataflow_agent_fix.patch` fixing 4 verified upstream bugs (`52/52` pytest pass; live PR [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1); see [upstream_bug_report_and_pr.md](../../integrations/opendcai/upstream_bug_report_and_pr.md)).
 - **`OpenDCAI/OmniaBench`** (`788fa16`): Stdlib exporter `integrations/opendcai/export_to_omnia_v2.py` mapping tasks to taxonomy `20061` (`Manufacturing > Production Supervisor`, `split="tob"`), rubrics, and Omnia 2.0 clean-control audits (see [omnia_v2_mapping.md](../../integrations/opendcai/omnia_v2_mapping.md)).
 
 ---
