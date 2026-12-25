@@ -1,0 +1,63 @@
+{
+  "split_policy": "unified_18factory_strict_source_factory_group_split",
+  "leakage_check_passed": true,
+  "train_factories": [
+    "abz5",
+    "ft06",
+    "la01",
+    "la02",
+    "la03",
+    "la04",
+    "la05",
+    "la07",
+    "la08",
+    "la09"
+  ],
+  "val_factories": [
+    "la06",
+    "orb01"
+  ],
+  "test_factories": [
+    "ft10",
+    "la10",
+    "mk01",
+    "mk02",
+    "mk03",
+    "orb02"
+  ],
+  "exported_sft_factories": {
+    "train": [
+      "abz5",
+      "ft06",
+      "la01",
+      "la02",
+      "la03",
+      "la04",
+      "la05",
+      "la07",
+      "la08",
+      "la09"
+    ],
+    "val": [],
+    "test": []
+  },
+  "exported_dpo_factories": {
+    "train": [
+      "abz5",
+      "ft06",
+      "la01",
+      "la02",
+      "la03",
+      "la04",
+      "la05",
+      "la07",
+      "la08",
+      "la09"
+    ],
+    "val": [],
+    "test": []
+  },
+  "source_manifest_path": "manifest_v4.json",
+  "source_manifest_sha256": "e73d89aa076f834923c51e87daea29c18429739724b2f8875216b05a53eb0657",
+  "tasks_dir_augmented_count": 0
+}

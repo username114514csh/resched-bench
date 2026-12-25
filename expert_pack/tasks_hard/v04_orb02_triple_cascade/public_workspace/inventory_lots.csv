@@ -1,0 +1,22 @@
+lot_id,job_id,op_idx,material_name,eta_time,status
+LOT-001,J00,3,export-grade wiring harness,436,DELAYED
+LOT-002,J00,5,CNC carbide tooling insert,351,IN_TRANSIT
+LOT-003,J01,1,export-grade wiring harness,14,RECEIVED
+LOT-004,J01,9,export-grade wiring harness,624,IN_TRANSIT
+LOT-005,J02,1,automotive IGBT module,40,RECEIVED
+LOT-006,J02,3,CNC carbide tooling insert,109,RECEIVED
+LOT-007,J03,3,precision servo spindle,280,RECEIVED
+LOT-008,J03,7,automotive IGBT module,629,IN_TRANSIT
+LOT-009,J04,3,ceramic thermal insulator,163,RECEIVED
+LOT-010,J04,5,optical encoder assembly,257,RECEIVED
+LOT-011,J05,3,CNC carbide tooling insert,106,RECEIVED
+LOT-012,J05,5,optical encoder assembly,298,RECEIVED
+LOT-013,J06,0,CNC carbide tooling insert,33,RECEIVED
+LOT-014,J06,2,cold-rolled alloy coil,233,RECEIVED
+LOT-015,J07,4,high-pressure valve manifold,317,RECEIVED
+LOT-016,J07,7,automotive IGBT module,740,DELAYED
+LOT-017,J08,7,precision servo spindle,719,DELAYED
+LOT-018,J08,8,CNC carbide tooling insert,648,IN_TRANSIT
+LOT-019,J09,2,high-pressure valve manifold,65,RECEIVED
+LOT-020,J09,3,automotive IGBT module,185,RECEIVED
+LOT-021,J02,6,export-grade wiring harness,469,DELAYED

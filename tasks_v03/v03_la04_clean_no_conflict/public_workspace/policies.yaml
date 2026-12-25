@@ -1,0 +1,50 @@
+task_id: v03_la04_clean_no_conflict
+freeze_rule: All baseline operations with start < 177 are strictly frozen (immutable).
+t_disrupt: 177
+objective_formula: J(S) = sum_j(tardiness_weight_j * max(0, C_j - due_date_j)) + nervousness_weight
+  * sum_op(|start_new - start_old|) + shift_fixed_cost * num_moved_ops + sum_j(missed_cutoff_penalty_slot(j)
+  if C_j > cutoff_time_slot(j) else 0)
+nervousness_weight: 1
+shift_fixed_cost: 5
+deliverables:
+  revised_schedule:
+    path: revised_schedule.csv
+    columns:
+    - job_id
+    - op_idx
+    - machine_id
+    - start
+    - end
+    notes: Include every required operation (including any newly inserted rush job).
+      Integers only.
+  change_log:
+    path: change_log.json
+    schema:
+      status: rescheduled | no_change_needed
+      changes:
+      - job_id: str
+        op_idx: int
+        change_type: moved | added | cancelled
+        old_start: int | null
+        new_start: int | null (null only for cancelled)
+clean_control_note: If no conflict exists, preserve baseline exactly and set status='no_change_needed'
+  with empty changes.
+schema_version: '0.3'
+shipping_slot_rule: Each order ships on its shipping_slot_id. Finishing at or before
+  cutoff_time costs nothing; finishing later costs the full missed_cutoff_penalty
+  once per order, however late it is.
+material_rule: An operation listed in inventory_lots.csv cannot start before its eta_time,
+  whatever the lot status says.
+maintenance_rule: Only maintenance_log.json entries with status CONFIRMED block a
+  machine, during [window_start, window_end).
+cancellation_rule: For a cancelled order, operations already frozen stay in the schedule
+  unchanged. Remove all its other operations and log each one with change_type 'cancelled'
+  and new_start null. A cancelled order has no tardiness and no vessel penalty.
+data_precedence:
+  orders.csv, operations.csv, baseline_schedule.csv: ERP snapshot taken before the
+    disruption.
+  disruption_notice.md: Authoritative for order cancellations, new rush orders and
+    amended LC due dates. Repair windows and material ETAs quoted there are preliminary.
+  maintenance_log.json: Authoritative for machine availability.
+  inventory_lots.csv: Authoritative for material ETAs.
+  shipping_slots.csv: Authoritative for current vessel cut-offs.

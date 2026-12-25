@@ -1,0 +1,6 @@
+[Qwen3-8B-SFT-v4] Loading /workspace/resched_npu/outputs_qwen3_8b/sft_merged (adapter=None) on npu:0 for 15 tasks...
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 4943.86it/s]
+[Qwen3-8B-SFT-v4] Model ready in 6.5s | agent_id=hf_npu/Qwen3-8B-SFT-v4
+[Qwen3-8B-SFT-v4] (1/15) v03_la06_export_rush_order: FAIL score=0.0 gap=None steps=6 froz=False cleanFA=False t=617.6s
+[Qwen3-8B-SFT-v4] (2/15) v03_la06_machine_breakdown: FAIL score=0.0 gap=None steps=4 froz=False cleanFA=False t=138.2s

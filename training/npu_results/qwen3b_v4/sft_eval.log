@@ -1,0 +1,52 @@
+[Qwen2.5-3B-SFT-v4] Loading /workspace/resched_npu/outputs_3b_v4/sft_merged (adapter=None) on npu:0 for 15 tasks...
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 8010.84it/s]
+[Qwen2.5-3B-SFT-v4] Model ready in 4.8s | agent_id=hf_npu/Qwen2.5-3B-SFT-v4
+[Qwen2.5-3B-SFT-v4] (1/15) v03_la06_export_rush_order: PASS score=0.9926864943929791 gap=0.4876 steps=10 froz=False cleanFA=False t=220.6s
+[Qwen2.5-3B-SFT-v4] (2/15) v03_la06_machine_breakdown: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=216.2s
+[Qwen2.5-3B-SFT-v4] (3/15) v03_orb01_compound_cascade: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=218.7s
+[Qwen2.5-3B-SFT-v4] (4/15) v03_orb01_order_scope_change: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=215.9s
+[Qwen2.5-3B-SFT-v4] (5/15) v03_ft10_clean_no_conflict: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=213.6s
+[Qwen2.5-3B-SFT-v4] (6/15) v03_ft10_machine_breakdown: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=216.1s
+[Qwen2.5-3B-SFT-v4] (7/15) v03_mk01_machine_breakdown: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=215.8s
+[Qwen2.5-3B-SFT-v4] (8/15) v03_mk01_order_scope_change: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=218.9s
+[Qwen2.5-3B-SFT-v4] (9/15) v04_la10_triple_cascade: PASS score=0.9486440677966101 gap=3.4237 steps=10 froz=False cleanFA=False t=224.9s
+[Qwen2.5-3B-SFT-v4] (10/15) v04_mk02_fjsp_clean_decoy: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=219.9s
+[Qwen2.5-3B-SFT-v4] (11/15) v04_mk02_fjsp_cliff_breakdown: PASS score=0.9953703703703703 gap=0.3086 steps=10 froz=False cleanFA=False t=223.2s
+[Qwen2.5-3B-SFT-v4] (12/15) v04_mk03_fjsp_routing_rush: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=226.2s
+[Qwen2.5-3B-SFT-v4] (13/15) v04_mk03_fjsp_triple_cascade: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=226.0s
+[Qwen2.5-3B-SFT-v4] (14/15) v04_orb02_cliff_scope_change: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=222.3s
+[Qwen2.5-3B-SFT-v4] (15/15) v04_orb02_triple_cascade: PASS score=0.9452783583507505 gap=3.6481 steps=10 froz=False cleanFA=False t=224.1s
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 15
+- **Failure Attribution Totals**: `none`=15, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=0
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-3B-SFT-v4` | 15 | 100.0% (15/15) | 0.0% | 0.9921 | 0.52% | 10.00 | 0.0% | 0.0% | 0 / 0 / 0 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_la06_export_rush_order` | **PASS** | 0.9927 | 2061 / 2051 | 0.49% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_la06_machine_breakdown` | **PASS** | 1.0000 | 2442 / 2442 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_orb01_compound_cascade` | **PASS** | 1.0000 | 3213 / 3213 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_orb01_order_scope_change` | **PASS** | 1.0000 | 588 / 588 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_ft10_clean_no_conflict` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 10 | no | no | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_ft10_machine_breakdown` | **PASS** | 1.0000 | 2540 / 2540 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_mk01_machine_breakdown` | **PASS** | 1.0000 | 207 / 207 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v03_mk01_order_scope_change` | **PASS** | 1.0000 | 14 / 14 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_la10_triple_cascade` | **PASS** | 0.9486 | 9153 / 8850 | 3.42% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_mk02_fjsp_clean_decoy` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 10 | no | no | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_mk02_fjsp_cliff_breakdown` | **PASS** | 0.9954 | 325 / 324 | 0.31% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_mk03_fjsp_routing_rush` | **PASS** | 1.0000 | 2469 / 2469 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_mk03_fjsp_triple_cascade` | **PASS** | 1.0000 | 3063 / 3178 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_orb02_cliff_scope_change` | **PASS** | 1.0000 | 5368 / 5368 | 0.00% | 10 | no | - | none |
+| `hf_npu/Qwen2.5-3B-SFT-v4` | `v04_orb02_triple_cascade` | **PASS** | 0.9453 | 10910 / 10526 | 3.65% | 10 | no | - | none |
+
+[Qwen2.5-3B-SFT-v4] Saved leaderboard -> /workspace/resched_npu/results_qwen3b_v4/sft_eval.json

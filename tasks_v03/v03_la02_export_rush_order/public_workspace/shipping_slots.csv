@@ -1,0 +1,10 @@
+slot_id,vessel_name,destination_region,cutoff_time,missed_cutoff_penalty
+SLOT-01,RB Aurora,ASEAN-Haiphong,368,98
+SLOT-02,RB Borealis,ASEAN-Haiphong,576,98
+SLOT-03,RB Cascade,EU-Hamburg,321,294
+SLOT-04,RB Dunlin,EU-Hamburg,586,294
+SLOT-05,RB Estuary,GCC-JebelAli,671,98
+SLOT-06,RB Fulmar,JP-Yokohama,701,294
+SLOT-07,RB Gannet,UK-Felixstowe,472,196
+SLOT-08,RB Heron,US-LongBeach,260,196
+SLOT-09,RB Isthmus,US-LongBeach,625,196

@@ -1,0 +1,56 @@
+{
+  "split_policy": "strict_source_factory_group_split",
+  "train_factories": [
+    "ft06"
+  ],
+  "heldout_factories": [
+    "la01",
+    "la02"
+  ],
+  "train_tasks": [
+    {
+      "task_id": "ft06_breakdown",
+      "factory_id": "ft06",
+      "scenario": "machine_breakdown",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "ft06_clean_control",
+      "factory_id": "ft06",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "ft06_export_rush",
+      "factory_id": "ft06",
+      "scenario": "export_rush_order",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "ft06_material_delay",
+      "factory_id": "ft06",
+      "scenario": "material_delay",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    }
+  ],
+  "heldout_tasks": [
+    {
+      "task_id": "la01_breakdown",
+      "factory_id": "la01",
+      "scenario": "machine_breakdown",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "la01_clean_control",
+      "factory_id": "la01",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "la02_machine_breakdown",
+      "factory_id": "la02",
+      "scenario": "machine_breakdown",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    }
+  ]
+}

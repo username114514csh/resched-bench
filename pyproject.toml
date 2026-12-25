@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resched-bench"
+version = "0.1.0"
+description = "Resettable, replayable, OR-Tools-verified export-manufacturing production disruption rescheduling workspace for Workspace2Dataset & Workspace2Bench (ModelScope AI Open 2027 Track 8.1)."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "ortools>=9.10",
+    "pandas>=2.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+resched-bench = "resched_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["resched_bench*"]

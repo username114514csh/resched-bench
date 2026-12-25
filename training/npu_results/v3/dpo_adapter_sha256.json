@@ -1,0 +1,43 @@
+{
+  "adapter_dir": "/workspace/resched_npu/outputs_v3/dpo_lora",
+  "file_count": 7,
+  "total_bytes": 334451683,
+  "aggregate_sha256": "5ad2bb285e09df3cdd2e0ac38c80443606a0e9664e999841f976019b28ab73a8",
+  "files": [
+    {
+      "path": "README.md",
+      "size_bytes": 5254,
+      "sha256": "b3986cfe26ed57a0e721b4629aea8c105cb694705709a200e653ebf1d036a264"
+    },
+    {
+      "path": "adapter_config.json",
+      "size_bytes": 1200,
+      "sha256": "aae53bc0d731f332d6c1ff339a6e0d2906e980600f201a587a911eaae90a57e9"
+    },
+    {
+      "path": "adapter_model.safetensors",
+      "size_bytes": 323014168,
+      "sha256": "ea3fe722b38ea8143e8c273440fb56907e4513f5bfe4f8f700136958da693473"
+    },
+    {
+      "path": "chat_template.jinja",
+      "size_bytes": 2507,
+      "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+    },
+    {
+      "path": "tokenizer.json",
+      "size_bytes": 11421892,
+      "sha256": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size_bytes": 693,
+      "sha256": "2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631"
+    },
+    {
+      "path": "training_args.bin",
+      "size_bytes": 5969,
+      "sha256": "8b6f59fb6c09c2b67fdfb20ebf27c7a287493d60cd4625d16197d086df412c69"
+    }
+  ]
+}

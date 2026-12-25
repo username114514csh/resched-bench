@@ -1,0 +1,75 @@
+{
+  "factory_id": "la10",
+  "status_legend": {
+    "CONFIRMED": "Binding. The machine is unavailable during [window_start, window_end).",
+    "SUPERSEDED": "Not binding. Replaced by a later entry.",
+    "CANCELLED": "Not binding. The work was called off.",
+    "COMPLETED": "Not binding. Historical record.",
+    "ADVISORY": "Not binding. Planning information only."
+  },
+  "entries": [
+    {
+      "entry_id": "MX-001",
+      "machine_id": "M0",
+      "window_start": -268,
+      "window_end": -201,
+      "status": "COMPLETED",
+      "logged_at": -268,
+      "note": "Prior scheduled lubrication, signed off."
+    },
+    {
+      "entry_id": "MX-002",
+      "machine_id": "M4",
+      "window_start": 1073,
+      "window_end": 1140,
+      "status": "CONFIRMED",
+      "logged_at": 0,
+      "note": "Post-horizon preventive inspection booked with OEM."
+    },
+    {
+      "entry_id": "MX-003",
+      "machine_id": "M3",
+      "window_start": 1207,
+      "window_end": 1274,
+      "status": "ADVISORY",
+      "logged_at": 0,
+      "note": "Tentative servo firmware audit; not confirmed."
+    },
+    {
+      "entry_id": "MX-004",
+      "machine_id": "M1",
+      "window_start": 468,
+      "window_end": 501,
+      "status": "SUPERSEDED",
+      "logged_at": 430,
+      "note": "Initial estimate."
+    },
+    {
+      "entry_id": "MX-005",
+      "machine_id": "M3",
+      "window_start": 548,
+      "window_end": 615,
+      "status": "CANCELLED",
+      "logged_at": 430,
+      "note": "Emergency thermal check cancelled after sensor recalibration."
+    },
+    {
+      "entry_id": "MX-006",
+      "machine_id": "M1",
+      "window_start": 468,
+      "window_end": 535,
+      "status": "CONFIRMED",
+      "logged_at": 431,
+      "note": "Confirmed drive-motor overhaul."
+    },
+    {
+      "entry_id": "MX-007",
+      "machine_id": "M2",
+      "window_start": 503,
+      "window_end": 560,
+      "status": "CONFIRMED",
+      "logged_at": 431,
+      "note": "Confirmed safety gate lockout."
+    }
+  ]
+}

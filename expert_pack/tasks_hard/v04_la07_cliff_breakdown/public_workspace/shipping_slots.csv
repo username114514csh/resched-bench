@@ -1,0 +1,14 @@
+slot_id,vessel_name,destination_region,cutoff_time,missed_cutoff_penalty
+SLOT-01,MV Pacific Sovereign,ASEAN-Haiphong,877,1512
+SLOT-02,MV Baltic Horizon,ASEAN-Haiphong,847,3024
+SLOT-03,MV Nordstar Express,EU-Hamburg,475,3024
+SLOT-04,MV Redsea Meridian,EU-Hamburg,786,1512
+SLOT-05,MV Aegean Vanguard,GCC-JebelAli,703,756
+SLOT-06,MV Tasman Clipper,GCC-JebelAli,906,2268
+SLOT-07,MV Coral Frontier,JP-Yokohama,271,2268
+SLOT-08,MV Celtic Monarch,JP-Yokohama,1020,756
+SLOT-09,MV Levant Trader,UK-Felixstowe,824,1512
+SLOT-10,MV Malacca Pioneer,UK-Felixstowe,856,3024
+SLOT-11,MV Adriatic Crest,US-LongBeach,470,2268
+SLOT-12,MV Solent Carrier,US-LongBeach,791,2268
+SLOT-13,MV Biscay Runner,US-LongBeach,1112,756

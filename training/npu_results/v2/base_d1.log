@@ -1,0 +1,36 @@
+[Qwen2.5-7B-Base] Loading /workspace/resched_npu/models/Qwen2.5-7B-Instruct (adapter=None) on npu:1 for 7 tasks...
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]Loading weights: 100%|██████████| 339/339 [00:00<00:00, 7060.24it/s]
+[Qwen2.5-7B-Base] Model ready in 8.0s | agent_id=hf_npu/Qwen2.5-7B-Base
+[Qwen2.5-7B-Base] (1/7) v04_la10_triple_cascade: FAIL score=0.0 gap=None steps=9 froz=False cleanFA=False t=66.7s
+[Qwen2.5-7B-Base] (2/7) v04_mk02_fjsp_clean_decoy: PASS score=1.0 gap=0.0 steps=10 froz=False cleanFA=False t=87.0s
+[Qwen2.5-7B-Base] (3/7) v04_mk02_fjsp_cliff_breakdown: FAIL score=0.0 gap=None steps=9 froz=False cleanFA=False t=53.7s
+[Qwen2.5-7B-Base] (4/7) v04_mk03_fjsp_routing_rush: FAIL score=0.0 gap=None steps=8 froz=False cleanFA=False t=98.8s
+[Qwen2.5-7B-Base] (5/7) v04_mk03_fjsp_triple_cascade: FAIL score=0.0 gap=None steps=10 froz=False cleanFA=False t=100.9s
+[Qwen2.5-7B-Base] (6/7) v04_orb02_cliff_scope_change: FAIL score=0.0 gap=None steps=8 froz=False cleanFA=False t=64.4s
+[Qwen2.5-7B-Base] (7/7) v04_orb02_triple_cascade: FAIL score=0.0 gap=None steps=5 froz=False cleanFA=False t=66.8s
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 7
+- **Failure Attribution Totals**: `none`=1, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=6
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-7B-Base` | 7 | 14.3% (1/7) | 0.0% | 0.1429 | 0.00% | 8.43 | 0.0% | 0.0% | 0 / 0 / 6 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_la10_triple_cascade` | **FAIL** | 0.0000 | N/A | N/A | 9 | no | - | agent_execution_error (json_format_error) |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_mk02_fjsp_clean_decoy` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 10 | no | no | none |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_mk02_fjsp_cliff_breakdown` | **FAIL** | 0.0000 | N/A | N/A | 9 | no | - | agent_execution_error (hard_constraint_violation) |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_mk03_fjsp_routing_rush` | **FAIL** | 0.0000 | N/A | N/A | 8 | no | - | agent_execution_error (hard_constraint_violation) |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_mk03_fjsp_triple_cascade` | **FAIL** | 0.0000 | N/A | N/A | 10 | no | - | agent_execution_error (hard_constraint_violation) |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_orb02_cliff_scope_change` | **FAIL** | 0.0000 | N/A | N/A | 8 | no | - | agent_execution_error (hard_constraint_violation) |
+| `hf_npu/Qwen2.5-7B-Base` | `v04_orb02_triple_cascade` | **FAIL** | 0.0000 | N/A | N/A | 5 | no | - | agent_execution_error (json_format_error) |
+
+[Qwen2.5-7B-Base] Saved leaderboard -> /workspace/resched_npu/results/base_d1.json

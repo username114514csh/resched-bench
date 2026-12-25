@@ -1,0 +1,126 @@
+# ReschedBench DPO LoRA Configuration — Qwen3-8B
+# Uses implicit frozen PEFT reference model (ref_model: null) and non-thinking JSON schema.
+# Portable across HiDevLab Ascend 910B/910C (NPU) and NVIDIA CUDA (1x or 8x GPU).
+
+pipeline: dpo
+task: reschedbench_track81
+schema_version: "1.0"
+
+model:
+  family: qwen3
+  name: Qwen3-8B
+  hf_repo_id: Qwen/Qwen3-8B
+  modelscope_id: Qwen/Qwen3-8B
+  init_sft_adapter: training/outputs/sft_qwen3_8b_lora
+  ref_model: null  # Implicit frozen base/merged SFT reference model under PEFT LoRA
+  torch_dtype: bfloat16
+  trust_remote_code: false
+  chat_template_kwargs:
+    enable_thinking: false
+
+data:
+  ms_swift_train_file: training/prepared_data/ms_swift/dpo_train.jsonl
+  ms_swift_val_file: training/prepared_data/ms_swift/dpo_val.jsonl
+  trl_train_file: training/prepared_data/trl/dpo_train.jsonl
+  trl_val_file: training/prepared_data/trl/dpo_val.jsonl
+  llamafactory_dataset_name: reschedbench_dpo_train
+  split_audit_manifest: training/prepared_data/split_audit_manifest.json
+  max_length: 16384  # Use 8192 on 24-40GB GPUs
+  max_prompt_length: 10240
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  bias: none
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  output_dir: training/outputs/dpo_qwen3_8b_lora
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 1.5e-5
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.10
+  max_grad_norm: 1.0
+  beta: 0.1
+  loss_type: sigmoid
+  rpo_alpha: 0.0  # Set to 0.5 optionally to stabilize long multi-turn tool-call syntax
+  bf16: true
+  fp16: false
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  optim: adamw_torch
+  logging_steps: 5
+  save_strategy: epoch
+  save_total_limit: 2
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  seed: 42
+  data_seed: 42
+  dataloader_num_workers: 2
+  report_to: none
+
+ms_swift:
+  cli_command: rlhf
+  rlhf_type: dpo
+  beta: 0.1
+  rpo_alpha: 0.0
+  train_type: lora
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules: all-linear
+  torch_dtype: bfloat16
+  max_length: 16384
+  attn_impl: sdpa
+  gradient_checkpointing: true
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.10
+  learning_rate: 1.5e-5
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  save_only_model: true
+  seed: 42
+  data_seed: 42
+
+trl:
+  trainer: DPOTrainer
+  config_class: DPOConfig
+  beta: 0.1
+  loss_type: sigmoid
+  max_length: 16384
+  max_prompt_length: 10240
+  precompute_ref_log_probs: false
+  bf16: true
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.10
+  learning_rate: 1.5e-5
+  seed: 42
+  data_seed: 42
+
+hardware:
+  device: auto
+  attn_implementation_cuda: sdpa
+  attn_implementation_npu: sdpa
+  distributed_backend_cuda: nccl
+  distributed_backend_npu: hccl
+  deterministic: true
+  zero_torch_npu_lockin: true
+  export_safetensors: true

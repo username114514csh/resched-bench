@@ -1,0 +1,86 @@
+[
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100000,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100001,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100002,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100003,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100004,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100005,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  },
+  {
+    "route": "omnia_v2_proactive_solver",
+    "global_id": 2100006,
+    "split": "tob",
+    "taxonomy_id": 20061,
+    "domain_l1_en": "Manufacturing",
+    "domain_l1_zh": "制造业",
+    "domain_l2_en": "Production Supervisor",
+    "domain_l2_zh": "生产主管",
+    "domain_path_en": "Manufacturing > Production Supervisor",
+    "domain_path_zh": "制造业->生产主管"
+  }
+]

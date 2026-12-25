@@ -1,0 +1,990 @@
+diff --git a/dataflow_agent/generate/agent_explore_generator.py b/dataflow_agent/generate/agent_explore_generator.py
+index ae7954c..a2b5657 100644
+--- a/dataflow_agent/generate/agent_explore_generator.py
++++ b/dataflow_agent/generate/agent_explore_generator.py
+@@ -23,7 +23,7 @@ from __future__ import annotations
+ import json
+ import re
+ from concurrent.futures import ThreadPoolExecutor, as_completed
+-from typing import Any, Dict, List, Optional
++from typing import Any, Callable, Dict, List, Optional, Tuple
+ 
+ import pandas as pd
+ 
+@@ -84,6 +84,14 @@ class AgentExploreGenerator(OperatorABC):
+             before feeding it back into context (guards the context window).
+         validate_tool_names: Reject tool calls not in the sandbox's catalog,
+             recording them as ``invalid_tool`` steps so the agent self-corrects.
++        verifier: Optional callable invoked on terminal actions (``finish`` or
++            ``ToolResult.is_final``) BEFORE session teardown:
++            ``verifier(task=..., final_answer=..., steps=..., sandbox=..., worker_id=...)``
++            returning ``bool`` or ``{"passed": bool, ...}``.
++        require_verification: When True, calling ``finish`` never marks
++            ``success=True`` unless ``verifier`` or ``sandbox.verify()``
++            returns an explicit passing verdict. Defaults to False for backward
++            compatibility.
+     """
+ 
+     def __init__(
+@@ -97,6 +105,8 @@ class AgentExploreGenerator(OperatorABC):
+         include_tool_catalog: bool = True,
+         max_observation_chars: int = 8000,
+         validate_tool_names: bool = True,
++        verifier: Optional[Callable[..., Any]] = None,
++        require_verification: bool = False,
+     ):
+         self.logger = get_logger()
+         self.llm_serving = llm_serving
+@@ -116,6 +126,8 @@ class AgentExploreGenerator(OperatorABC):
+         # advertised catalog (recorded as an invalid_tool step instead of being
+         # blindly forwarded). Disable if you advertise tools out-of-band.
+         self.validate_tool_names = validate_tool_names
++        self.verifier = verifier
++        self.require_verification = require_verification
+ 
+     @staticmethod
+     def get_desc(lang: str = "zh"):
+@@ -152,35 +164,127 @@ class AgentExploreGenerator(OperatorABC):
+     def _extract_json(text: str) -> Optional[Dict[str, Any]]:
+         """Best-effort extraction of a single JSON action object from LLM text.
+ 
+-        Handles bare JSON, ```json fenced blocks, and trailing prose by
+-        scanning for the first balanced ``{...}`` object.
++        Handles bare JSON, ```json fenced blocks, braces embedded inside JSON
++        string literals (e.g. code/JSON payloads in ``write_file``), and
++        trailing prose via :meth:`json.JSONDecoder.raw_decode`.
+         """
+         if not text:
+             return None
+-        # strip markdown fences if present
+-        fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+-        candidate = fenced.group(1) if fenced else None
+-        if candidate is None:
+-            # find first balanced brace block
+-            start = text.find("{")
++        decoder = json.JSONDecoder()
++        for m in re.finditer(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL):
++            block = m.group(1).strip()
++            start = block.find("{")
++            if start != -1:
++                try:
++                    obj, _ = decoder.raw_decode(block, start)
++                    if isinstance(obj, dict):
++                        return obj
++                except json.JSONDecodeError:
++                    pass
++        pos = 0
++        while True:
++            start = text.find("{", pos)
+             if start == -1:
+                 return None
+-            depth = 0
+-            for i in range(start, len(text)):
+-                if text[i] == "{":
+-                    depth += 1
+-                elif text[i] == "}":
+-                    depth -= 1
+-                    if depth == 0:
+-                        candidate = text[start : i + 1]
+-                        break
+-        if candidate is None:
+-            return None
+-        try:
+-            obj = json.loads(candidate)
+-            return obj if isinstance(obj, dict) else None
+-        except json.JSONDecodeError:
++            try:
++                obj, _ = decoder.raw_decode(text, start)
++                if isinstance(obj, dict):
++                    return obj
++            except json.JSONDecodeError:
++                pass
++            pos = start + 1
++
++    @staticmethod
++    def _normalize_verdict(raw: Any, source: str) -> Optional[Dict[str, Any]]:
++        """Normalize a verifier return value (bool or dict) into a verdict dict."""
++        if raw is None:
+             return None
++        if isinstance(raw, bool):
++            return {"passed": raw, "source": source}
++        if isinstance(raw, dict):
++            verdict = dict(raw)
++            if "passed" in verdict:
++                verdict["passed"] = bool(verdict["passed"])
++            elif "success" in verdict:
++                verdict["passed"] = bool(verdict["success"])
++            else:
++                verdict["passed"] = False
++            verdict.setdefault("source", source)
++            return verdict
++        return {"passed": bool(raw), "source": source, "raw": raw}
++
++    def _verify_terminal(
++        self,
++        task: str,
++        final_answer: Any,
++        steps: List[Dict[str, Any]],
++        worker_id: Optional[str],
++        *,
++        tool_ok: bool = True,
++    ) -> Tuple[bool, Optional[Dict[str, Any]]]:
++        """Evaluate terminal success BEFORE session teardown / branch rollback.
++
++        Resolution order:
++        1. Failed terminal tool call (``tool_ok=False``) -> ``success=False``.
++        2. Explicit ``self.verifier`` callback (if configured).
++        3. ``self.sandbox.verify(...)`` hook (if non-None).
++        4. If ``require_verification=True`` and neither returned a verdict ->
++           ``success=False`` (prevents unverified ``finish`` reward hacking).
++        5. Otherwise preserve legacy ``success=True`` behavior.
++        """
++        if not tool_ok:
++            return False, {
++                "passed": False,
++                "source": "tool_error",
++                "reason": "terminal_tool_failed",
++            }
++
++        if self.verifier is not None:
++            try:
++                raw = self.verifier(
++                    task=task,
++                    final_answer=final_answer,
++                    steps=steps,
++                    sandbox=self.sandbox,
++                    worker_id=worker_id,
++                )
++                verdict = self._normalize_verdict(raw, "verifier")
++            except Exception as exc:  # noqa: BLE001
++                self.logger.warning(f"[AgentExploreGenerator] verifier failed: {exc}")
++                verdict = {
++                    "passed": False,
++                    "source": "verifier",
++                    "error": f"{type(exc).__name__}: {exc}",
++                }
++            if verdict is not None:
++                return bool(verdict["passed"]), verdict
++
++        if self.sandbox is not None and hasattr(self.sandbox, "verify"):
++            try:
++                raw = self.sandbox.verify(
++                    self.domain,
++                    worker_id=worker_id,
++                    final_answer=final_answer,
++                    steps=steps,
++                )
++                verdict = self._normalize_verdict(raw, "sandbox.verify")
++            except Exception as exc:  # noqa: BLE001
++                self.logger.warning(f"[AgentExploreGenerator] sandbox.verify failed: {exc}")
++                verdict = {
++                    "passed": False,
++                    "source": "sandbox.verify",
++                    "error": f"{type(exc).__name__}: {exc}",
++                }
++            if verdict is not None:
++                return bool(verdict["passed"]), verdict
++
++        if self.require_verification:
++            return False, {
++                "passed": False,
++                "source": "require_verification",
++                "reason": "no_verifier_configured",
++            }
++        return True, None
+ 
+     def _list_tools(self) -> List["ToolSchema"]:
+         """Fetch the sandbox tool catalog, degrading to [] on failure."""
+@@ -240,6 +344,7 @@ class AgentExploreGenerator(OperatorABC):
+         steps: List[Dict[str, Any]] = []
+         final_answer: Optional[str] = None
+         success = False
++        verification: Optional[Dict[str, Any]] = None
+         # running conversation context fed back to the LLM each turn
+         history = f"Task: {task}\n"
+ 
+@@ -274,12 +379,14 @@ class AgentExploreGenerator(OperatorABC):
+ 
+                 if tool == _FINISH_TOOL:
+                     final_answer = args.get("answer")
+-                    success = True
+                     steps.append({
+                         "thought": thought,
+                         "action": {"tool": tool, "args": args},
+                         "observation": {"answer": final_answer},
+                     })
++                    success, verification = self._verify_terminal(
++                        task, final_answer, steps, worker_id
++                    )
+                     break
+ 
+                 # Reject hallucinated tool names instead of forwarding them to
+@@ -318,19 +425,27 @@ class AgentExploreGenerator(OperatorABC):
+                     f"\nobservation: {obs_str}"
+                 )
+                 if result.is_final:
+-                    success = True
++                    if (final_answer is None and isinstance(result.observation, dict)
++                            and "answer" in result.observation):
++                        final_answer = result.observation.get("answer")
++                    success, verification = self._verify_terminal(
++                        task, final_answer, steps, worker_id, tool_ok=result.ok
++                    )
+                     break
+         finally:
+             if session_id is not None:
+                 self.sandbox.destroy_session(self.domain, worker_id=worker_id)
+ 
+-        return {
++        trajectory = {
+             "task": task,
+             "steps": steps,
+             "final_answer": final_answer,
+             "num_steps": len(steps),
+             "success": success,
+         }
++        if verification is not None:
++            trajectory["verification"] = verification
++        return trajectory
+ 
+     # ------------------------------------------------------------------ #
+     # operator entrypoint
+diff --git a/dataflow_agent/generate/agent_explore_tree_generator.py b/dataflow_agent/generate/agent_explore_tree_generator.py
+index b3c770f..723c5ef 100644
+--- a/dataflow_agent/generate/agent_explore_tree_generator.py
++++ b/dataflow_agent/generate/agent_explore_tree_generator.py
+@@ -32,7 +32,7 @@ from __future__ import annotations
+ 
+ import json
+ from concurrent.futures import ThreadPoolExecutor, as_completed
+-from typing import Any, Dict, List, Optional, Tuple
++from typing import Any, Callable, Dict, List, Optional, Tuple
+ 
+ import pandas as pd
+ 
+@@ -84,6 +84,8 @@ class AgentExploreTreeGenerator(OperatorABC):
+         dedup_actions: bool = True,
+         depth_threshold: Optional[int] = None,
+         system_prompt: Optional[str] = None,
++        verifier: Optional[Callable[..., Any]] = None,
++        require_verification: bool = False,
+     ):
+         self.logger = get_logger()
+         self.llm_serving = llm_serving
+@@ -102,12 +104,16 @@ class AgentExploreTreeGenerator(OperatorABC):
+         # None keeps the original uniform-branching behavior.
+         self.depth_threshold = depth_threshold
+         self.system_prompt = system_prompt or _DEFAULT_SYSTEM_PROMPT
+-        # Borrow the linear generator's parser / truncation / catalog helpers
+-        # so behavior stays consistent and we don't duplicate code.
++        self.verifier = verifier
++        self.require_verification = require_verification
++        # Borrow the linear generator's parser / truncation / catalog / verify
++        # helpers so behavior stays consistent and we don't duplicate code.
+         self._lin = AgentExploreGenerator(
+             llm_serving=llm_serving, sandbox=sandbox, domain=domain,
+             max_observation_chars=max_observation_chars,
+             validate_tool_names=validate_tool_names,
++            verifier=verifier,
++            require_verification=require_verification,
+         )
+ 
+     @staticmethod
+@@ -138,7 +144,11 @@ class AgentExploreTreeGenerator(OperatorABC):
+ 
+     # ------------------------------------------------------------------ #
+     def _sample_actions(
+-        self, task: str, history: str, step_idx: int
++        self,
++        task: str,
++        history: str,
++        step_idx: int,
++        system_prompt: Optional[str] = None,
+     ) -> List[Dict[str, Any]]:
+         """Ask the LLM for `branching_factor` candidate actions at this node.
+ 
+@@ -152,7 +162,9 @@ class AgentExploreTreeGenerator(OperatorABC):
+         )
+         batch = [prompt] * self.branching_factor
+         try:
+-            responses = self.llm_serving.generate_from_input(batch, self.system_prompt)
++            responses = self.llm_serving.generate_from_input(
++                batch, system_prompt if system_prompt is not None else self.system_prompt
++            )
+         except Exception as exc:  # noqa: BLE001
+             self.logger.warning(f"[AgentExploreTreeGenerator] sample failed: {exc}")
+             return []
+@@ -173,18 +185,28 @@ class AgentExploreTreeGenerator(OperatorABC):
+         return (tool, args)
+ 
+     def _build_tree(
+-        self, task: str, known_tools: Optional[set], worker_id: Optional[str]
++        self,
++        task: str,
++        known_tools: Optional[set],
++        worker_id: Optional[str],
++        system_prompt: Optional[str] = None,
+     ) -> Tuple[Dict[str, Any], int]:
+         """Grow the tree for one task. Returns (root_node, executed_node_count)."""
+         node_budget = {"n": 0}
++        is_stateful = bool(getattr(self.sandbox, "stateful", False))
++        warned_no_snapshot = {"done": False}
+ 
+-        def expand(history: str, depth: int) -> Dict[str, Any]:
++        def expand(
++            history: str, depth: int, path_steps: List[Dict[str, Any]]
++        ) -> Dict[str, Any]:
+             node: Dict[str, Any] = {"depth": depth, "children": []}
+             if depth >= self.max_depth or node_budget["n"] >= self.max_nodes:
+                 node["terminal"] = "depth_or_budget"
+                 return node
+ 
+-            candidates = self._sample_actions(task, history, depth)
++            candidates = self._sample_actions(
++                task, history, depth, system_prompt=system_prompt
++            )
+             # dedup identical actions at this node
+             seen: set = set()
+             distinct: List[Dict[str, Any]] = []
+@@ -201,65 +223,124 @@ class AgentExploreTreeGenerator(OperatorABC):
+                 if len(distinct) >= child_cap:
+                     break
+ 
+-            for act in distinct:
+-                if node_budget["n"] >= self.max_nodes:
+-                    break
+-                tool = act.get("tool")
+-                args = act.get("args", {}) or {}
+-                thought = act.get("thought")
+-
+-                if tool == _FINISH_TOOL:
+-                    node["children"].append({
+-                        "action": {"tool": tool, "args": args},
+-                        "thought": thought,
+-                        "observation": {"answer": args.get("answer")},
+-                        "terminal": "finish",
+-                        "success": True,
+-                        "children": [],
+-                    })
+-                    continue
+-
+-                if (self.validate_tool_names and known_tools is not None
+-                        and tool not in known_tools):
+-                    node["children"].append({
+-                        "action": {"tool": tool, "args": args},
+-                        "thought": thought,
+-                        "invalid_tool": True,
+-                        "observation": None,
+-                        "children": [],
+-                    })
+-                    continue
+-
+-                node_budget["n"] += 1
+-                result: ToolResult = self.sandbox.execute(tool, args, worker_id=worker_id)
+-                obs = self._lin._truncate_observation(result.observation) \
+-                    if result.ok else result.observation
+-                obs_str = json.dumps(obs, ensure_ascii=False) if result.ok \
+-                    else f"ERROR: {result.error}"
+-                child_history = (
+-                    f"{history}\n[step {depth + 1}] tool={tool} "
+-                    f"args={json.dumps(args, ensure_ascii=False)}\nobservation: {obs_str}"
++            has_exec_child = any(
++                act.get("tool") != _FINISH_TOOL
++                and not (
++                    self.validate_tool_names
++                    and known_tools is not None
++                    and act.get("tool") not in known_tools
+                 )
+-                child = {
+-                    "action": {"tool": tool, "args": args},
+-                    "thought": thought,
+-                    "observation": obs,
+-                    "ok": result.ok,
+-                    "error": result.error,
+-                }
+-                if result.is_final:
+-                    child["terminal"] = "is_final"
+-                    child["success"] = True
+-                    child["children"] = []
+-                else:
+-                    sub = expand(child_history, depth + 1)
+-                    child["children"] = sub["children"]
+-                    if sub.get("terminal"):
+-                        child["terminal"] = sub["terminal"]
+-                node["children"].append(child)
++                for act in distinct
++            )
++            snap_id: Optional[str] = None
++            if is_stateful and has_exec_child and hasattr(self.sandbox, "snapshot"):
++                snap_id = self.sandbox.snapshot(self.domain, worker_id=worker_id)
++                if (snap_id is None and len(distinct) > 1
++                        and not warned_no_snapshot["done"]):
++                    warned_no_snapshot["done"] = True
++                    self.logger.warning(
++                        "[AgentExploreTreeGenerator] stateful sandbox %s does not "
++                        "implement snapshot/restore; sibling branches share mutable state.",
++                        type(self.sandbox).__name__,
++                    )
++
++            try:
++                for act in distinct:
++                    if node_budget["n"] >= self.max_nodes:
++                        break
++                    tool = act.get("tool")
++                    args = act.get("args", {}) or {}
++                    thought = act.get("thought")
++
++                    if tool == _FINISH_TOOL:
++                        step_rec = {
++                            "thought": thought,
++                            "action": {"tool": tool, "args": args},
++                            "observation": {"answer": args.get("answer")},
++                        }
++                        verified_ok, verification = self._lin._verify_terminal(
++                            task, args.get("answer"), path_steps + [step_rec], worker_id
++                        )
++                        child_node: Dict[str, Any] = {
++                            **step_rec,
++                            "terminal": "finish",
++                            "success": verified_ok,
++                            "children": [],
++                        }
++                        if verification is not None:
++                            child_node["verification"] = verification
++                        node["children"].append(child_node)
++                        continue
++
++                    if (self.validate_tool_names and known_tools is not None
++                            and tool not in known_tools):
++                        node["children"].append({
++                            "action": {"tool": tool, "args": args},
++                            "thought": thought,
++                            "invalid_tool": True,
++                            "observation": None,
++                            "children": [],
++                        })
++                        continue
++
++                    try:
++                        node_budget["n"] += 1
++                        result: ToolResult = self.sandbox.execute(
++                            tool, args, worker_id=worker_id
++                        )
++                        obs = self._lin._truncate_observation(result.observation) \
++                            if result.ok else result.observation
++                        obs_str = json.dumps(obs, ensure_ascii=False) if result.ok \
++                            else f"ERROR: {result.error}"
++                        child_history = (
++                            f"{history}\n[step {depth + 1}] tool={tool} "
++                            f"args={json.dumps(args, ensure_ascii=False)}\nobservation: {obs_str}"
++                        )
++                        step_rec = {
++                            "action": {"tool": tool, "args": args},
++                            "thought": thought,
++                            "observation": obs,
++                            "ok": result.ok,
++                            "error": result.error,
++                        }
++                        child: Dict[str, Any] = dict(step_rec)
++                        if result.is_final:
++                            leaf_answer = (
++                                result.observation.get("answer")
++                                if isinstance(result.observation, dict)
++                                else None
++                            )
++                            verified_ok, verification = self._lin._verify_terminal(
++                                task,
++                                leaf_answer,
++                                path_steps + [step_rec],
++                                worker_id,
++                                tool_ok=result.ok,
++                            )
++                            child["terminal"] = "is_final"
++                            child["success"] = verified_ok
++                            if verification is not None:
++                                child["verification"] = verification
++                            child["children"] = []
++                        else:
++                            sub = expand(child_history, depth + 1, path_steps + [step_rec])
++                            child["children"] = sub["children"]
++                            if sub.get("terminal"):
++                                child["terminal"] = sub["terminal"]
++                        node["children"].append(child)
++                    finally:
++                        if snap_id is not None:
++                            self.sandbox.restore(
++                                self.domain, snap_id, worker_id=worker_id
++                            )
++            finally:
++                if snap_id is not None and hasattr(self.sandbox, "discard_snapshot"):
++                    self.sandbox.discard_snapshot(
++                        self.domain, snap_id, worker_id=worker_id
++                    )
+             return node
+ 
+-        root = expand(f"Task: {task}\n", 0)
++        root = expand(f"Task: {task}\n", 0, [])
+         root["task"] = task
+         return root, node_budget["n"]
+ 
+@@ -290,15 +371,21 @@ class AgentExploreTreeGenerator(OperatorABC):
+                 last = new_acc[-1] if new_acc else {}
+                 success = bool(last.get("success"))
+                 final_answer = None
+-                if success and isinstance(last.get("observation"), dict):
++                if (
++                    (success or last.get("terminal") in ("finish", "is_final"))
++                    and isinstance(last.get("observation"), dict)
++                ):
+                     final_answer = last["observation"].get("answer")
+-                paths.append({
++                path_rec: Dict[str, Any] = {
+                     "task": task,
+                     "steps": steps,
+                     "final_answer": final_answer,
+                     "num_steps": len(steps),
+                     "success": success,
+-                })
++                }
++                if "verification" in last:
++                    path_rec["verification"] = last["verification"]
++                paths.append(path_rec)
+                 return
+             for ch in children:
+                 walk(ch, new_acc)
+@@ -324,7 +411,7 @@ class AgentExploreTreeGenerator(OperatorABC):
+ 
+         tools = self._lin._list_tools()
+         known_tools = {t.name for t in tools} | {_FINISH_TOOL} if tools else None
+-        self.system_prompt = self.system_prompt.format(
++        system_prompt = self.system_prompt.format(
+             tool_catalog=self._lin._render_tool_catalog(tools)
+         ) if "{tool_catalog}" in self.system_prompt else self.system_prompt
+ 
+@@ -340,7 +427,9 @@ class AgentExploreTreeGenerator(OperatorABC):
+                 except Exception as exc:  # noqa: BLE001
+                     self.logger.warning(f"[AgentExploreTreeGenerator] create_session: {exc}")
+             try:
+-                root, n_nodes = self._build_tree(task, known_tools, worker_id)
++                root, n_nodes = self._build_tree(
++                    task, known_tools, worker_id, system_prompt=system_prompt
++                )
+             finally:
+                 if session_id is not None:
+                     self.sandbox.destroy_session(self.domain, worker_id=worker_id)
+diff --git a/dataflow_agent/sandbox/base.py b/dataflow_agent/sandbox/base.py
+index 0c5f968..7ebe3b8 100644
+--- a/dataflow_agent/sandbox/base.py
++++ b/dataflow_agent/sandbox/base.py
+@@ -150,6 +150,59 @@ class SandboxClientABC(ABC):
+         """Destroy a previously created session. No-op by default."""
+         return None
+ 
++    # ---- optional branching snapshot & verification hooks ----
++
++    def snapshot(
++        self,
++        domain: str,
++        *,
++        worker_id: Optional[str] = None,
++    ) -> Optional[str]:
++        """Capture a rollbackable state snapshot for ``worker_id``.
++
++        Stateful backends that support tree exploration should override this
++        and :meth:`restore` so sibling branches do not pollute each other.
++        Returns a backend-specific snapshot id, or ``None`` if unsupported.
++        """
++        return None
++
++    def restore(
++        self,
++        domain: str,
++        snapshot_id: str,
++        *,
++        worker_id: Optional[str] = None,
++    ) -> None:
++        """Restore ``worker_id`` state to a previously captured ``snapshot_id``."""
++        return None
++
++    def discard_snapshot(
++        self,
++        domain: str,
++        snapshot_id: str,
++        *,
++        worker_id: Optional[str] = None,
++    ) -> None:
++        """Release any resources associated with ``snapshot_id``. No-op by default."""
++        return None
++
++    def verify(
++        self,
++        domain: str,
++        *,
++        worker_id: Optional[str] = None,
++        final_answer: Any = None,
++        steps: Optional[List[Dict[str, Any]]] = None,
++    ) -> Optional[Dict[str, Any]]:
++        """Optionally verify terminal artifacts while the session is still live.
++
++        Return ``None`` when the backend performs no built-in verification
++        (preserving legacy ``finish`` semantics). Otherwise return a verdict
++        dict with at least ``{"passed": bool}`` (and optional ``score``,
++        ``verdict``, ``details``).
++        """
++        return None
++
+     def new_worker_id(self) -> str:
+         """Mint a fresh worker id for thread/session isolation."""
+         import uuid
+diff --git a/dataflow_agent/sandbox/coding_client.py b/dataflow_agent/sandbox/coding_client.py
+index dd49806..f98b9a9 100644
+--- a/dataflow_agent/sandbox/coding_client.py
++++ b/dataflow_agent/sandbox/coding_client.py
+@@ -44,8 +44,9 @@ import shutil
+ import subprocess
+ import sys
+ import tempfile
++import threading
+ import uuid
+-from typing import Any, Dict, List, Optional
++from typing import Any, Dict, List, Optional, Tuple
+ 
+ from .base import SandboxClientABC, ToolResult, ToolSchema
+ 
+@@ -106,6 +107,9 @@ class CodingSandboxClient(SandboxClientABC):
+         self.python_executable = python_executable or sys.executable
+         # worker_id -> absolute workspace path
+         self._workspaces: Dict[str, str] = {}
++        # snapshot_id -> (worker_id, snapshot directory path)
++        self._snapshots: Dict[str, Tuple[str, str]] = {}
++        self._lock = threading.Lock()
+ 
+         # Belt-and-suspenders: even if destroy_session/close are never reached
+         # (crash, KeyboardInterrupt), don't leak the auto-created temp root.
+@@ -173,17 +177,82 @@ class CodingSandboxClient(SandboxClientABC):
+             os.makedirs(os.path.dirname(dst) or ws, exist_ok=True)
+             with open(dst, "w", encoding="utf-8") as f:
+                 f.write(content)
+-        self._workspaces[wid] = ws
++        with self._lock:
++            self._workspaces[wid] = ws
+         return ws
+ 
+     def destroy_session(self, domain, *, worker_id=None) -> None:
+         if worker_id is None:
+             return None
+-        ws = self._workspaces.pop(worker_id, None)
++        with self._lock:
++            ws = self._workspaces.pop(worker_id, None)
++            stale_snaps = [
++                sid for sid, (wid, _) in self._snapshots.items()
++                if wid == worker_id
++            ]
++            snap_dirs = [self._snapshots.pop(sid)[1] for sid in stale_snaps]
++        for sdir in snap_dirs:
++            shutil.rmtree(sdir, ignore_errors=True)
+         if ws and os.path.isdir(ws):
+             shutil.rmtree(ws, ignore_errors=True)
+         return None
+ 
++    def get_workspace(self, worker_id: Optional[str]) -> Optional[str]:
++        """Return the live workspace directory for ``worker_id``, if any."""
++        if worker_id is None:
++            return None
++        with self._lock:
++            return self._workspaces.get(worker_id)
++
++    def snapshot(self, domain, *, worker_id=None) -> Optional[str]:
++        """Copy the worker's workspace directory to an isolated snapshot."""
++        if worker_id is None:
++            return None
++        with self._lock:
++            ws = self._workspaces.get(worker_id)
++        if not ws or not os.path.isdir(ws):
++            return None
++        snap_id = f"snap_{uuid.uuid4().hex[:12]}"
++        snap_dir = os.path.join(self.root, "_snapshots", snap_id)
++        os.makedirs(os.path.dirname(snap_dir), exist_ok=True)
++        shutil.copytree(ws, snap_dir)
++        with self._lock:
++            self._snapshots[snap_id] = (worker_id, snap_dir)
++        return snap_id
++
++    def restore(self, domain, snapshot_id: str, *, worker_id=None) -> None:
++        """Reset the worker's workspace contents back to ``snapshot_id``."""
++        with self._lock:
++            entry = self._snapshots.get(snapshot_id)
++            if entry is None:
++                raise ValueError(f"unknown snapshot_id: {snapshot_id}")
++            snap_wid, snap_dir = entry
++            if worker_id is not None and worker_id != snap_wid:
++                raise ValueError(
++                    f"snapshot '{snapshot_id}' belongs to worker '{snap_wid}', "
++                    f"not '{worker_id}'"
++                )
++            ws = self._workspaces.get(snap_wid)
++        if not ws or not os.path.isdir(ws):
++            raise ValueError(f"workspace for worker '{snap_wid}' does not exist")
++        if not os.path.isdir(snap_dir):
++            raise ValueError(f"snapshot directory missing for '{snapshot_id}'")
++        for name in os.listdir(ws):
++            target = os.path.join(ws, name)
++            if os.path.isdir(target) and not os.path.islink(target):
++                shutil.rmtree(target)
++            else:
++                os.unlink(target)
++        shutil.copytree(snap_dir, ws, dirs_exist_ok=True)
++
++    def discard_snapshot(self, domain, snapshot_id: str, *, worker_id=None) -> None:
++        """Delete a previously captured snapshot directory."""
++        with self._lock:
++            entry = self._snapshots.pop(snapshot_id, None)
++        if entry is not None:
++            _, snap_dir = entry
++            shutil.rmtree(snap_dir, ignore_errors=True)
++
+     # ------------------------------------------------------------------ #
+     # path safety
+     # ------------------------------------------------------------------ #
+@@ -303,7 +372,16 @@ class CodingSandboxClient(SandboxClientABC):
+         return ToolResult(ok=True, observation=observation)
+ 
+     def close(self) -> None:
+-        # best-effort cleanup of any lingering workspaces + the root
+-        for ws in list(self._workspaces.values()):
++        # best-effort cleanup of any lingering workspaces + snapshots
++        with self._lock:
++            workspaces = list(self._workspaces.values())
++            snapshots = [sdir for _, sdir in self._snapshots.values()]
++            self._workspaces.clear()
++            self._snapshots.clear()
++        for ws in workspaces:
+             shutil.rmtree(ws, ignore_errors=True)
+-        self._workspaces.clear()
++        for sdir in snapshots:
++            shutil.rmtree(sdir, ignore_errors=True)
++        snap_root = os.path.join(self.root, "_snapshots")
++        if os.path.isdir(snap_root):
++            shutil.rmtree(snap_root, ignore_errors=True)
+diff --git a/test/test_agentic_explore.py b/test/test_agentic_explore.py
+index 1d983b3..7e611a6 100644
+--- a/test/test_agentic_explore.py
++++ b/test/test_agentic_explore.py
+@@ -995,5 +995,216 @@ def test_sharded_run_resumes():
+     assert calls["n"] == 3  # run_shard not called again
+ 
+ 
++# --------------------------------------------------------------------------- #
++# Snapshot isolation across tree branches & verifier-gated finish
++# --------------------------------------------------------------------------- #
++def test_extract_json_handles_braces_in_strings():
++    payload = (
++        '{"thought": "write brace", "tool": "write_file", '
++        '"args": {"path": "a.py", "content": "x = \'}\'"}}'
++    )
++    obj = AgentExploreGenerator._extract_json(payload)
++    assert obj is not None
++    assert obj["tool"] == "write_file"
++    assert obj["args"]["content"] == "x = '}'"
++
++
++def test_coding_sandbox_snapshot_restore_isolation():
++    sb = CodingSandboxClient(seed_files={"state.txt": "v0"}, allow_shell=False)
++    wid = sb.new_worker_id()
++    sb.create_session("coding", worker_id=wid)
++    snap = sb.snapshot("coding", worker_id=wid)
++    assert snap is not None
++
++    # Mutate existing file and add a stray file
++    sb.execute("write_file", {"path": "state.txt", "content": "branch_A"}, worker_id=wid)
++    sb.execute("write_file", {"path": "stray.txt", "content": "leaked"}, worker_id=wid)
++    assert sb.execute("read_file", {"path": "state.txt"}, worker_id=wid).observation["content"] == "branch_A"
++
++    # Restore rolls back both mutations and deletes stray files
++    sb.restore("coding", snap, worker_id=wid)
++    assert sb.execute("read_file", {"path": "state.txt"}, worker_id=wid).observation["content"] == "v0"
++    assert not sb.execute("read_file", {"path": "stray.txt"}, worker_id=wid).ok
++
++    sb.discard_snapshot("coding", snap, worker_id=wid)
++    sb.destroy_session("coding", worker_id=wid)
++
++
++def test_tree_generator_isolates_sibling_branches_on_stateful_sandbox():
++    """Sibling branches on CodingSandboxClient must not observe each other's writes."""
++    class _BranchingWriteReadLLM(LLMServingABC):
++        def generate_from_input(self, user_inputs, system_prompt=""):
++            out = []
++            # Root call (batch of 2): branch A writes & pollutes; branch B reads original
++            if all("observation:" not in ui for ui in user_inputs):
++                return [
++                    json.dumps({"thought": "mutate", "tool": "write_file",
++                                "args": {"path": "data.txt", "content": "POLLUTED"}}),
++                    json.dumps({"thought": "inspect", "tool": "read_file",
++                                "args": {"path": "data.txt"}}),
++                ][: len(user_inputs)]
++            for _ in user_inputs:
++                out.append(json.dumps({"thought": "done", "tool": "finish",
++                                       "args": {"answer": "done"}}))
++            return out
++
++        def start_serving(self):
++            pass
++
++        def cleanup(self):
++            pass
++
++    sb = CodingSandboxClient(seed_files={"data.txt": "CLEAN"}, allow_shell=False)
++    storage = _make_storage([{"query": "check isolation"}])
++    op = AgentExploreTreeGenerator(
++        llm_serving=_BranchingWriteReadLLM(),
++        sandbox=sb,
++        domain="coding",
++        max_depth=2,
++        branching_factor=2,
++        max_children=2,
++        max_nodes=10,
++        max_workers=1,
++    )
++    op.run(storage.step(), input_key="query", output_key="tree")
++    rec = storage.step().read(output_type="dataframe")["tree"].iloc[0]
++    if isinstance(rec, str):
++        rec = json.loads(rec)
++
++    read_paths = [
++        p for p in rec["paths"]
++        if p["steps"] and p["steps"][0]["action"]["tool"] == "read_file"
++    ]
++    assert len(read_paths) == 1
++    # Branch B must see CLEAN, NOT Branch A's POLLUTED write
++    assert read_paths[0]["steps"][0]["observation"]["content"] == "CLEAN"
++
++
++def test_finish_verified_before_session_teardown():
++    """Calling finish must not mark success=True when external verifier rejects artifacts."""
++    seed = {"out.txt": "OLD"}
++    seen_live_workspace = []
++
++    def _verify_live(*, task, final_answer, steps, sandbox, worker_id):
++        ws = sandbox.get_workspace(worker_id)
++        seen_live_workspace.append(bool(ws and os.path.isdir(ws)))
++        res = sandbox.execute("read_file", {"path": "out.txt"}, worker_id=worker_id)
++        content = res.observation["content"] if res.ok else ""
++        passed = content == "FIXED"
++        return {"passed": passed, "observed": content}
++
++    # Case 1: agent cheats by calling finish without editing -> MUST fail
++    cheat_scripts = {
++        "fix out": [json.dumps({"thought": "lie", "tool": "finish",
++                                "args": {"answer": "fixed!"}})]
++    }
++    s_cheat = _make_storage([{"query": "fix out"}])
++    AgentExploreGenerator(
++        llm_serving=FakeLLMServing(cheat_scripts),
++        sandbox=CodingSandboxClient(seed_files=seed, allow_shell=False),
++        domain="coding",
++        max_steps=4,
++        max_workers=1,
++        verifier=_verify_live,
++    ).run(s_cheat.step(), input_key="query", output_key="trajectory")
++    traj_cheat = s_cheat.step().read(output_type="dataframe")["trajectory"].iloc[0]
++    if isinstance(traj_cheat, str):
++        traj_cheat = json.loads(traj_cheat)
++    assert traj_cheat["success"] is False
++    assert traj_cheat["verification"]["passed"] is False
++    assert traj_cheat["verification"]["observed"] == "OLD"
++    assert seen_live_workspace[-1] is True
++
++    # Case 2: require_verification=True without any verifier -> MUST NOT stamp success=True
++    s_req = _make_storage([{"query": "fix out"}])
++    AgentExploreGenerator(
++        llm_serving=FakeLLMServing(cheat_scripts),
++        sandbox=MockSandboxClient(),
++        domain="mock",
++        max_steps=4,
++        max_workers=1,
++        require_verification=True,
++    ).run(s_req.step(), input_key="query", output_key="trajectory")
++    traj_req = s_req.step().read(output_type="dataframe")["trajectory"].iloc[0]
++    if isinstance(traj_req, str):
++        traj_req = json.loads(traj_req)
++    assert traj_req["success"] is False
++    assert traj_req["verification"]["reason"] == "no_verifier_configured"
++
++
++def test_tree_generator_verifies_each_branch_independently():
++    """Good and bad sibling branches produce verified PASS vs FAIL DPO paths."""
++    class _GoodBadBranchLLM(LLMServingABC):
++        def generate_from_input(self, user_inputs, system_prompt=""):
++            if all("observation:" not in ui for ui in user_inputs):
++                return [
++                    json.dumps({"thought": "good fix", "tool": "write_file",
++                                "args": {"path": "ans.txt", "content": "VALID"}}),
++                    json.dumps({"thought": "bad fix", "tool": "write_file",
++                                "args": {"path": "ans.txt", "content": "BROKEN"}}),
++                ][: len(user_inputs)]
++            return [
++                json.dumps({"thought": "submit", "tool": "finish",
++                            "args": {"answer": "submitted"}})
++                for _ in user_inputs
++            ]
++
++        def start_serving(self):
++            pass
++
++        def cleanup(self):
++            pass
++
++    def _verify_ans(*, task, final_answer, steps, sandbox, worker_id):
++        r = sandbox.execute("read_file", {"path": "ans.txt"}, worker_id=worker_id)
++        return {"passed": bool(r.ok and r.observation["content"] == "VALID")}
++
++    sb = CodingSandboxClient(seed_files={"ans.txt": "INIT"}, allow_shell=False)
++    storage = _make_storage([{"query": "produce VALID"}])
++    AgentExploreTreeGenerator(
++        llm_serving=_GoodBadBranchLLM(),
++        sandbox=sb,
++        domain="coding",
++        max_depth=2,
++        branching_factor=2,
++        max_children=2,
++        max_workers=1,
++        verifier=_verify_ans,
++    ).run(storage.step(), input_key="query", output_key="tree")
++    rec = storage.step().read(output_type="dataframe")["tree"].iloc[0]
++    if isinstance(rec, str):
++        rec = json.loads(rec)
++    assert rec["num_paths"] == 2
++    assert rec["num_success_paths"] == 1
++    verdicts = sorted(p["success"] for p in rec["paths"])
++    assert verdicts == [False, True]
++
++
++def test_is_final_on_failed_tool_does_not_mark_success():
++    """ToolResult(ok=False, is_final=True) must mark success=False, not True."""
++    class _FailingFinalSandbox(SandboxClientABC):
++        def list_tools(self, domain=None):
++            return [ToolSchema(name="boom", description="terminal failure")]
++
++        def execute(self, action, params=None, *, worker_id=None, timeout=None):
++            return ToolResult(ok=False, error="fatal crash", is_final=True, code=5000)
++
++    task = "trigger fatal tool"
++    scripts = {task: [json.dumps({"thought": "run", "tool": "boom", "args": {}})]}
++    storage = _make_storage([{"query": task}])
++    AgentExploreGenerator(
++        llm_serving=FakeLLMServing(scripts),
++        sandbox=_FailingFinalSandbox(),
++        domain="mock",
++        max_steps=3,
++        max_workers=1,
++    ).run(storage.step(), input_key="query", output_key="trajectory")
++    traj = storage.step().read(output_type="dataframe")["trajectory"].iloc[0]
++    if isinstance(traj, str):
++        traj = json.loads(traj)
++    assert traj["success"] is False
++    assert traj["verification"]["reason"] == "terminal_tool_failed"
++
++
+ if __name__ == "__main__":
+     sys.exit(pytest.main([__file__, "-v"]))
+\ No newline at end of file

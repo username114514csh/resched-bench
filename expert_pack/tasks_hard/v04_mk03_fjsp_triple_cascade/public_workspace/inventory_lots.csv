@@ -1,0 +1,33 @@
+lot_id,job_id,op_idx,material_name,eta_time,status
+LOT-001,J00,4,automotive IGBT module,120,IN_TRANSIT
+LOT-002,J00,7,high-pressure valve manifold,113,IN_TRANSIT
+LOT-003,J01,4,precision servo spindle,92,RECEIVED
+LOT-004,J01,8,CNC carbide tooling insert,139,IN_TRANSIT
+LOT-005,J02,3,ceramic thermal insulator,33,RECEIVED
+LOT-006,J02,8,automotive IGBT module,43,RECEIVED
+LOT-007,J03,1,high-pressure valve manifold,48,RECEIVED
+LOT-008,J03,4,ceramic thermal insulator,90,RECEIVED
+LOT-009,J04,2,precision servo spindle,14,RECEIVED
+LOT-010,J04,8,cold-rolled alloy coil,51,RECEIVED
+LOT-011,J05,5,automotive IGBT module,58,RECEIVED
+LOT-012,J05,8,precision servo spindle,101,IN_TRANSIT
+LOT-013,J06,2,ceramic thermal insulator,15,RECEIVED
+LOT-014,J06,6,high-pressure valve manifold,108,IN_TRANSIT
+LOT-015,J07,2,ceramic thermal insulator,20,RECEIVED
+LOT-016,J07,6,precision servo spindle,46,RECEIVED
+LOT-017,J08,2,cold-rolled alloy coil,25,RECEIVED
+LOT-018,J08,8,automotive IGBT module,132,IN_TRANSIT
+LOT-019,J09,0,ceramic thermal insulator,30,RECEIVED
+LOT-020,J09,4,precision servo spindle,67,RECEIVED
+LOT-021,J10,1,precision servo spindle,9,RECEIVED
+LOT-022,J10,4,ceramic thermal insulator,67,RECEIVED
+LOT-023,J11,5,high-pressure valve manifold,168,DELAYED
+LOT-024,J11,8,automotive IGBT module,170,IN_TRANSIT
+LOT-025,J12,1,ceramic thermal insulator,20,RECEIVED
+LOT-026,J12,8,export-grade wiring harness,107,DELAYED
+LOT-027,J13,0,automotive IGBT module,0,RECEIVED
+LOT-028,J13,2,high-pressure valve manifold,13,RECEIVED
+LOT-029,J14,2,cold-rolled alloy coil,38,RECEIVED
+LOT-030,J14,7,optical encoder assembly,122,IN_TRANSIT
+LOT-031,J14,4,precision servo spindle,121,DELAYED
+LOT-032,J06,4,precision servo spindle,129,DELAYED

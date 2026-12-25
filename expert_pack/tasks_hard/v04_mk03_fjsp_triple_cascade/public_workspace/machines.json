@@ -1,0 +1,54 @@
+{
+  "factory_id": "mk03",
+  "num_machines": 8,
+  "machines": [
+    {
+      "machine_id": "M0",
+      "name": "CNC-Cutting",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M1",
+      "name": "Stamping-Press",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M2",
+      "name": "Welding-Cell",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M3",
+      "name": "Surface-Coating",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M4",
+      "name": "Sub-Assembly",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M5",
+      "name": "QC-PackLine",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M6",
+      "name": "Heat-Treat",
+      "capacity": 1,
+      "unit": "hours"
+    },
+    {
+      "machine_id": "M7",
+      "name": "Laser-Etch",
+      "capacity": 1,
+      "unit": "hours"
+    }
+  ]
+}

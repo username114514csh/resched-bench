@@ -1,0 +1,752 @@
+{
+  "task_id": "v03_la06_export_rush_order",
+  "solver": "ortools.sat.python.cp_model",
+  "solver_status": "OPTIMAL",
+  "solver_wall_s": 3.5857,
+  "optimal_objective": 2051,
+  "optimal_weighted_tardiness": 256,
+  "optimal_num_moved_ops": 22,
+  "optimal_total_shift": 990,
+  "baseline_objective": 3263,
+  "provenance_sha256": "5b717141d149fe65a1957c7c7637eb486e54ee52faf5a4487ae08bdcf4398c7b",
+  "reference_schedule": [
+    {
+      "job_id": "J00",
+      "op_idx": 0,
+      "machine_id": "M1",
+      "start": 0,
+      "end": 21
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 1,
+      "machine_id": "M2",
+      "start": 165,
+      "end": 199
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 2,
+      "machine_id": "M4",
+      "start": 632,
+      "end": 727
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 3,
+      "machine_id": "M0",
+      "start": 844,
+      "end": 897
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 897,
+      "end": 952
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 0,
+      "machine_id": "M3",
+      "start": 0,
+      "end": 52
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 1,
+      "machine_id": "M4",
+      "start": 52,
+      "end": 68
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 68,
+      "end": 139
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 3,
+      "machine_id": "M2",
+      "start": 139,
+      "end": 165
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 4,
+      "machine_id": "M0",
+      "start": 165,
+      "end": 186
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 99,
+      "end": 130
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 153,
+      "end": 165
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 180,
+      "end": 222
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 3,
+      "machine_id": "M3",
+      "start": 337,
+      "end": 376
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 4,
+      "machine_id": "M4",
+      "start": 534,
+      "end": 632
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 0,
+      "machine_id": "M3",
+      "start": 116,
+      "end": 193
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 222,
+      "end": 299
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 2,
+      "machine_id": "M4",
+      "start": 455,
+      "end": 534
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 3,
+      "machine_id": "M0",
+      "start": 590,
+      "end": 645
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 4,
+      "machine_id": "M2",
+      "start": 657,
+      "end": 723
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 0,
+      "machine_id": "M4",
+      "start": 0,
+      "end": 37
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 1,
+      "machine_id": "M3",
+      "start": 209,
+      "end": 243
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 322,
+      "end": 386
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 3,
+      "machine_id": "M1",
+      "start": 520,
+      "end": 539
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 4,
+      "machine_id": "M0",
+      "start": 897,
+      "end": 980
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 272,
+      "end": 315
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 614,
+      "end": 668
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 2,
+      "machine_id": "M0",
+      "start": 706,
+      "end": 798
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 3,
+      "machine_id": "M3",
+      "start": 798,
+      "end": 860
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 4,
+      "machine_id": "M4",
+      "start": 860,
+      "end": 939
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 60,
+      "end": 153
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 1,
+      "machine_id": "M3",
+      "start": 243,
+      "end": 312
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 675,
+      "end": 762
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 3,
+      "machine_id": "M4",
+      "start": 762,
+      "end": 839
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 4,
+      "machine_id": "M2",
+      "start": 839,
+      "end": 926
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 0,
+      "end": 60
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 139,
+      "end": 180
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 234,
+      "end": 272
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 3,
+      "machine_id": "M4",
+      "start": 275,
+      "end": 358
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 376,
+      "end": 400
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 1,
+      "end": 99
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 1,
+      "machine_id": "M3",
+      "start": 99,
+      "end": 116
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 2,
+      "machine_id": "M4",
+      "start": 127,
+      "end": 152
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 3,
+      "machine_id": "M0",
+      "start": 369,
+      "end": 413
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 4,
+      "machine_id": "M1",
+      "start": 783,
+      "end": 832
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 273,
+      "end": 369
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 1,
+      "machine_id": "M4",
+      "start": 369,
+      "end": 446
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 2,
+      "machine_id": "M3",
+      "start": 446,
+      "end": 525
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 3,
+      "machine_id": "M1",
+      "start": 539,
+      "end": 614
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 4,
+      "machine_id": "M2",
+      "start": 614,
+      "end": 657
+    },
+    {
+      "job_id": "J10",
+      "op_idx": 0,
+      "machine_id": "M4",
+      "start": 152,
+      "end": 180
+    },
+    {
+      "job_id": "J10",
+      "op_idx": 1,
+      "machine_id": "M2",
+      "start": 199,
+      "end": 234
+    },
+    {
+      "job_id": "J10",
+      "op_idx": 2,
+      "machine_id": "M0",
+      "start": 495,
+      "end": 590
+    },
+    {
+      "job_id": "J10",
+      "op_idx": 3,
+      "machine_id": "M3",
+      "start": 590,
+      "end": 666
+    },
+    {
+      "job_id": "J10",
+      "op_idx": 4,
+      "machine_id": "M1",
+      "start": 668,
+      "end": 675
+    },
+    {
+      "job_id": "J11",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 645,
+      "end": 706
+    },
+    {
+      "job_id": "J11",
+      "op_idx": 1,
+      "machine_id": "M4",
+      "start": 727,
+      "end": 737
+    },
+    {
+      "job_id": "J11",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 737,
+      "end": 832
+    },
+    {
+      "job_id": "J11",
+      "op_idx": 3,
+      "machine_id": "M1",
+      "start": 832,
+      "end": 841
+    },
+    {
+      "job_id": "J11",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 861,
+      "end": 896
+    },
+    {
+      "job_id": "J12",
+      "op_idx": 0,
+      "machine_id": "M4",
+      "start": 68,
+      "end": 127
+    },
+    {
+      "job_id": "J12",
+      "op_idx": 1,
+      "machine_id": "M3",
+      "start": 193,
+      "end": 209
+    },
+    {
+      "job_id": "J12",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 401,
+      "end": 492
+    },
+    {
+      "job_id": "J12",
+      "op_idx": 3,
+      "machine_id": "M2",
+      "start": 542,
+      "end": 601
+    },
+    {
+      "job_id": "J12",
+      "op_idx": 4,
+      "machine_id": "M0",
+      "start": 798,
+      "end": 844
+    },
+    {
+      "job_id": "J13",
+      "op_idx": 0,
+      "machine_id": "M4",
+      "start": 180,
+      "end": 223
+    },
+    {
+      "job_id": "J13",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 349,
+      "end": 401
+    },
+    {
+      "job_id": "J13",
+      "op_idx": 2,
+      "machine_id": "M0",
+      "start": 413,
+      "end": 441
+    },
+    {
+      "job_id": "J13",
+      "op_idx": 3,
+      "machine_id": "M2",
+      "start": 441,
+      "end": 468
+    },
+    {
+      "job_id": "J13",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 525,
+      "end": 575
+    },
+    {
+      "job_id": "J14",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 186,
+      "end": 273
+    },
+    {
+      "job_id": "J14",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 299,
+      "end": 344
+    },
+    {
+      "job_id": "J14",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 386,
+      "end": 425
+    },
+    {
+      "job_id": "J14",
+      "op_idx": 3,
+      "machine_id": "M4",
+      "start": 446,
+      "end": 455
+    },
+    {
+      "job_id": "J14",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 666,
+      "end": 707
+    },
+    {
+      "job_id": "J_RUSH",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 441,
+      "end": 495
+    },
+    {
+      "job_id": "J_RUSH",
+      "op_idx": 1,
+      "machine_id": "M2",
+      "start": 495,
+      "end": 542
+    }
+  ],
+  "reference_change_log": {
+    "status": "rescheduled",
+    "changes": [
+      {
+        "job_id": "J00",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 744,
+        "new_start": 844
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 806,
+        "new_start": 897
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 536,
+        "new_start": 590
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 592,
+        "new_start": 657
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 621,
+        "new_start": 520
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 843,
+        "new_start": 897
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 1,
+        "change_type": "moved",
+        "old_start": 492,
+        "new_start": 614
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 2,
+        "change_type": "moved",
+        "old_start": 652,
+        "new_start": 706
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 744,
+        "new_start": 798
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 822,
+        "new_start": 860
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 2,
+        "change_type": "moved",
+        "old_start": 658,
+        "new_start": 675
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 745,
+        "new_start": 762
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 832,
+        "new_start": 839
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 546,
+        "new_start": 539
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 658,
+        "new_start": 614
+      },
+      {
+        "job_id": "J10",
+        "op_idx": 2,
+        "change_type": "moved",
+        "old_start": 441,
+        "new_start": 495
+      },
+      {
+        "job_id": "J10",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 575,
+        "new_start": 590
+      },
+      {
+        "job_id": "J10",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 651,
+        "new_start": 668
+      },
+      {
+        "job_id": "J11",
+        "op_idx": 0,
+        "change_type": "moved",
+        "old_start": 591,
+        "new_start": 645
+      },
+      {
+        "job_id": "J12",
+        "op_idx": 3,
+        "change_type": "moved",
+        "old_start": 533,
+        "new_start": 542
+      },
+      {
+        "job_id": "J12",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 797,
+        "new_start": 798
+      },
+      {
+        "job_id": "J14",
+        "op_idx": 4,
+        "change_type": "moved",
+        "old_start": 651,
+        "new_start": 666
+      },
+      {
+        "job_id": "J_RUSH",
+        "op_idx": 0,
+        "change_type": "added",
+        "old_start": null,
+        "new_start": 441
+      },
+      {
+        "job_id": "J_RUSH",
+        "op_idx": 1,
+        "change_type": "added",
+        "old_start": null,
+        "new_start": 495
+      }
+    ]
+  },
+  "optimal_slot_penalty": 695,
+  "missed_slots": [
+    {
+      "job_id": "J04",
+      "slot_id": "SLOT-07",
+      "completion": 980,
+      "cutoff_time": 945,
+      "penalty": 278
+    },
+    {
+      "job_id": "J05",
+      "slot_id": "SLOT-04",
+      "completion": 939,
+      "cutoff_time": 937,
+      "penalty": 139
+    },
+    {
+      "job_id": "J10",
+      "slot_id": "SLOT-06",
+      "completion": 675,
+      "cutoff_time": 671,
+      "penalty": 278
+    }
+  ],
+  "best_bound": 2051,
+  "proven_gap_pct": 0.0
+}

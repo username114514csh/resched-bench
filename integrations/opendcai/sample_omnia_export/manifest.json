@@ -1,0 +1,110 @@
+{
+  "schema_version": "omnia-v2.0-reschedbench-1.0",
+  "upstream_reference": {
+    "repository": "https://github.com/OpenDCAI/OmniaBench",
+    "commit": "788fa16e7b79ddd9894e49f74436dada4943beaa",
+    "omnia_version": "2.0"
+  },
+  "exported_at_utc": "2026-12-24T13:57:20Z",
+  "route": "omnia_v2_proactive_solver",
+  "id_base": 2100000,
+  "public_only": false,
+  "source_tasks_dir": "tasks",
+  "summary": {
+    "task_count": 7,
+    "defect_task_count": 5,
+    "clean_control_count": 2,
+    "clean_control_ratio": 0.2857,
+    "factory_count": 3,
+    "trajectory_count": 2,
+    "scenarios": {
+      "machine_breakdown": 3,
+      "clean_no_conflict": 2,
+      "export_rush_order": 1,
+      "material_delay": 1
+    }
+  },
+  "factory_groups": {
+    "ft06": [
+      "ft06_breakdown",
+      "ft06_clean_control",
+      "ft06_export_rush",
+      "ft06_material_delay"
+    ],
+    "la01": [
+      "la01_breakdown",
+      "la01_clean_control"
+    ],
+    "la02": [
+      "la02_machine_breakdown"
+    ]
+  },
+  "fs_bundle_summary": [
+    {
+      "global_id": 2100000,
+      "task_id": "ft06_breakdown",
+      "env_id": "reschedbench__ft06",
+      "fs_input_count": 6,
+      "workspace_sha256": "fee42c2a8ca4de13a459f43c48a1ff0228ab3dd0d29abeb5afa4fbc35efb1839"
+    },
+    {
+      "global_id": 2100001,
+      "task_id": "ft06_clean_control",
+      "env_id": "reschedbench__ft06",
+      "fs_input_count": 6,
+      "workspace_sha256": "8ba9dcce468dc18f8fa1a1bc2f4096ce33c17da9667aae3f68dc5ff15246e125"
+    },
+    {
+      "global_id": 2100002,
+      "task_id": "ft06_export_rush",
+      "env_id": "reschedbench__ft06",
+      "fs_input_count": 6,
+      "workspace_sha256": "2f790f4978ac8ebd57b08b5663b7f1742d9da1a4450391f849837dbb337e9299"
+    },
+    {
+      "global_id": 2100003,
+      "task_id": "ft06_material_delay",
+      "env_id": "reschedbench__ft06",
+      "fs_input_count": 6,
+      "workspace_sha256": "84144432bab5e96679404ed0433967e376e9c2b3aa752681a1eec140be52b16e"
+    },
+    {
+      "global_id": 2100004,
+      "task_id": "la01_breakdown",
+      "env_id": "reschedbench__la01",
+      "fs_input_count": 6,
+      "workspace_sha256": "f3217949a04ce39e1342fa967d2d91eae1a0e16ea64c6d117dc92d675cf1c38c"
+    },
+    {
+      "global_id": 2100005,
+      "task_id": "la01_clean_control",
+      "env_id": "reschedbench__la01",
+      "fs_input_count": 6,
+      "workspace_sha256": "54700f5edd71086cbd04ba1d8df150ca94b8e59b65886709691f790019c7a513"
+    },
+    {
+      "global_id": 2100006,
+      "task_id": "la02_machine_breakdown",
+      "env_id": "reschedbench__la02",
+      "fs_input_count": 6,
+      "workspace_sha256": "99885b0cf0541d8a77dc2bfc5cb27a342d3f34c3cbdfc6069a8005568a17bd7b"
+    }
+  ],
+  "files": {
+    "tasks_jsonl": {
+      "path": "omnia_v2_tasks.jsonl",
+      "records": 7,
+      "sha256": "9dcf0840364235d49ad83e17213581f7861a7cb9ea54f29904fed86281191c69"
+    },
+    "task_domain_map": {
+      "path": "task_domain_map.json",
+      "records": 7,
+      "sha256": "091c8d385306e7a41ab20f392b9d2e40563ddc2ac816350ba333392376dc28ce"
+    },
+    "trajectories_jsonl": {
+      "path": "omnia_v2_trajectories.jsonl",
+      "records": 2,
+      "sha256": "ee3bfe8ac5bc169f8db935ddc7939a6d260ec382d9efe1f0b442b07236f6e181"
+    }
+  }
+}

@@ -1,0 +1,5830 @@
+{
+  "benchmark": "ReschedBench",
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T01:20:00Z",
+  "sources": {
+    "heuristic_zoo": "analysis/outputs/heuristic_zoo_leaderboard.json",
+    "hard_headroom": "expert_pack/outputs/hard_headroom_report.json",
+    "graded_summary": "external_blind_eval_archive/graded_summary.json",
+    "npu_results_dir": "training/npu_results"
+  },
+  "direct_teacher_template_v4_baseline": {
+    "note": "Zero-LLM direct execution of the canonical v4 3-file stdlib teacher workflow (parse_ws.py, dec_ws.py, solve_ws.py) across the same 15 unseen val/test tasks; separates solver ceiling from LLM workflow-execution fidelity.",
+    "unseen_15_pass": "15/15 (100.00%)",
+    "unseen_15_avg_score": 0.9921,
+    "unseen_15_avg_gap_pct": 0.52
+  },
+  "axis_1_classical_baselines": {
+    "non_cheating_policy": "Zero ortools imports in solvers; public_workspace only via TaskWorkspace; deterministic seeds.",
+    "sa_time_budget_s": 1.5,
+    "sa_seed": 2027,
+    "solvers": [
+      {
+        "solver_id": "SimulatedAnnealingBaseline",
+        "description": "Deterministic seeded local-search SA (swap/relocate/FJSP re-route/pin-base, 1.5s budget).",
+        "legacy_plus_v03_31": {
+          "n": 31,
+          "pass": 28,
+          "pass_rate_pct": 90.32,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9698,
+          "avg_gap_pct": 2.54,
+          "frozen_viol": 0,
+          "clean_fa": 0,
+          "clean_n": 6,
+          "avg_elapsed_ms": 1214.43
+        },
+        "v03_24": {
+          "n": 24,
+          "pass": 21,
+          "pass_rate_pct": 87.5,
+          "avg_score": 0.9616,
+          "avg_gap_pct": 3.23,
+          "avg_elapsed_ms": 1255.23
+        },
+        "hard_v04_12": {
+          "n": 12,
+          "pass": 7,
+          "pass_rate_pct": 58.33,
+          "disrupted_pass": 5,
+          "disrupted_n": 10,
+          "disrupted_pass_rate_pct": 50.0,
+          "avg_score": 0.8228,
+          "avg_gap_pct": 31.8,
+          "disrupted_avg_gap_pct": 38.16,
+          "avg_elapsed_ms": 1256.59
+        }
+      },
+      {
+        "solver_id": "RightShiftBaseline",
+        "description": "Pure minimal order-preserving right-shift (keeps original machine sequences intact).",
+        "legacy_plus_v03_31": {
+          "n": 31,
+          "pass": 12,
+          "pass_rate_pct": 38.71,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.6977,
+          "avg_gap_pct": 88.13,
+          "frozen_viol": 0,
+          "clean_fa": 0,
+          "clean_n": 6,
+          "avg_elapsed_ms": 4.81
+        },
+        "v03_24": {
+          "n": 24,
+          "pass": 9,
+          "pass_rate_pct": 37.5,
+          "avg_score": 0.7113,
+          "avg_gap_pct": 79.46,
+          "avg_elapsed_ms": 5.18
+        },
+        "hard_v04_12": {
+          "n": 12,
+          "pass": 2,
+          "pass_rate_pct": 16.67,
+          "disrupted_pass": 0,
+          "disrupted_n": 10,
+          "disrupted_pass_rate_pct": 0.0,
+          "avg_score": 0.4751,
+          "avg_gap_pct": 253.87,
+          "disrupted_avg_gap_pct": 304.64,
+          "avg_elapsed_ms": 6.92
+        }
+      },
+      {
+        "solver_id": "EDDDispatchBaseline",
+        "description": "Earliest Due Date / LC shipping cut-off priority dispatching.",
+        "legacy_plus_v03_31": {
+          "n": 31,
+          "pass": 7,
+          "pass_rate_pct": 22.58,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.4921,
+          "avg_gap_pct": 330.45,
+          "frozen_viol": 0,
+          "clean_fa": 0,
+          "clean_n": 6,
+          "avg_elapsed_ms": 4.28
+        },
+        "v03_24": {
+          "n": 24,
+          "pass": 4,
+          "pass_rate_pct": 16.67,
+          "avg_score": 0.462,
+          "avg_gap_pct": 294.62,
+          "avg_elapsed_ms": 4.7
+        },
+        "hard_v04_12": {
+          "n": 12,
+          "pass": 2,
+          "pass_rate_pct": 16.67,
+          "disrupted_pass": 0,
+          "disrupted_n": 10,
+          "disrupted_pass_rate_pct": 0.0,
+          "avg_score": 0.4781,
+          "avg_gap_pct": 229.0,
+          "disrupted_avg_gap_pct": 274.8,
+          "avg_elapsed_ms": 5.97
+        }
+      },
+      {
+        "solver_id": "SPTBottleneckBaseline",
+        "description": "Shortest Processing Time + bottleneck machine relief (FJSP-aware).",
+        "legacy_plus_v03_31": {
+          "n": 31,
+          "pass": 6,
+          "pass_rate_pct": 19.35,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.4532,
+          "avg_gap_pct": 415.48,
+          "frozen_viol": 0,
+          "clean_fa": 0,
+          "clean_n": 6,
+          "avg_elapsed_ms": 4.63
+        },
+        "v03_24": {
+          "n": 24,
+          "pass": 4,
+          "pass_rate_pct": 16.67,
+          "avg_score": 0.4418,
+          "avg_gap_pct": 386.35,
+          "avg_elapsed_ms": 5.08
+        },
+        "hard_v04_12": {
+          "n": 12,
+          "pass": 2,
+          "pass_rate_pct": 16.67,
+          "disrupted_pass": 0,
+          "disrupted_n": 10,
+          "disrupted_pass_rate_pct": 0.0,
+          "avg_score": 0.4607,
+          "avg_gap_pct": 218.14,
+          "disrupted_avg_gap_pct": 261.76,
+          "avg_elapsed_ms": 6.84
+        }
+      }
+    ],
+    "hard_oracle_reference": {
+      "solver_id": "OR-Tools CP-SAT (Oracle Reference)",
+      "num_tasks": 12,
+      "pass_count": 12,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "avg_gap_pct": 0.0,
+      "proven_optimal_count": 11,
+      "avg_proven_gap_pct": 0.82,
+      "avg_wall_s": 2.313,
+      "max_wall_s": 7.673
+    },
+    "hard_headroom_checks": {
+      "sa_headroom_pp_below_oracle": 41.67,
+      "sa_disrupted_headroom_pp_below_oracle": 50.0,
+      "sa_beats_simple_dispatch_score": true,
+      "sa_beats_simple_dispatch_gap": true,
+      "oracle_100pct_pass": true,
+      "no_baseline_beats_oracle": true,
+      "meaningful_headroom_over_sa": true
+    },
+    "mk03_oracle_cap_note": {
+      "task_id": "v04_mk03_fjsp_triple_cascade",
+      "pillar": "fjsp_routing",
+      "scenario": "compound_cascade",
+      "is_clean_control": false,
+      "verdict": "PASS",
+      "score": 1.0,
+      "objective_value": 3178,
+      "optimal_objective": 3178,
+      "optimality_gap_pct": 0.0,
+      "solver_status": "FEASIBLE",
+      "proven_gap_pct": 9.8175,
+      "solver_wall_s": 7.6735
+    },
+    "mk03_verified_true_optimum": {
+      "task_id": "v04_mk03_fjsp_triple_cascade",
+      "exact_optimum_J": 3057,
+      "proven_lower_bound": 3057,
+      "solver_status": "OPTIMAL",
+      "proven_gap_pct": 0.0,
+      "solver_wall_s": 10.72,
+      "solver_config": "OR-Tools CP-SAT (seed=2027, 1 worker, deterministic_time=None; also reaches OPTIMAL deterministically at det_time=2.5 in 10.2-10.8s)",
+      "cost_breakdown": {
+        "tardiness": 229,
+        "moved_ops": 43,
+        "move_penalty": 215,
+        "shift_penalty": 813,
+        "slot_penalty": 1800
+      },
+      "frozen_benchmark_ref_J": 3178,
+      "frozen_benchmark_ref_status": "FEASIBLE",
+      "frozen_benchmark_ref_bound": 2866,
+      "frozen_benchmark_ref_mip_gap_pct": 9.82,
+      "frozen_benchmark_ref_wall_s": 7.67,
+      "frozen_benchmark_ref_det_time": 1.35,
+      "tightening_delta_J": -121,
+      "tightening_delta_pct": -3.81,
+      "frozen_pack_policy": "expert_pack/tasks_hard/ remains frozen untouched for benchmark comparability; verifier scores against frozen ref J=3178 while exact gap-to-true-optimum (J*=3057) is reported alongside."
+    }
+  },
+  "axis_2_code_sandbox_agents": {
+    "v03_code_sandbox": [
+      {
+        "key": "v03_neon_h",
+        "suite": "v0.3",
+        "display_name": "Gemini-4-Neon-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-high",
+        "protocol": "Code-Sandbox (stdlib Python, zero external solvers)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 24,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 1.0,
+        "feas_avg_gap_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "v03_neon_xh",
+        "suite": "v0.3",
+        "display_name": "Gemini-4-Neon-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-xhigh",
+        "protocol": "Code-Sandbox (stdlib Python, zero external solvers)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 24,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 1.0,
+        "feas_avg_gap_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "v03_helium_xh",
+        "suite": "v0.3",
+        "display_name": "Gemini-Helium-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-xhigh",
+        "protocol": "Code-Sandbox (stdlib Python, zero external solvers)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 24,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 1.0,
+        "feas_avg_gap_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "v03_claude_ab",
+        "suite": "v0.3",
+        "display_name": "Claude Opus 5.6 (XHigh)",
+        "vendor": "Anthropic",
+        "runtime_model_id": "claude-opus-5-6",
+        "protocol": "Code-Sandbox (stdlib Python B&B/search; trace label Claude-Opus-4.6-XHigh)",
+        "coverage": "Batch A+B (12/24)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 1.0,
+        "feas_avg_gap_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [],
+        "slices": [
+          {
+            "label": "v03_claude_a",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 1.0,
+            "feas_avg_gap_pct": 0.0
+          },
+          {
+            "label": "v03_claude_b",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 1.0,
+            "feas_avg_gap_pct": 0.0
+          }
+        ]
+      },
+      {
+        "key": "v03_gpt63_a",
+        "suite": "v0.3",
+        "display_name": "GPT-6.3-Astra (High)",
+        "vendor": "OpenAI",
+        "runtime_model_id": "gpt-6.3-astra (effort=high)",
+        "protocol": "Code-Sandbox (stdlib Python heuristics, zero external solvers)",
+        "coverage": "Batch A (6/24)",
+        "n": 6,
+        "pass": 6,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 1.0,
+        "feas_avg_gap_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_n": 1,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "code_helium_h",
+        "suite": "v0.3",
+        "display_name": "Gemini-Helium-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-high",
+        "protocol": "Code-Sandbox (stdlib Python, zero external solvers)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 24,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9998,
+        "feas_avg_gap_pct": 0.01,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      }
+    ],
+    "hard_v04_code_sandbox": [
+      {
+        "key": "hard_neon_h",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-4-Neon-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-high",
+        "protocol": "Code-Sandbox (stdlib Python, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9993,
+        "feas_avg_gap_pct": 0.05,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3067,
+            "ref_J": 3178,
+            "delta_J": -111,
+            "signed_gap_pct": -3.49,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 10,
+            "gap_to_true_opt_pct": 0.33
+          }
+        ],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "hard_neon_xh",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-4-Neon-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-xhigh",
+        "protocol": "Code-Sandbox (stdlib Python, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.999,
+        "feas_avg_gap_pct": 0.06,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3096,
+            "ref_J": 3178,
+            "delta_J": -82,
+            "signed_gap_pct": -2.58,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 39,
+            "gap_to_true_opt_pct": 1.28
+          }
+        ],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "hard_helium_h",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-Helium-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-high",
+        "protocol": "Code-Sandbox (stdlib Python, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9935,
+        "feas_avg_gap_pct": 0.44,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3175,
+            "ref_J": 3178,
+            "delta_J": -3,
+            "signed_gap_pct": -0.09,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 118,
+            "gap_to_true_opt_pct": 3.86
+          }
+        ],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "hard_helium_xh",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-Helium-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-xhigh",
+        "protocol": "Code-Sandbox (stdlib Python, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 11,
+        "partial": 1,
+        "fail": 0,
+        "pass_rate_pct": 91.67,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9789,
+        "feas_avg_gap_pct": 2.05,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 1
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3163,
+            "ref_J": 3178,
+            "delta_J": -15,
+            "signed_gap_pct": -0.47,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 106,
+            "gap_to_true_opt_pct": 3.47
+          }
+        ],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "PARTIAL",
+            "score": 0.801383,
+            "agent_J": 6492,
+            "ref_J": 5368,
+            "gap_pct": 20.9389,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "hard_gpt63",
+        "suite": "Hard v0.4",
+        "display_name": "GPT-6.3-Astra (High)",
+        "vendor": "OpenAI",
+        "runtime_model_id": "gpt-6.3-astra (effort=high)",
+        "protocol": "Code-Sandbox (stdlib Python, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 10,
+        "partial": 2,
+        "fail": 0,
+        "pass_rate_pct": 83.33,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9511,
+        "feas_avg_gap_pct": 4.12,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 2
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3081,
+            "ref_J": 3178,
+            "delta_J": -97,
+            "signed_gap_pct": -3.05,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 24,
+            "gap_to_true_opt_pct": 0.79
+          }
+        ],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_mk03_fjsp_routing_rush",
+            "verdict": "PARTIAL",
+            "score": 0.81308,
+            "agent_J": 2921,
+            "ref_J": 2469,
+            "gap_pct": 18.307,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "PARTIAL",
+            "score": 0.821502,
+            "agent_J": 6249,
+            "ref_J": 5368,
+            "gap_pct": 16.4121,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "hard_claude_opus",
+        "suite": "Hard v0.4",
+        "display_name": "Claude Opus 5.6 (XHigh)",
+        "vendor": "Anthropic",
+        "runtime_model_id": "claude-opus-5-6",
+        "protocol": "Code-Sandbox (stdlib Python SA, <=10s/task cap)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 6,
+        "partial": 6,
+        "fail": 0,
+        "pass_rate_pct": 50.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.8631,
+        "feas_avg_gap_pct": 16.13,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 6
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3128,
+            "ref_J": 3178,
+            "delta_J": -50,
+            "signed_gap_pct": -1.57,
+            "true_opt_J": 3057,
+            "delta_vs_true_opt_J": 71,
+            "gap_to_true_opt_pct": 2.32
+          }
+        ],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_la07_cliff_breakdown",
+            "verdict": "PARTIAL",
+            "score": 0.820849,
+            "agent_J": 8841,
+            "ref_J": 7585,
+            "gap_pct": 16.559,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_la08_cliff_rush",
+            "verdict": "PARTIAL",
+            "score": 0.677274,
+            "agent_J": 8186,
+            "ref_J": 5499,
+            "gap_pct": 48.8634,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_la09_material_blackout_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.653826,
+            "agent_J": 7001,
+            "ref_J": 4542,
+            "gap_pct": 54.1391,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_mk03_fjsp_routing_rush",
+            "verdict": "PARTIAL",
+            "score": 0.81398,
+            "agent_J": 2916,
+            "ref_J": 2469,
+            "gap_pct": 18.1045,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "PARTIAL",
+            "score": 0.801383,
+            "agent_J": 6492,
+            "ref_J": 5368,
+            "gap_pct": 20.9389,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_triple_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.801891,
+            "agent_J": 12718,
+            "ref_J": 10526,
+            "gap_pct": 20.8246,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      }
+    ],
+    "oracle_cap_surpassed_flag": {
+      "task_id": "v04_mk03_fjsp_triple_cascade",
+      "oracle_ref_J": 3178,
+      "oracle_ref_det_time": 1.35,
+      "oracle_solver_status": "FEASIBLE",
+      "oracle_proven_gap_pct": 9.8175,
+      "oracle_wall_s": 7.6735,
+      "verified_true_optimum": {
+        "task_id": "v04_mk03_fjsp_triple_cascade",
+        "exact_optimum_J": 3057,
+        "proven_lower_bound": 3057,
+        "solver_status": "OPTIMAL",
+        "proven_gap_pct": 0.0,
+        "solver_wall_s": 10.72,
+        "solver_config": "OR-Tools CP-SAT (seed=2027, 1 worker, deterministic_time=None; also reaches OPTIMAL deterministically at det_time=2.5 in 10.2-10.8s)",
+        "cost_breakdown": {
+          "tardiness": 229,
+          "moved_ops": 43,
+          "move_penalty": 215,
+          "shift_penalty": 813,
+          "slot_penalty": 1800
+        },
+        "frozen_benchmark_ref_J": 3178,
+        "frozen_benchmark_ref_status": "FEASIBLE",
+        "frozen_benchmark_ref_bound": 2866,
+        "frozen_benchmark_ref_mip_gap_pct": 9.82,
+        "frozen_benchmark_ref_wall_s": 7.67,
+        "frozen_benchmark_ref_det_time": 1.35,
+        "tightening_delta_J": -121,
+        "tightening_delta_pct": -3.81,
+        "frozen_pack_policy": "expert_pack/tasks_hard/ remains frozen untouched for benchmark comparability; verifier scores against frozen ref J=3178 while exact gap-to-true-optimum (J*=3057) is reported alongside."
+      },
+      "agents_beating_oracle_cap": [
+        {
+          "key": "hard_neon_h",
+          "display_name": "Gemini-4-Neon-High",
+          "vendor": "Google DeepMind",
+          "runtime_model_id": "gemini-4-neon-high",
+          "agent_J": 3067,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 10,
+          "gap_to_true_opt_pct": 0.33,
+          "ref_J": 3178,
+          "delta_J": -111,
+          "signed_gap_pct": -3.49,
+          "beat_frozen_cap": true
+        },
+        {
+          "key": "hard_gpt63",
+          "display_name": "GPT-6.3-Astra (High)",
+          "vendor": "OpenAI",
+          "runtime_model_id": "gpt-6.3-astra (effort=high)",
+          "agent_J": 3081,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 24,
+          "gap_to_true_opt_pct": 0.79,
+          "ref_J": 3178,
+          "delta_J": -97,
+          "signed_gap_pct": -3.05,
+          "beat_frozen_cap": true
+        },
+        {
+          "key": "hard_neon_xh",
+          "display_name": "Gemini-4-Neon-XHigh",
+          "vendor": "Google DeepMind",
+          "runtime_model_id": "gemini-4-neon-xhigh",
+          "agent_J": 3096,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 39,
+          "gap_to_true_opt_pct": 1.28,
+          "ref_J": 3178,
+          "delta_J": -82,
+          "signed_gap_pct": -2.58,
+          "beat_frozen_cap": true
+        },
+        {
+          "key": "hard_claude_opus",
+          "display_name": "Claude Opus 5.6 (XHigh)",
+          "vendor": "Anthropic",
+          "runtime_model_id": "claude-opus-5-6",
+          "agent_J": 3128,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 71,
+          "gap_to_true_opt_pct": 2.32,
+          "ref_J": 3178,
+          "delta_J": -50,
+          "signed_gap_pct": -1.57,
+          "beat_frozen_cap": true
+        },
+        {
+          "key": "hard_helium_xh",
+          "display_name": "Gemini-Helium-XHigh",
+          "vendor": "Google DeepMind",
+          "runtime_model_id": "gemini-helium-xhigh",
+          "agent_J": 3163,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 106,
+          "gap_to_true_opt_pct": 3.47,
+          "ref_J": 3178,
+          "delta_J": -15,
+          "signed_gap_pct": -0.47,
+          "beat_frozen_cap": true
+        },
+        {
+          "key": "hard_helium_h",
+          "display_name": "Gemini-Helium-High",
+          "vendor": "Google DeepMind",
+          "runtime_model_id": "gemini-helium-high",
+          "agent_J": 3175,
+          "true_opt_J": 3057,
+          "delta_vs_true_opt_J": 118,
+          "gap_to_true_opt_pct": 3.86,
+          "ref_J": 3178,
+          "delta_J": -3,
+          "signed_gap_pct": -0.09,
+          "beat_frozen_cap": true
+        }
+      ],
+      "note": "Frozen benchmark reference (expert_pack/tasks_hard/ untouched): OR-Tools CP-SAT stopped at FEASIBLE (J=3178, 9.82% proven MIP gap, 7.67s, det_time=1.35). A read-only 60s CP-SAT audit (seed=2027, 1 worker) solved the exact same task to proven OPTIMAL J*=3057 (0.0% gap) in 10.72s (-121 / -3.81% tighter). All 6 Hard v0.4 Code-Sandbox agents beat the frozen 7.67s cap (3067..3175), but all 6 remain strictly above true optimality J*=3057 (+10 to +118, i.e., +0.33% to +3.86% exact gap)."
+    },
+    "runtime_id_provenance_notes": [
+      "Anthropic Claude Code sessions ran `claude-opus-5-6` at runtime (v0.3 traces initially wrote requested label `Claude-Opus-4.6-XHigh` with `runtime_model_id: claude-opus-5-6`; Hard v0.4 traces logged `claude-opus-5-6` directly).",
+      "OpenAI GPT Plus CLI sessions ran `gpt-6.3-astra` at `--effort high` (labeled `GPT-6.3-Astra-High` in traces).",
+      "Google DeepMind Antigravity swarm subjects ran exact roster model IDs `gemini-4-neon-xhigh`, `gemini-4-neon-high`, `gemini-helium-xhigh`, and `gemini-helium-high`."
+    ]
+  },
+  "axis_3_pure_llm_zero_code": {
+    "entries": [
+      {
+        "key": "nopy_gpt63",
+        "suite": "v0.3",
+        "display_name": "GPT-6.3-Astra (High)",
+        "vendor": "OpenAI",
+        "runtime_model_id": "gpt-6.3-astra (effort=high)",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, combined Batch A+B+C+D)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 23,
+        "partial": 1,
+        "fail": 0,
+        "pass_rate_pct": 95.83,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9862,
+        "feas_avg_gap_pct": 0.95,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 1
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v03_abz5_export_rush_order",
+            "verdict": "PARTIAL",
+            "score": 0.845443,
+            "agent_J": 2729,
+            "ref_J": 2458,
+            "gap_pct": 11.0252,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ],
+        "slices": [
+          {
+            "label": "nopy_gpt63_a",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9876,
+            "feas_avg_gap_pct": 0.83
+          },
+          {
+            "label": "nopy_gpt63_b",
+            "n": 6,
+            "pass": 5,
+            "pass_rate_pct": 83.33,
+            "avg_score": 0.973,
+            "feas_avg_gap_pct": 1.92
+          },
+          {
+            "label": "nopy_gpt63_c",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 1.0,
+            "feas_avg_gap_pct": 0.0
+          },
+          {
+            "label": "nopy_gpt63_d",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9842,
+            "feas_avg_gap_pct": 1.05
+          }
+        ],
+        "slice_status": [
+          {
+            "slice": "A",
+            "key": "nopy_gpt63_a",
+            "status": "graded",
+            "done": 6,
+            "staged": 6
+          },
+          {
+            "slice": "B",
+            "key": "nopy_gpt63_b",
+            "status": "graded",
+            "done": 6,
+            "staged": 6
+          },
+          {
+            "slice": "C",
+            "key": "nopy_gpt63_c",
+            "status": "graded_live",
+            "done": 6,
+            "staged": 6
+          },
+          {
+            "slice": "D",
+            "key": "nopy_gpt63_d",
+            "status": "graded_live",
+            "done": 6,
+            "staged": 6
+          }
+        ]
+      },
+      {
+        "key": "nopy_neon_xh",
+        "suite": "v0.3",
+        "display_name": "Gemini-4-Neon-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-xhigh",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 22,
+        "partial": 2,
+        "fail": 0,
+        "pass_rate_pct": 91.67,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9819,
+        "feas_avg_gap_pct": 1.7,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 2
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v03_abz5_material_delay",
+            "verdict": "PARTIAL",
+            "score": 0.837842,
+            "agent_J": 1735,
+            "ref_J": 1539,
+            "gap_pct": 12.7355,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la03_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.788076,
+            "agent_J": 2294,
+            "ref_J": 1851,
+            "gap_pct": 23.933,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "nopy_neon_h",
+        "suite": "v0.3",
+        "display_name": "Gemini-4-Neon-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-high",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 21,
+        "partial": 3,
+        "fail": 0,
+        "pass_rate_pct": 87.5,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9758,
+        "feas_avg_gap_pct": 2.27,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 3
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v03_la02_material_delay",
+            "verdict": "PARTIAL",
+            "score": 0.837403,
+            "agent_J": 633,
+            "ref_J": 561,
+            "gap_pct": 12.8342,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la03_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.799601,
+            "agent_J": 2246,
+            "ref_J": 1851,
+            "gap_pct": 21.3398,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_orb01_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.81297,
+            "agent_J": 3802,
+            "ref_J": 3213,
+            "gap_pct": 18.3318,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "nopy_helium_h",
+        "suite": "v0.3",
+        "display_name": "Gemini-Helium-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-high",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 20,
+        "partial": 4,
+        "fail": 0,
+        "pass_rate_pct": 83.33,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9533,
+        "feas_avg_gap_pct": 5.26,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 4
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v03_la01_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.682107,
+            "agent_J": 3588,
+            "ref_J": 2428,
+            "gap_pct": 47.7759,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la02_material_delay",
+            "verdict": "PARTIAL",
+            "score": 0.785908,
+            "agent_J": 698,
+            "ref_J": 561,
+            "gap_pct": 24.4207,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la03_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.766946,
+            "agent_J": 2382,
+            "ref_J": 1851,
+            "gap_pct": 28.6872,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la06_export_rush_order",
+            "verdict": "PARTIAL",
+            "score": 0.83962,
+            "agent_J": 2304,
+            "ref_J": 2051,
+            "gap_pct": 12.3354,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "nopy_helium_xh",
+        "suite": "v0.3",
+        "display_name": "Gemini-Helium-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-xhigh",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full v0.3 (24/24)",
+        "n": 24,
+        "pass": 17,
+        "partial": 5,
+        "fail": 2,
+        "pass_rate_pct": 70.83,
+        "feasible_rate_pct": 91.67,
+        "avg_score": 0.8512,
+        "feas_avg_gap_pct": 9.5,
+        "frozen_viol": 0,
+        "clean_n": 4,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 7
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v03_abz5_material_delay",
+            "verdict": "FAIL",
+            "score": 0.0,
+            "agent_J": null,
+            "ref_J": 1539,
+            "gap_pct": null,
+            "failed_checks": [
+              "machine_no_overlap"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la01_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.686134,
+            "agent_J": 3566,
+            "ref_J": 2428,
+            "gap_pct": 46.8699,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la02_material_delay",
+            "verdict": "PARTIAL",
+            "score": 0.785908,
+            "agent_J": 698,
+            "ref_J": 561,
+            "gap_pct": 24.4207,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la03_compound_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.760703,
+            "agent_J": 2408,
+            "ref_J": 1851,
+            "gap_pct": 30.0918,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la04_material_delay",
+            "verdict": "PARTIAL",
+            "score": 0.51686,
+            "agent_J": 2127,
+            "ref_J": 1150,
+            "gap_pct": 84.9565,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_la06_export_rush_order",
+            "verdict": "PARTIAL",
+            "score": 0.842221,
+            "agent_J": 2292,
+            "ref_J": 2051,
+            "gap_pct": 11.7504,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v03_orb01_compound_cascade",
+            "verdict": "FAIL",
+            "score": 0.0,
+            "agent_J": null,
+            "ref_J": 3213,
+            "gap_pct": null,
+            "failed_checks": [
+              "machine_no_overlap"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      }
+    ],
+    "pending_entries": [],
+    "evaluated_elsewhere": [
+      {
+        "key": "nopy_claude",
+        "suite": "v0.3",
+        "display_name": "Claude Opus 5.6 (XHigh)",
+        "vendor": "Anthropic",
+        "runtime_model_id": "claude-opus-5-6",
+        "status": "evaluated_elsewhere",
+        "evaluated_regimes": [
+          {
+            "regime": "Hard v0.4 Pure-LLM Zero-Code",
+            "axis": "3B",
+            "coverage": "12/12",
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9987
+          },
+          {
+            "regime": "v0.3 Code-Sandbox",
+            "axis": "2A",
+            "coverage": "12/24",
+            "pass_rate_pct": 100.0,
+            "avg_score": 1.0
+          },
+          {
+            "regime": "Hard v0.4 Code-Sandbox",
+            "axis": "2B",
+            "coverage": "12/12",
+            "pass_rate_pct": 50.0,
+            "avg_score": 0.8631
+          }
+        ],
+        "footnote": "Claude Opus 5.6 (XHigh) (`claude-opus-5-6`) was not run on `v0.3` Pure-LLM Zero-Code; it was evaluated on **Hard v0.4 Pure-LLM Zero-Code** (12/12, 100.0%, avg 0.9987), **`v0.3` Code-Sandbox** (12/24, 100.0%), and **Hard v0.4 Code-Sandbox** (12/12, 50.0%, avg 0.8631)."
+      }
+    ],
+    "hard_v04_entries": [
+      {
+        "key": "hard_nopy_claude",
+        "suite": "Hard v0.4",
+        "display_name": "Claude Opus 5.6 (XHigh)",
+        "vendor": "Anthropic",
+        "runtime_model_id": "claude-opus-5-6",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, combined Batch A+B+C+D)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9987,
+        "feas_avg_gap_pct": 0.09,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3087,
+            "ref_J": 3178,
+            "delta_J": -91,
+            "signed_gap_pct": -2.86
+          }
+        ],
+        "non_pass_tasks": [],
+        "slices": [
+          {
+            "label": "hard_nopy_claude_a",
+            "n": 3,
+            "pass": 3,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9966,
+            "feas_avg_gap_pct": 0.23
+          },
+          {
+            "label": "hard_nopy_claude_b",
+            "n": 3,
+            "pass": 3,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9989,
+            "feas_avg_gap_pct": 0.07
+          },
+          {
+            "label": "hard_nopy_claude_c",
+            "n": 3,
+            "pass": 3,
+            "pass_rate_pct": 100.0,
+            "avg_score": 1.0,
+            "feas_avg_gap_pct": 0.0
+          },
+          {
+            "label": "hard_nopy_claude_d",
+            "n": 3,
+            "pass": 3,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9991,
+            "feas_avg_gap_pct": 0.06
+          }
+        ],
+        "slice_status": [
+          {
+            "slice": "A",
+            "key": "hard_nopy_claude_a",
+            "status": "graded_live",
+            "done": 3,
+            "staged": 3
+          },
+          {
+            "slice": "B",
+            "key": "hard_nopy_claude_b",
+            "status": "graded_live",
+            "done": 3,
+            "staged": 3
+          },
+          {
+            "slice": "C",
+            "key": "hard_nopy_claude_c",
+            "status": "graded_live",
+            "done": 3,
+            "staged": 3
+          },
+          {
+            "slice": "D",
+            "key": "hard_nopy_claude_d",
+            "status": "graded_live",
+            "done": 3,
+            "staged": 3
+          }
+        ]
+      },
+      {
+        "key": "hard_nopy_neon_xh",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-4-Neon-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-xhigh",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9871,
+        "feas_avg_gap_pct": 0.86,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3154,
+            "ref_J": 3178,
+            "delta_J": -24,
+            "signed_gap_pct": -0.76
+          }
+        ],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "hard_nopy_neon_h",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-4-Neon-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-4-neon-high",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 12,
+        "partial": 0,
+        "fail": 0,
+        "pass_rate_pct": 100.0,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.9746,
+        "feas_avg_gap_pct": 1.7,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 0
+        },
+        "beat_ref": [],
+        "non_pass_tasks": []
+      },
+      {
+        "key": "hard_nopy_gpt63",
+        "suite": "Hard v0.4",
+        "display_name": "GPT-6.3-Astra (High)",
+        "vendor": "OpenAI",
+        "runtime_model_id": "gpt-6.3-astra (effort=high)",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, combined Batch A+B)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 11,
+        "partial": 1,
+        "fail": 0,
+        "pass_rate_pct": 91.67,
+        "feasible_rate_pct": 100.0,
+        "avg_score": 0.955,
+        "feas_avg_gap_pct": 3.47,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 1
+        },
+        "beat_ref": [
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "agent_J": 3155,
+            "ref_J": 3178,
+            "delta_J": -23,
+            "signed_gap_pct": -0.72
+          }
+        ],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "PARTIAL",
+            "score": 0.813968,
+            "agent_J": 6340,
+            "ref_J": 5368,
+            "gap_pct": 18.1073,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ],
+        "slices": [
+          {
+            "label": "hard_nopy_gpt63_a",
+            "n": 6,
+            "pass": 6,
+            "pass_rate_pct": 100.0,
+            "avg_score": 0.9502,
+            "feas_avg_gap_pct": 3.32
+          },
+          {
+            "label": "hard_nopy_gpt63_b",
+            "n": 6,
+            "pass": 5,
+            "pass_rate_pct": 83.33,
+            "avg_score": 0.9599,
+            "feas_avg_gap_pct": 3.63
+          }
+        ],
+        "slice_status": [
+          {
+            "slice": "A",
+            "key": "hard_nopy_gpt63_a",
+            "status": "graded_live",
+            "done": 6,
+            "staged": 6
+          },
+          {
+            "slice": "B",
+            "key": "hard_nopy_gpt63_b",
+            "status": "graded_live",
+            "done": 6,
+            "staged": 6
+          }
+        ]
+      },
+      {
+        "key": "hard_nopy_helium_xh",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-Helium-XHigh",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-xhigh",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 6,
+        "partial": 5,
+        "fail": 1,
+        "pass_rate_pct": 50.0,
+        "feasible_rate_pct": 91.67,
+        "avg_score": 0.7773,
+        "feas_avg_gap_pct": 23.04,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 6
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_la08_cliff_rush",
+            "verdict": "PARTIAL",
+            "score": 0.583519,
+            "agent_J": 9346,
+            "ref_J": 5499,
+            "gap_pct": 69.9582,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_la10_triple_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.836842,
+            "agent_J": 9997,
+            "ref_J": 8850,
+            "gap_pct": 12.9605,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_mk02_fjsp_cliff_breakdown",
+            "verdict": "PARTIAL",
+            "score": 0.412,
+            "agent_J": 724,
+            "ref_J": 324,
+            "gap_pct": 123.4568,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_mk03_fjsp_triple_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.817946,
+            "agent_J": 3725,
+            "ref_J": 3178,
+            "gap_pct": 17.2121,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "FAIL",
+            "score": 0.0,
+            "agent_J": null,
+            "ref_J": 5368,
+            "gap_pct": null,
+            "failed_checks": [
+              "machine_no_overlap"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_triple_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.79733,
+            "agent_J": 12826,
+            "ref_J": 10526,
+            "gap_pct": 21.8507,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      },
+      {
+        "key": "hard_nopy_helium_h",
+        "suite": "Hard v0.4",
+        "display_name": "Gemini-Helium-High",
+        "vendor": "Google DeepMind",
+        "runtime_model_id": "gemini-helium-high",
+        "protocol": "Pure-LLM Zero-Code (allow_python=False, read/write only)",
+        "coverage": "Full Hard v0.4 (12/12)",
+        "n": 12,
+        "pass": 7,
+        "partial": 4,
+        "fail": 1,
+        "pass_rate_pct": 58.33,
+        "feasible_rate_pct": 91.67,
+        "avg_score": 0.7596,
+        "feas_avg_gap_pct": 28.57,
+        "frozen_viol": 0,
+        "clean_n": 2,
+        "clean_fa": 0,
+        "error_taxonomy": {
+          "perception/parsing": 0,
+          "tool/format": 0,
+          "constraint/planning": 5
+        },
+        "beat_ref": [],
+        "non_pass_tasks": [
+          {
+            "task_id": "v04_la08_cliff_rush",
+            "verdict": "PARTIAL",
+            "score": 0.398863,
+            "agent_J": 12887,
+            "ref_J": 5499,
+            "gap_pct": 134.3517,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_la09_material_blackout_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.701969,
+            "agent_J": 6509,
+            "ref_J": 4542,
+            "gap_pct": 43.3069,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_la10_triple_cascade",
+            "verdict": "PARTIAL",
+            "score": 0.826246,
+            "agent_J": 10208,
+            "ref_J": 8850,
+            "gap_pct": 15.3446,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_cliff_scope_change",
+            "verdict": "PARTIAL",
+            "score": 0.441475,
+            "agent_J": 10975,
+            "ref_J": 5368,
+            "gap_pct": 104.4523,
+            "failed_checks": [
+              "objective_quality"
+            ],
+            "track81_error_category": "constraint/planning"
+          },
+          {
+            "task_id": "v04_orb02_triple_cascade",
+            "verdict": "FAIL",
+            "score": 0.0,
+            "agent_J": null,
+            "ref_J": 10526,
+            "gap_pct": null,
+            "failed_checks": [
+              "machine_no_overlap",
+              "disruption_constraints"
+            ],
+            "track81_error_category": "constraint/planning"
+          }
+        ]
+      }
+    ],
+    "hard_v04_pending_entries": [],
+    "track81_error_taxonomy_summary": {
+      "categories": [
+        "perception/parsing",
+        "tool/format",
+        "constraint/planning"
+      ],
+      "total_episodes": 120,
+      "total_non_pass": 17,
+      "counts": {
+        "perception/parsing": 0,
+        "tool/format": 0,
+        "constraint/planning": 17
+      },
+      "shares_of_non_pass_pct": {
+        "perception/parsing": 0.0,
+        "tool/format": 0.0,
+        "constraint/planning": 100.0
+      },
+      "definitions": {
+        "perception/parsing": "Clean-control false alarm (edited a conflict-free baseline) or missed disruption parsing.",
+        "tool/format": "Schema parse error or change_log_consistency failure.",
+        "constraint/planning": "Hard constraint violation (e.g., machine_no_overlap, frozen prefix, precedence) or feasible schedule exceeding the 10% optimality gap threshold."
+      }
+    },
+    "hard_v04_track81_error_taxonomy_summary": {
+      "categories": [
+        "perception/parsing",
+        "tool/format",
+        "constraint/planning"
+      ],
+      "total_episodes": 72,
+      "total_non_pass": 12,
+      "counts": {
+        "perception/parsing": 0,
+        "tool/format": 0,
+        "constraint/planning": 12
+      },
+      "shares_of_non_pass_pct": {
+        "perception/parsing": 0.0,
+        "tool/format": 0.0,
+        "constraint/planning": 100.0
+      },
+      "definitions": {
+        "perception/parsing": "Clean-control false alarm (edited a conflict-free baseline) or missed disruption parsing.",
+        "tool/format": "Schema parse error or change_log_consistency failure.",
+        "constraint/planning": "Hard constraint violation (e.g., machine_no_overlap, frozen prefix, precedence) or feasible schedule exceeding the 10% optimality gap threshold."
+      }
+    },
+    "combined_track81_error_taxonomy_summary": {
+      "categories": [
+        "perception/parsing",
+        "tool/format",
+        "constraint/planning"
+      ],
+      "total_episodes": 192,
+      "total_non_pass": 29,
+      "counts": {
+        "perception/parsing": 0,
+        "tool/format": 0,
+        "constraint/planning": 29
+      },
+      "shares_of_non_pass_pct": {
+        "perception/parsing": 0.0,
+        "tool/format": 0.0,
+        "constraint/planning": 100.0
+      },
+      "definitions": {
+        "perception/parsing": "Clean-control false alarm (edited a conflict-free baseline) or missed disruption parsing.",
+        "tool/format": "Schema parse error or change_log_consistency failure.",
+        "constraint/planning": "Hard constraint violation (e.g., machine_no_overlap, frozen prefix, precedence) or feasible schedule exceeding the 10% optimality gap threshold."
+      }
+    }
+  },
+  "overthinking_inversion_matrix": {
+    "regimes": [
+      "Code-Sandbox Hard v0.4 (12)",
+      "Pure-LLM Zero-Code v0.3 (24)",
+      "Pure-LLM Zero-Code Hard v0.4 (12)"
+    ],
+    "model_families": [
+      "Gemini-Helium",
+      "Gemini-4-Neon"
+    ],
+    "rows": [
+      {
+        "regime": "Code-Sandbox Hard v0.4 (12)",
+        "model_family": "Gemini-Helium",
+        "high": {
+          "key": "hard_helium_h",
+          "n": 12,
+          "pass": 12,
+          "partial": 0,
+          "fail": 0,
+          "pass_rate_pct": 100.0,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9935,
+          "feas_avg_gap_pct": 0.44
+        },
+        "xhigh": {
+          "key": "hard_helium_xh",
+          "n": 12,
+          "pass": 11,
+          "partial": 1,
+          "fail": 0,
+          "pass_rate_pct": 91.67,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9789,
+          "feas_avg_gap_pct": 2.05
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": -8.33,
+          "feasible_rate_pp": 0.0,
+          "avg_score": -0.0146,
+          "feas_avg_gap_pp": 1.61
+        },
+        "pattern": "Inversion (High > XHigh)"
+      },
+      {
+        "regime": "Code-Sandbox Hard v0.4 (12)",
+        "model_family": "Gemini-4-Neon",
+        "high": {
+          "key": "hard_neon_h",
+          "n": 12,
+          "pass": 12,
+          "partial": 0,
+          "fail": 0,
+          "pass_rate_pct": 100.0,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9993,
+          "feas_avg_gap_pct": 0.05
+        },
+        "xhigh": {
+          "key": "hard_neon_xh",
+          "n": 12,
+          "pass": 12,
+          "partial": 0,
+          "fail": 0,
+          "pass_rate_pct": 100.0,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.999,
+          "feas_avg_gap_pct": 0.06
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": 0.0,
+          "feasible_rate_pp": 0.0,
+          "avg_score": -0.0003,
+          "feas_avg_gap_pp": 0.01
+        },
+        "pattern": "Mild Inversion / Ceiling Tie (High >= XHigh)"
+      },
+      {
+        "regime": "Pure-LLM Zero-Code v0.3 (24)",
+        "model_family": "Gemini-Helium",
+        "high": {
+          "key": "nopy_helium_h",
+          "n": 24,
+          "pass": 20,
+          "partial": 4,
+          "fail": 0,
+          "pass_rate_pct": 83.33,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9533,
+          "feas_avg_gap_pct": 5.26
+        },
+        "xhigh": {
+          "key": "nopy_helium_xh",
+          "n": 24,
+          "pass": 17,
+          "partial": 5,
+          "fail": 2,
+          "pass_rate_pct": 70.83,
+          "feasible_rate_pct": 91.67,
+          "avg_score": 0.8512,
+          "feas_avg_gap_pct": 9.5
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": -12.5,
+          "feasible_rate_pp": -8.33,
+          "avg_score": -0.1021,
+          "feas_avg_gap_pp": 4.24
+        },
+        "pattern": "Inversion (High > XHigh)"
+      },
+      {
+        "regime": "Pure-LLM Zero-Code v0.3 (24)",
+        "model_family": "Gemini-4-Neon",
+        "high": {
+          "key": "nopy_neon_h",
+          "n": 24,
+          "pass": 21,
+          "partial": 3,
+          "fail": 0,
+          "pass_rate_pct": 87.5,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9758,
+          "feas_avg_gap_pct": 2.27
+        },
+        "xhigh": {
+          "key": "nopy_neon_xh",
+          "n": 24,
+          "pass": 22,
+          "partial": 2,
+          "fail": 0,
+          "pass_rate_pct": 91.67,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9819,
+          "feas_avg_gap_pct": 1.7
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": 4.17,
+          "feasible_rate_pp": 0.0,
+          "avg_score": 0.0061,
+          "feas_avg_gap_pp": -0.57
+        },
+        "pattern": "Positive Scaling (XHigh > High)"
+      },
+      {
+        "regime": "Pure-LLM Zero-Code Hard v0.4 (12)",
+        "model_family": "Gemini-Helium",
+        "high": {
+          "key": "hard_nopy_helium_h",
+          "n": 12,
+          "pass": 7,
+          "partial": 4,
+          "fail": 1,
+          "pass_rate_pct": 58.33,
+          "feasible_rate_pct": 91.67,
+          "avg_score": 0.7596,
+          "feas_avg_gap_pct": 28.57
+        },
+        "xhigh": {
+          "key": "hard_nopy_helium_xh",
+          "n": 12,
+          "pass": 6,
+          "partial": 5,
+          "fail": 1,
+          "pass_rate_pct": 50.0,
+          "feasible_rate_pct": 91.67,
+          "avg_score": 0.7773,
+          "feas_avg_gap_pct": 23.04
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": -8.33,
+          "feasible_rate_pp": 0.0,
+          "avg_score": 0.0177,
+          "feas_avg_gap_pp": -5.53
+        },
+        "pattern": "PASS Inversion / Gap Trim (High PASS > XHigh)"
+      },
+      {
+        "regime": "Pure-LLM Zero-Code Hard v0.4 (12)",
+        "model_family": "Gemini-4-Neon",
+        "high": {
+          "key": "hard_nopy_neon_h",
+          "n": 12,
+          "pass": 12,
+          "partial": 0,
+          "fail": 0,
+          "pass_rate_pct": 100.0,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9746,
+          "feas_avg_gap_pct": 1.7
+        },
+        "xhigh": {
+          "key": "hard_nopy_neon_xh",
+          "n": 12,
+          "pass": 12,
+          "partial": 0,
+          "fail": 0,
+          "pass_rate_pct": 100.0,
+          "feasible_rate_pct": 100.0,
+          "avg_score": 0.9871,
+          "feas_avg_gap_pct": 0.86
+        },
+        "delta_xhigh_minus_high": {
+          "pass_rate_pp": 0.0,
+          "feasible_rate_pp": 0.0,
+          "avg_score": 0.0125,
+          "feas_avg_gap_pp": -0.84
+        },
+        "pattern": "Positive Scaling (XHigh > High)"
+      }
+    ],
+    "takeaways": [
+      "Gemini-Helium shows persistent PASS-rate Overthinking Inversion across all 3 regimes (High beats XHigh on PASS by +8.33 pp on Code-Sandbox Hard v0.4, +12.50 pp on Pure-LLM v0.3, and +8.33 pp on Pure-LLM Hard v0.4; on Pure-LLM Hard v0.4 XHigh trims tail partial-schedule gap while still losing 1 PASS task).",
+      "Gemini-4-Neon exhibits regime-dependent scaling: near-ceiling slight inversion under Code-Sandbox Hard v0.4 (0.9993 vs 0.9990), reversing into positive XHigh scaling under Pure-LLM Zero-Code on both v0.3 (+4.17 pp PASS, -0.57 pp gap) and Hard v0.4 (100% PASS, gap halved from 1.70% to 0.86%)."
+    ]
+  },
+  "axis_4_ascend_a3_finetuning": {
+    "status": "completed",
+    "hardware": "Huawei Ascend A3 (Dual-Die NPU)",
+    "base_model": "Qwen2.5-7B-Instruct / Qwen2.5-3B-Instruct / Qwen3-8B",
+    "stages": [
+      "Base",
+      "LoRA SFT",
+      "LoRA DPO"
+    ],
+    "expected_subdirs": [
+      "training/npu_results/v2/",
+      "training/npu_results/v3/",
+      "training/npu_results/v4/",
+      "training/npu_results/qwen3b/",
+      "training/npu_results/qwen3b_v4/",
+      "training/npu_results/qwen3_8b/"
+    ],
+    "completed_tracks": [
+      "v2",
+      "v3",
+      "v4",
+      "qwen3b",
+      "qwen3b_v4"
+    ],
+    "diagnostic_tracks": [
+      "qwen3_8b"
+    ],
+    "partial_tracks": [],
+    "awaiting_final_eval_tracks": [],
+    "pending_tracks": [],
+    "unseen15_eval_episodes": 225,
+    "split_audit": {
+      "source_manifest": "training/real_npu_data_v4/split_audit_manifest.json",
+      "split_policy": "unified_18factory_strict_source_factory_group_split",
+      "leakage_check_passed": true,
+      "train_factories": [
+        "abz5",
+        "ft06",
+        "la01",
+        "la02",
+        "la03",
+        "la04",
+        "la05",
+        "la07",
+        "la08",
+        "la09"
+      ],
+      "val_factories": [
+        "la06",
+        "orb01"
+      ],
+      "test_factories": [
+        "ft10",
+        "la10",
+        "mk01",
+        "mk02",
+        "mk03",
+        "orb02"
+      ]
+    },
+    "tracks": [
+      {
+        "track_id": "v2",
+        "subdir": "training/npu_results/v2/",
+        "title": "Qwen2.5-7B-Instruct (data_v2)",
+        "base_model": "Qwen2.5-7B-Instruct",
+        "dataset": "data_v2",
+        "skip_dpo": false,
+        "active_stage_keys": [
+          "base",
+          "sft",
+          "dpo"
+        ],
+        "stage_labels": [
+          "Base",
+          "SFT-v2",
+          "DPO-v2"
+        ],
+        "stage_labels_map": {
+          "base": "Base",
+          "sft": "SFT-v2",
+          "dpo": "DPO-v2"
+        },
+        "status": "completed",
+        "pending_status_label": "[pending]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": null,
+        "completed_stages": [
+          "Base",
+          "SFT-v2",
+          "DPO-v2"
+        ],
+        "pending_stages": [],
+        "adapters": {
+          "sft": {
+            "source_file": "sft_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs/sft_lora",
+            "file_count": 7,
+            "total_bytes": 334451506,
+            "aggregate_sha256": "13f522829865ed62cbb3f2a05cf668f90bccc8b2ad416912dd31c7d0fa2e2d32",
+            "aggregate_sha256_prefix": "13f522829865",
+            "weights_sha256": "7f2aedf8746e19cc1ef48056d813b7406cf7cb18c7ff5a5391f7c0c475d7a6bd",
+            "weights_sha256_prefix": "7f2aedf8746e"
+          },
+          "dpo": {
+            "source_file": "dpo_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs/dpo_lora",
+            "file_count": 7,
+            "total_bytes": 334451674,
+            "aggregate_sha256": "bc96c830c37e76c71e458682f78c0249e553a5a871e15a3a706ee34d78a09327",
+            "aggregate_sha256_prefix": "bc96c830c37e",
+            "weights_sha256": "9a432a8c2429a9fe4bc6a921fa6aee480d8f6935477f5e8f5bf1efe957e651f4",
+            "weights_sha256_prefix": "9a432a8c2429"
+          }
+        },
+        "mk03_triple_cascade": {
+          "base": {
+            "stage_key": "base",
+            "label": "Base",
+            "verdict": "FAIL",
+            "agent_J": null,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178
+          },
+          "sft": {
+            "stage_key": "sft",
+            "label": "SFT-v2",
+            "verdict": "PARTIAL",
+            "agent_J": 3943,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 886,
+            "gap_to_true_opt_pct": 28.98,
+            "delta_vs_frozen_cap_J": 765,
+            "signed_gap_vs_cap_pct": 24.07,
+            "beat_frozen_cap": false
+          },
+          "dpo": {
+            "stage_key": "dpo",
+            "label": "DPO-v2",
+            "verdict": "FAIL",
+            "agent_J": null,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v2/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "86efc62f6ee7"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v2/gain_report_unseen15.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 15,
+                "pass": 1,
+                "partial": 2,
+                "fail": 12,
+                "pass_rate_pct": 6.67,
+                "feasible_count": 3,
+                "feasible_rate_pct": 20.0,
+                "avg_score": 0.1581,
+                "avg_gap_pct": 4.88,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 13.33,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.6,
+                "avg_tokens_est": 28966.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v2",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v2",
+                "n": 15,
+                "pass": 10,
+                "partial": 1,
+                "fail": 4,
+                "pass_rate_pct": 66.67,
+                "feasible_count": 11,
+                "feasible_rate_pct": 73.33,
+                "avg_score": 0.7109,
+                "avg_gap_pct": 2.94,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.8,
+                "avg_tokens_est": 33965.9,
+                "adapter_sha256_prefix": "13f522829865",
+                "weights_sha256_prefix": "7f2aedf8746e"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v2",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v2",
+                "n": 15,
+                "pass": 12,
+                "partial": 0,
+                "fail": 3,
+                "pass_rate_pct": 80.0,
+                "feasible_count": 12,
+                "feasible_rate_pct": 80.0,
+                "avg_score": 0.7912,
+                "avg_gap_pct": 0.73,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.6,
+                "avg_tokens_est": 37470.4,
+                "adapter_sha256_prefix": "bc96c830c37e",
+                "weights_sha256_prefix": "9a432a8c2429"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v2 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 60.0,
+                "feasible_rate_delta_pp": 53.33,
+                "avg_score_delta": 0.5527,
+                "score_ci_95": [
+                  0.232076,
+                  0.820854
+                ],
+                "pass_ci_95": [
+                  0.266667,
+                  0.866667
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 1.9346,
+                "mcnemar_pass_b_0_to_1": 10,
+                "mcnemar_pass_c_1_to_0": 1,
+                "mcnemar_pass_exact_p": 0.01171875,
+                "mcnemar_pass_mid_p": 0.00634766,
+                "bootstrap_score_p": 0.00049995,
+                "bootstrap_pass_p": 0.00089991
+              },
+              {
+                "comparison": "DPO-v2 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 73.33,
+                "feasible_rate_delta_pp": 60.0,
+                "avg_score_delta": 0.6331,
+                "score_ci_95": [
+                  0.406357,
+                  0.8539
+                ],
+                "pass_ci_95": [
+                  0.533333,
+                  0.933333
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 4.145,
+                "mcnemar_pass_b_0_to_1": 11,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00097656,
+                "mcnemar_pass_mid_p": 0.00048828,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v2 vs SFT-v2",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 13.33,
+                "feasible_rate_delta_pp": 6.67,
+                "avg_score_delta": 0.0803,
+                "score_ci_95": [
+                  -0.105,
+                  0.280347
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.333333
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 2.2104,
+                "mcnemar_pass_b_0_to_1": 2,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.5,
+                "mcnemar_pass_mid_p": 0.25,
+                "bootstrap_score_p": 0.42155784,
+                "bootstrap_pass_p": 0.24167583
+              }
+            ]
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v2/gain_report_test11.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 11,
+                "pass": 1,
+                "partial": 1,
+                "fail": 9,
+                "pass_rate_pct": 9.09,
+                "feasible_count": 2,
+                "feasible_rate_pct": 18.18,
+                "avg_score": 0.1591,
+                "avg_gap_pct": 0.0,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 18.18,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.46,
+                "avg_tokens_est": 29303.3,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v2",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v2",
+                "n": 11,
+                "pass": 7,
+                "partial": 1,
+                "fail": 3,
+                "pass_rate_pct": 63.64,
+                "feasible_count": 8,
+                "feasible_rate_pct": 72.73,
+                "avg_score": 0.6967,
+                "avg_gap_pct": 4.04,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.64,
+                "avg_tokens_est": 35113.6,
+                "adapter_sha256_prefix": "13f522829865",
+                "weights_sha256_prefix": "7f2aedf8746e"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v2",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v2",
+                "n": 11,
+                "pass": 8,
+                "partial": 0,
+                "fail": 3,
+                "pass_rate_pct": 72.73,
+                "feasible_count": 8,
+                "feasible_rate_pct": 72.73,
+                "avg_score": 0.716,
+                "avg_gap_pct": 1.03,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.82,
+                "avg_tokens_est": 42170.5,
+                "adapter_sha256_prefix": "bc96c830c37e",
+                "weights_sha256_prefix": "9a432a8c2429"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v2 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 54.55,
+                "feasible_rate_delta_pp": 54.55,
+                "avg_score_delta": 0.5376,
+                "score_ci_95": [
+                  0.146551,
+                  0.87344
+                ],
+                "pass_ci_95": [
+                  0.090909,
+                  0.909091
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -4.0435,
+                "mcnemar_pass_b_0_to_1": 7,
+                "mcnemar_pass_c_1_to_0": 1,
+                "mcnemar_pass_exact_p": 0.0703125,
+                "mcnemar_pass_mid_p": 0.0390625,
+                "bootstrap_score_p": 0.00659934,
+                "bootstrap_pass_p": 0.00879912
+              },
+              {
+                "comparison": "DPO-v2 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 63.64,
+                "feasible_rate_delta_pp": 54.55,
+                "avg_score_delta": 0.5569,
+                "score_ci_95": [
+                  0.286264,
+                  0.823691
+                ],
+                "pass_ci_95": [
+                  0.363636,
+                  0.909091
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -1.0346,
+                "mcnemar_pass_b_0_to_1": 7,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.015625,
+                "mcnemar_pass_mid_p": 0.0078125,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v2 vs SFT-v2",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 9.09,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0193,
+                "score_ci_95": [
+                  -0.214773,
+                  0.272727
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.272727
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 3.0089,
+                "mcnemar_pass_b_0_to_1": 1,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 0.5,
+                "bootstrap_score_p": 0.8440156,
+                "bootstrap_pass_p": 0.60753925
+              }
+            ]
+          }
+        }
+      },
+      {
+        "track_id": "v3",
+        "subdir": "training/npu_results/v3/",
+        "title": "Qwen2.5-7B-Instruct (data_v3)",
+        "base_model": "Qwen2.5-7B-Instruct",
+        "dataset": "data_v3",
+        "skip_dpo": false,
+        "active_stage_keys": [
+          "base",
+          "sft",
+          "dpo"
+        ],
+        "stage_labels": [
+          "Base",
+          "SFT-v3",
+          "DPO-v3"
+        ],
+        "stage_labels_map": {
+          "base": "Base",
+          "sft": "SFT-v3",
+          "dpo": "DPO-v3"
+        },
+        "status": "completed",
+        "pending_status_label": "[pending]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": null,
+        "completed_stages": [
+          "Base",
+          "SFT-v3",
+          "DPO-v3"
+        ],
+        "pending_stages": [],
+        "adapters": {
+          "sft": {
+            "source_file": "sft_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_v3/sft_lora",
+            "file_count": 7,
+            "total_bytes": 334451506,
+            "aggregate_sha256": "f8f59f2e68df145a187765cecd3d5897f6dfd1fb6e98e6b5ff51ee1655d22cc5",
+            "aggregate_sha256_prefix": "f8f59f2e68df",
+            "weights_sha256": "05129aa243e80893eee9efbdfd9dea49dcdf441b846a1d76e31f3d1ddff0b046",
+            "weights_sha256_prefix": "05129aa243e8"
+          },
+          "dpo": {
+            "source_file": "dpo_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_v3/dpo_lora",
+            "file_count": 7,
+            "total_bytes": 334451683,
+            "aggregate_sha256": "5ad2bb285e09df3cdd2e0ac38c80443606a0e9664e999841f976019b28ab73a8",
+            "aggregate_sha256_prefix": "5ad2bb285e09",
+            "weights_sha256": "ea3fe722b38ea8143e8c273440fb56907e4513f5bfe4f8f700136958da693473",
+            "weights_sha256_prefix": "ea3fe722b38e"
+          }
+        },
+        "mk03_triple_cascade": {
+          "sft": {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "verdict": "PASS",
+            "agent_J": 3086,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 29,
+            "gap_to_true_opt_pct": 0.95,
+            "delta_vs_frozen_cap_J": -92,
+            "signed_gap_vs_cap_pct": -2.89,
+            "beat_frozen_cap": true
+          },
+          "dpo": {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "verdict": "PASS",
+            "agent_J": 3086,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 29,
+            "gap_to_true_opt_pct": 0.95,
+            "delta_vs_frozen_cap_J": -92,
+            "signed_gap_vs_cap_pct": -2.89,
+            "beat_frozen_cap": true
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v3/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "e73d89aa076f"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v3/gain_report_unseen15.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 15,
+                "pass": 1,
+                "partial": 2,
+                "fail": 12,
+                "pass_rate_pct": 6.67,
+                "feasible_count": 3,
+                "feasible_rate_pct": 20.0,
+                "avg_score": 0.1581,
+                "avg_gap_pct": 4.88,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 13.33,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.6,
+                "avg_tokens_est": 28966.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v3",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v3",
+                "n": 15,
+                "pass": 13,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 86.67,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9748,
+                "avg_gap_pct": 2.33,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 41644.1,
+                "adapter_sha256_prefix": "f8f59f2e68df",
+                "weights_sha256_prefix": "05129aa243e8"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v3",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v3",
+                "n": 15,
+                "pass": 13,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 86.67,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9748,
+                "avg_gap_pct": 2.33,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 41644.1,
+                "adapter_sha256_prefix": "5ad2bb285e09",
+                "weights_sha256_prefix": "ea3fe722b38e"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v3 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 80.0,
+                "feasible_rate_delta_pp": 80.0,
+                "avg_score_delta": 0.8167,
+                "score_ci_95": [
+                  0.644551,
+                  0.962433
+                ],
+                "pass_ci_95": [
+                  0.6,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 2.5441,
+                "mcnemar_pass_b_0_to_1": 12,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00048828,
+                "mcnemar_pass_mid_p": 0.00024414,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 80.0,
+                "feasible_rate_delta_pp": 80.0,
+                "avg_score_delta": 0.8167,
+                "score_ci_95": [
+                  0.644551,
+                  0.962433
+                ],
+                "pass_ci_95": [
+                  0.6,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 2.5441,
+                "mcnemar_pass_b_0_to_1": 12,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00048828,
+                "mcnemar_pass_mid_p": 0.00024414,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs SFT-v3",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v3/gain_report_test11.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 11,
+                "pass": 1,
+                "partial": 1,
+                "fail": 9,
+                "pass_rate_pct": 9.09,
+                "feasible_count": 2,
+                "feasible_rate_pct": 18.18,
+                "avg_score": 0.1591,
+                "avg_gap_pct": 0.0,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 18.18,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.46,
+                "avg_tokens_est": 29303.3,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v3",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v3",
+                "n": 11,
+                "pass": 9,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 81.82,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9663,
+                "avg_gap_pct": 3.13,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 42092.1,
+                "adapter_sha256_prefix": "f8f59f2e68df",
+                "weights_sha256_prefix": "05129aa243e8"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v3",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v3",
+                "n": 11,
+                "pass": 9,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 81.82,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9663,
+                "avg_gap_pct": 3.13,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 42092.1,
+                "adapter_sha256_prefix": "5ad2bb285e09",
+                "weights_sha256_prefix": "ea3fe722b38e"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v3 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 72.73,
+                "feasible_rate_delta_pp": 81.82,
+                "avg_score_delta": 0.8072,
+                "score_ci_95": [
+                  0.590845,
+                  0.981491
+                ],
+                "pass_ci_95": [
+                  0.454545,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -3.1345,
+                "mcnemar_pass_b_0_to_1": 8,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.0078125,
+                "mcnemar_pass_mid_p": 0.00390625,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 72.73,
+                "feasible_rate_delta_pp": 81.82,
+                "avg_score_delta": 0.8072,
+                "score_ci_95": [
+                  0.590845,
+                  0.981491
+                ],
+                "pass_ci_95": [
+                  0.454545,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -3.1345,
+                "mcnemar_pass_b_0_to_1": 8,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.0078125,
+                "mcnemar_pass_mid_p": 0.00390625,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs SFT-v3",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "track_id": "v4",
+        "subdir": "training/npu_results/v4/",
+        "title": "Qwen2.5-7B-Instruct (data_v4, Enhanced SA/VND)",
+        "base_model": "Qwen2.5-7B-Instruct",
+        "dataset": "data_v4",
+        "skip_dpo": false,
+        "active_stage_keys": [
+          "base",
+          "sft",
+          "dpo"
+        ],
+        "stage_labels": [
+          "Base",
+          "SFT-v4",
+          "DPO-v4"
+        ],
+        "stage_labels_map": {
+          "base": "Base",
+          "sft": "SFT-v4",
+          "dpo": "DPO-v4"
+        },
+        "status": "completed",
+        "pending_status_label": "[pending]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": null,
+        "completed_stages": [
+          "Base",
+          "SFT-v4",
+          "DPO-v4"
+        ],
+        "pending_stages": [],
+        "adapters": {
+          "sft": {
+            "source_file": "sft_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_v4/sft_lora",
+            "file_count": 7,
+            "total_bytes": 334451506,
+            "aggregate_sha256": "1e94680382a30bb9a86fe4c5261275396ae33e0cac52de573c0e64583ebdd58e",
+            "aggregate_sha256_prefix": "1e94680382a3",
+            "weights_sha256": "50354cdcf8258001eea347ce7fbeebc7452f907c61bd4f0bf762bca94c5b46f1",
+            "weights_sha256_prefix": "50354cdcf825"
+          },
+          "dpo": {
+            "source_file": "dpo_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_v4/dpo_lora",
+            "file_count": 7,
+            "total_bytes": 172970707,
+            "aggregate_sha256": "8854ebb2e03f8cb2faa91a8ad11cbc7fb225363c769e71ce5e7a5131b2335b5f",
+            "aggregate_sha256_prefix": "8854ebb2e03f",
+            "weights_sha256": "36baf550cf640d193ec6ac36795b472800c1b2c7496784ead27e86d225a267a0",
+            "weights_sha256_prefix": "36baf550cf64"
+          }
+        },
+        "mk03_triple_cascade": {
+          "sft": {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "verdict": "PASS",
+            "agent_J": 3063,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 6,
+            "gap_to_true_opt_pct": 0.2,
+            "delta_vs_frozen_cap_J": -115,
+            "signed_gap_vs_cap_pct": -3.62,
+            "beat_frozen_cap": true
+          },
+          "dpo": {
+            "stage_key": "dpo",
+            "label": "DPO-v4",
+            "verdict": "PASS",
+            "agent_J": 3063,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 6,
+            "gap_to_true_opt_pct": 0.2,
+            "delta_vs_frozen_cap_J": -115,
+            "signed_gap_vs_cap_pct": -3.62,
+            "beat_frozen_cap": true
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v4/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "e73d89aa076f"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v4/gain_report_unseen15.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 15,
+                "pass": 1,
+                "partial": 2,
+                "fail": 12,
+                "pass_rate_pct": 6.67,
+                "feasible_count": 3,
+                "feasible_rate_pct": 20.0,
+                "avg_score": 0.1581,
+                "avg_gap_pct": 4.88,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 13.33,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.6,
+                "avg_tokens_est": 28966.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v4",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+                "n": 15,
+                "pass": 15,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9921,
+                "avg_gap_pct": 0.52,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43464.1,
+                "adapter_sha256_prefix": "1e94680382a3",
+                "weights_sha256_prefix": "50354cdcf825"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v4",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+                "n": 15,
+                "pass": 15,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9921,
+                "avg_gap_pct": 0.52,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43464.1,
+                "adapter_sha256_prefix": "8854ebb2e03f",
+                "weights_sha256_prefix": "36baf550cf64"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v4 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 93.33,
+                "feasible_rate_delta_pp": 80.0,
+                "avg_score_delta": 0.834,
+                "score_ci_95": [
+                  0.658215,
+                  0.98844
+                ],
+                "pass_ci_95": [
+                  0.8,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 4.3508,
+                "mcnemar_pass_b_0_to_1": 14,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00012207,
+                "mcnemar_pass_mid_p": 6.104e-05,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v4 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 93.33,
+                "feasible_rate_delta_pp": 80.0,
+                "avg_score_delta": 0.834,
+                "score_ci_95": [
+                  0.658215,
+                  0.98844
+                ],
+                "pass_ci_95": [
+                  0.8,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 13.33,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 4.3508,
+                "mcnemar_pass_b_0_to_1": 14,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00012207,
+                "mcnemar_pass_mid_p": 6.104e-05,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v4 vs SFT-v4",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/v4/gain_report_test11.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-7B-Base",
+                "n": 11,
+                "pass": 1,
+                "partial": 1,
+                "fail": 9,
+                "pass_rate_pct": 9.09,
+                "feasible_count": 2,
+                "feasible_rate_pct": 18.18,
+                "avg_score": 0.1591,
+                "avg_gap_pct": 0.0,
+                "frozen_viol_count": 2,
+                "frozen_viol_rate_pct": 18.18,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 8.46,
+                "avg_tokens_est": 29303.3,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v4",
+                "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+                "n": 11,
+                "pass": 11,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9899,
+                "avg_gap_pct": 0.67,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43912.1,
+                "adapter_sha256_prefix": "1e94680382a3",
+                "weights_sha256_prefix": "50354cdcf825"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v4",
+                "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+                "n": 11,
+                "pass": 11,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9899,
+                "avg_gap_pct": 0.67,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43912.1,
+                "adapter_sha256_prefix": "8854ebb2e03f",
+                "weights_sha256_prefix": "36baf550cf64"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v4 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 90.91,
+                "feasible_rate_delta_pp": 81.82,
+                "avg_score_delta": 0.8308,
+                "score_ci_95": [
+                  0.607331,
+                  0.994191
+                ],
+                "pass_ci_95": [
+                  0.727273,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -0.6709,
+                "mcnemar_pass_b_0_to_1": 10,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00195312,
+                "mcnemar_pass_mid_p": 0.00097656,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v4 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 90.91,
+                "feasible_rate_delta_pp": 81.82,
+                "avg_score_delta": 0.8308,
+                "score_ci_95": [
+                  0.607331,
+                  0.994191
+                ],
+                "pass_ci_95": [
+                  0.727273,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 18.18,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": -0.6709,
+                "mcnemar_pass_b_0_to_1": 10,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00195312,
+                "mcnemar_pass_mid_p": 0.00097656,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v4 vs SFT-v4",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "track_id": "qwen3b",
+        "subdir": "training/npu_results/qwen3b/",
+        "title": "Qwen2.5-3B-Instruct (data_v3)",
+        "base_model": "Qwen2.5-3B-Instruct",
+        "dataset": "data_v3",
+        "skip_dpo": false,
+        "active_stage_keys": [
+          "base",
+          "sft",
+          "dpo"
+        ],
+        "stage_labels": [
+          "Base",
+          "SFT-v3",
+          "DPO-v3"
+        ],
+        "stage_labels_map": {
+          "base": "Base",
+          "sft": "SFT-v3",
+          "dpo": "DPO-v3"
+        },
+        "status": "completed",
+        "pending_status_label": "[pending]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": null,
+        "completed_stages": [
+          "Base",
+          "SFT-v3",
+          "DPO-v3"
+        ],
+        "pending_stages": [],
+        "adapters": {
+          "sft": {
+            "source_file": "sft_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_3b_v3/sft_lora",
+            "file_count": 7,
+            "total_bytes": 250973610,
+            "aggregate_sha256": "ff3b25206acbfc0424544562a16111ee60ecd27a362b66bb2589a85fe6d69e62",
+            "aggregate_sha256_prefix": "ff3b25206acb",
+            "weights_sha256": "b84726745f028c98f39a8d88d03cf776fe5131c96f0c3f810635c03dce87759f",
+            "weights_sha256_prefix": "b84726745f02"
+          },
+          "dpo": {
+            "source_file": "dpo_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_3b_v3/dpo_lora",
+            "file_count": 7,
+            "total_bytes": 250973796,
+            "aggregate_sha256": "cffa2b9c5074d81f81fc0fb25c82eec14d5305bebcb08ef67e1aaff246dd0744",
+            "aggregate_sha256_prefix": "cffa2b9c5074",
+            "weights_sha256": "412c628b968020212e07d7fdbfb2477b560eede0bba96cc31a8b347efb7bfb3c",
+            "weights_sha256_prefix": "412c628b9680"
+          }
+        },
+        "mk03_triple_cascade": {
+          "base": {
+            "stage_key": "base",
+            "label": "Base",
+            "verdict": "FAIL",
+            "agent_J": null,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178
+          },
+          "sft": {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "verdict": "PASS",
+            "agent_J": 3086,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 29,
+            "gap_to_true_opt_pct": 0.95,
+            "delta_vs_frozen_cap_J": -92,
+            "signed_gap_vs_cap_pct": -2.89,
+            "beat_frozen_cap": true
+          },
+          "dpo": {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "verdict": "PASS",
+            "agent_J": 3086,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 29,
+            "gap_to_true_opt_pct": 0.95,
+            "delta_vs_frozen_cap_J": -92,
+            "signed_gap_vs_cap_pct": -2.89,
+            "beat_frozen_cap": true
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v3/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "e73d89aa076f"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/qwen3b/gain_report_unseen15.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-3B-Base",
+                "n": 15,
+                "pass": 0,
+                "partial": 0,
+                "fail": 15,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.33,
+                "avg_tokens_est": 24289.6,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v3",
+                "agent_id": "hf_npu/Qwen2.5-3B-SFT-v3",
+                "n": 15,
+                "pass": 13,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 86.67,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9748,
+                "avg_gap_pct": 2.33,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 41644.1,
+                "adapter_sha256_prefix": "ff3b25206acb",
+                "weights_sha256_prefix": "b84726745f02"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v3",
+                "agent_id": "hf_npu/Qwen2.5-3B-DPO-v3",
+                "n": 15,
+                "pass": 13,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 86.67,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9748,
+                "avg_gap_pct": 2.33,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 41644.1,
+                "adapter_sha256_prefix": "cffa2b9c5074",
+                "weights_sha256_prefix": "412c628b9680"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v3 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 86.67,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9748,
+                "score_ci_95": [
+                  0.938924,
+                  0.999393
+                ],
+                "pass_ci_95": [
+                  0.666667,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 13,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00024414,
+                "mcnemar_pass_mid_p": 0.00012207,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 86.67,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9748,
+                "score_ci_95": [
+                  0.938924,
+                  0.999393
+                ],
+                "pass_ci_95": [
+                  0.666667,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 13,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00024414,
+                "mcnemar_pass_mid_p": 0.00012207,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs SFT-v3",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/qwen3b/gain_report_test11.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-3B-Base",
+                "n": 11,
+                "pass": 0,
+                "partial": 0,
+                "fail": 11,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.36,
+                "avg_tokens_est": 24919.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v3",
+                "agent_id": "hf_npu/Qwen2.5-3B-SFT-v3",
+                "n": 11,
+                "pass": 9,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 81.82,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9663,
+                "avg_gap_pct": 3.13,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 42092.1,
+                "adapter_sha256_prefix": "ff3b25206acb",
+                "weights_sha256_prefix": "b84726745f02"
+              },
+              {
+                "stage_key": "dpo",
+                "label": "DPO-v3",
+                "agent_id": "hf_npu/Qwen2.5-3B-DPO-v3",
+                "n": 11,
+                "pass": 9,
+                "partial": 2,
+                "fail": 0,
+                "pass_rate_pct": 81.82,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9663,
+                "avg_gap_pct": 3.13,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 42092.1,
+                "adapter_sha256_prefix": "cffa2b9c5074",
+                "weights_sha256_prefix": "412c628b9680"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v3 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 81.82,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9663,
+                "score_ci_95": [
+                  0.918209,
+                  1.0
+                ],
+                "pass_ci_95": [
+                  0.545455,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 9,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00390625,
+                "mcnemar_pass_mid_p": 0.00195312,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs Base",
+                "raw_comparison": "DPO vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 81.82,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9663,
+                "score_ci_95": [
+                  0.918209,
+                  1.0
+                ],
+                "pass_ci_95": [
+                  0.545455,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 9,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00390625,
+                "mcnemar_pass_mid_p": 0.00195312,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              },
+              {
+                "comparison": "DPO-v3 vs SFT-v3",
+                "raw_comparison": "DPO vs SFT",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 0.0,
+                "feasible_rate_delta_pp": 0.0,
+                "avg_score_delta": 0.0,
+                "score_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "pass_ci_95": [
+                  0.0,
+                  0.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": 0.0,
+                "mcnemar_pass_b_0_to_1": 0,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 1.0,
+                "mcnemar_pass_mid_p": 1.0,
+                "bootstrap_score_p": 1.0,
+                "bootstrap_pass_p": 1.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "track_id": "qwen3b_v4",
+        "subdir": "training/npu_results/qwen3b_v4/",
+        "title": "Qwen2.5-3B-Instruct (data_v4, SFT-v4)",
+        "base_model": "Qwen2.5-3B-Instruct",
+        "dataset": "data_v4",
+        "skip_dpo": true,
+        "active_stage_keys": [
+          "base",
+          "sft"
+        ],
+        "stage_labels": [
+          "Base",
+          "SFT-v4"
+        ],
+        "stage_labels_map": {
+          "base": "Base",
+          "sft": "SFT-v4"
+        },
+        "status": "completed",
+        "pending_status_label": "[awaiting_final_eval]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": "training/npu_results/qwen3b/",
+        "completed_stages": [
+          "Base",
+          "SFT-v4"
+        ],
+        "pending_stages": [],
+        "adapters": {
+          "sft": {
+            "source_file": "sft_adapter_sha256.json",
+            "adapter_dir": "/workspace/resched_npu/outputs_3b_v4/sft_lora",
+            "file_count": 7,
+            "total_bytes": 250973610,
+            "aggregate_sha256": "c3dbb8164985bb855d39275df266ecbed820521a493f1cc42b4e9fa9c5449a99",
+            "aggregate_sha256_prefix": "c3dbb8164985",
+            "weights_sha256": "df78b8d37c812d107c84fa09246a59ed22fd96184603a98881d36987cbb7cb87",
+            "weights_sha256_prefix": "df78b8d37c81"
+          }
+        },
+        "mk03_triple_cascade": {
+          "sft": {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "verdict": "PASS",
+            "agent_J": 3063,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178,
+            "delta_vs_true_opt_J": 6,
+            "gap_to_true_opt_pct": 0.2,
+            "delta_vs_frozen_cap_J": -115,
+            "signed_gap_vs_cap_pct": -3.62,
+            "beat_frozen_cap": true
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v4/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "e73d89aa076f"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/qwen3b_v4/gain_report_unseen15.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-3B-Base",
+                "n": 15,
+                "pass": 0,
+                "partial": 0,
+                "fail": 15,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.33,
+                "avg_tokens_est": 24289.6,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v4",
+                "agent_id": "hf_npu/Qwen2.5-3B-SFT-v4",
+                "n": 15,
+                "pass": 15,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 15,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9921,
+                "avg_gap_pct": 0.52,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43464.1,
+                "adapter_sha256_prefix": "c3dbb8164985",
+                "weights_sha256_prefix": "df78b8d37c81"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v4 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 15,
+                "pass_rate_delta_pp": 100.0,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9921,
+                "score_ci_95": [
+                  0.98168,
+                  0.999513
+                ],
+                "pass_ci_95": [
+                  1.0,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 15,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 6.104e-05,
+                "mcnemar_pass_mid_p": 3.052e-05,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              }
+            ]
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": true,
+            "source_files": [
+              "training/npu_results/qwen3b_v4/gain_report_test11.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen2.5-3B-Base",
+                "n": 11,
+                "pass": 0,
+                "partial": 0,
+                "fail": 11,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 7.36,
+                "avg_tokens_est": 24919.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              },
+              {
+                "stage_key": "sft",
+                "label": "SFT-v4",
+                "agent_id": "hf_npu/Qwen2.5-3B-SFT-v4",
+                "n": 11,
+                "pass": 11,
+                "partial": 0,
+                "fail": 0,
+                "pass_rate_pct": 100.0,
+                "feasible_count": 11,
+                "feasible_rate_pct": 100.0,
+                "avg_score": 0.9899,
+                "avg_gap_pct": 0.67,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.0,
+                "avg_tokens_est": 43912.1,
+                "adapter_sha256_prefix": "c3dbb8164985",
+                "weights_sha256_prefix": "df78b8d37c81"
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": [
+              {
+                "comparison": "SFT-v4 vs Base",
+                "raw_comparison": "SFT vs Base",
+                "n_paired_tasks": 11,
+                "pass_rate_delta_pp": 100.0,
+                "feasible_rate_delta_pp": 100.0,
+                "avg_score_delta": 0.9899,
+                "score_ci_95": [
+                  0.975736,
+                  1.0
+                ],
+                "pass_ci_95": [
+                  1.0,
+                  1.0
+                ],
+                "frozen_violation_drop_pp": 0.0,
+                "clean_fa_drop_pp": 0.0,
+                "gap_reduction_pp": null,
+                "mcnemar_pass_b_0_to_1": 11,
+                "mcnemar_pass_c_1_to_0": 0,
+                "mcnemar_pass_exact_p": 0.00097656,
+                "mcnemar_pass_mid_p": 0.00048828,
+                "bootstrap_score_p": 9.999e-05,
+                "bootstrap_pass_p": 9.999e-05
+              }
+            ]
+          }
+        }
+      },
+      {
+        "track_id": "qwen3_8b",
+        "subdir": "training/npu_results/qwen3_8b/",
+        "title": "Qwen3-8B (data_v4, 3rd Model / Cross-Family)",
+        "base_model": "Qwen3-8B",
+        "dataset": "data_v4",
+        "skip_dpo": false,
+        "active_stage_keys": [
+          "base"
+        ],
+        "stage_labels": [
+          "Base"
+        ],
+        "stage_labels_map": {
+          "base": "Base"
+        },
+        "status": "diagnostic_complete",
+        "pending_status_label": "[pending]",
+        "base_fallback_used": false,
+        "base_fallback_subdir": null,
+        "completed_stages": [
+          "Base"
+        ],
+        "pending_stages": [],
+        "adapters": {},
+        "mk03_triple_cascade": {
+          "base": {
+            "stage_key": "base",
+            "label": "Base",
+            "verdict": "FAIL",
+            "agent_J": null,
+            "true_opt_J": 3057,
+            "frozen_ref_J": 3178
+          }
+        },
+        "split_manifest": {
+          "path": "training/real_npu_data_v4/split_audit_manifest.json",
+          "split_policy": "unified_18factory_strict_source_factory_group_split",
+          "leakage_check_passed": true,
+          "source_manifest_sha256_prefix": "e73d89aa076f"
+        },
+        "splits": {
+          "unseen15": {
+            "split": "unseen15",
+            "split_label": "Unseen-15 (Val-4 + Test-11)",
+            "has_gain_report": false,
+            "source_files": [
+              "training/npu_results/qwen3_8b/base_eval.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen3-8B-Base",
+                "n": 15,
+                "pass": 0,
+                "partial": 0,
+                "fail": 15,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.6,
+                "avg_tokens_est": 43487.0,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": []
+          },
+          "test11": {
+            "split": "test11",
+            "split_label": "Strict Held-Out Test-11",
+            "has_gain_report": false,
+            "source_files": [
+              "training/npu_results/qwen3_8b/base_test11_eval.json"
+            ],
+            "runs": [
+              {
+                "stage_key": "base",
+                "label": "Base",
+                "agent_id": "hf_npu/Qwen3-8B-Base",
+                "n": 11,
+                "pass": 0,
+                "partial": 0,
+                "fail": 11,
+                "pass_rate_pct": 0.0,
+                "feasible_count": 0,
+                "feasible_rate_pct": 0.0,
+                "avg_score": 0.0,
+                "avg_gap_pct": null,
+                "frozen_viol_count": 0,
+                "frozen_viol_rate_pct": 0.0,
+                "clean_n": 2,
+                "clean_fa_count": 0,
+                "clean_fa_rate_pct": 0.0,
+                "avg_steps": 10.73,
+                "avg_tokens_est": 47758.4,
+                "adapter_sha256_prefix": null,
+                "weights_sha256_prefix": null
+              }
+            ],
+            "pending_stages": [],
+            "comparisons": []
+          }
+        },
+        "diagnostic": {
+          "summary": "Base (0/15, 0.0000) + hybrid-thinking SFT diagnostic",
+          "test11_summary": "Base (0/11, 0.0000) + hybrid-thinking SFT diagnostic",
+          "train_log": {
+            "present": true,
+            "train_episodes": 242,
+            "train_loss": 0.2071,
+            "mean_token_accuracy": 0.9962,
+            "train_wall_s": 2581.8,
+            "adapter_sha256_prefix": "c8a785ba7131"
+          },
+          "eval_log": {
+            "present": true,
+            "logged_tasks": [
+              {
+                "index": 1,
+                "total": 15,
+                "task_id": "v03_la06_export_rush_order",
+                "verdict": "FAIL",
+                "score": 0.0,
+                "steps": 6,
+                "wall_s": 617.6
+              },
+              {
+                "index": 2,
+                "total": 15,
+                "task_id": "v03_la06_machine_breakdown",
+                "verdict": "FAIL",
+                "score": 0.0,
+                "steps": 4,
+                "wall_s": 138.2
+              }
+            ],
+            "pass_count": 0,
+            "total_logged": 2
+          },
+          "dpo_skipped": true,
+          "finding": "Cross-family diagnostic finding (`qwen3_8b`, incomplete diagnostic — NOT a completed model track): Base Qwen3-8B scores 0/15 (0.0000) on Unseen-15 (0/11 on Strict Test-11). LoRA SFT on the identical 242 verified `data_v4` episodes converged in training (train_loss=0.2071, mean_token_accuracy=0.9962, adapter `c8a785ba7131`, `sft_train.log`, `assistant_only_loss` disabled during empty-`<think>` alignment), yet recorded 0/2 PASS on early-halted multi-turn eval (`sft_eval.log`) (DPO skipped) due to multi-turn `<think>`/`<tool_response>` chat-template sensitivity on hybrid-thinking Qwen3-8B; contrast with 100.0% PASS (15/15 on Qwen2.5-7B and 15/15 on Qwen2.5-3B under `data_v4`)."
+        }
+      }
+    ],
+    "reports": [
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/v2/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 15,
+            "pass": 1,
+            "partial": 2,
+            "fail": 12,
+            "pass_rate_pct": 6.67,
+            "feasible_count": 3,
+            "feasible_rate_pct": 20.0,
+            "avg_score": 0.1581,
+            "avg_gap_pct": 4.88,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 13.33,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.6,
+            "avg_tokens_est": 28966.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v2",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v2",
+            "n": 15,
+            "pass": 10,
+            "partial": 1,
+            "fail": 4,
+            "pass_rate_pct": 66.67,
+            "feasible_count": 11,
+            "feasible_rate_pct": 73.33,
+            "avg_score": 0.7109,
+            "avg_gap_pct": 2.94,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.8,
+            "avg_tokens_est": 33965.9,
+            "adapter_sha256_prefix": "13f522829865",
+            "weights_sha256_prefix": "7f2aedf8746e"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v2",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v2",
+            "n": 15,
+            "pass": 12,
+            "partial": 0,
+            "fail": 3,
+            "pass_rate_pct": 80.0,
+            "feasible_count": 12,
+            "feasible_rate_pct": 80.0,
+            "avg_score": 0.7912,
+            "avg_gap_pct": 0.73,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.6,
+            "avg_tokens_est": 37470.4,
+            "adapter_sha256_prefix": "bc96c830c37e",
+            "weights_sha256_prefix": "9a432a8c2429"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v2 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 60.0,
+            "feasible_rate_delta_pp": 53.33,
+            "avg_score_delta": 0.5527,
+            "score_ci_95": [
+              0.232076,
+              0.820854
+            ],
+            "pass_ci_95": [
+              0.266667,
+              0.866667
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 1.9346,
+            "mcnemar_pass_b_0_to_1": 10,
+            "mcnemar_pass_c_1_to_0": 1,
+            "mcnemar_pass_exact_p": 0.01171875,
+            "mcnemar_pass_mid_p": 0.00634766,
+            "bootstrap_score_p": 0.00049995,
+            "bootstrap_pass_p": 0.00089991
+          },
+          {
+            "comparison": "DPO-v2 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 73.33,
+            "feasible_rate_delta_pp": 60.0,
+            "avg_score_delta": 0.6331,
+            "score_ci_95": [
+              0.406357,
+              0.8539
+            ],
+            "pass_ci_95": [
+              0.533333,
+              0.933333
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 4.145,
+            "mcnemar_pass_b_0_to_1": 11,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00097656,
+            "mcnemar_pass_mid_p": 0.00048828,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v2 vs SFT-v2",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 13.33,
+            "feasible_rate_delta_pp": 6.67,
+            "avg_score_delta": 0.0803,
+            "score_ci_95": [
+              -0.105,
+              0.280347
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.333333
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 2.2104,
+            "mcnemar_pass_b_0_to_1": 2,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.5,
+            "mcnemar_pass_mid_p": 0.25,
+            "bootstrap_score_p": 0.42155784,
+            "bootstrap_pass_p": 0.24167583
+          }
+        ],
+        "track_id": "v2"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/v2/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 11,
+            "pass": 1,
+            "partial": 1,
+            "fail": 9,
+            "pass_rate_pct": 9.09,
+            "feasible_count": 2,
+            "feasible_rate_pct": 18.18,
+            "avg_score": 0.1591,
+            "avg_gap_pct": 0.0,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 18.18,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.46,
+            "avg_tokens_est": 29303.3,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v2",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v2",
+            "n": 11,
+            "pass": 7,
+            "partial": 1,
+            "fail": 3,
+            "pass_rate_pct": 63.64,
+            "feasible_count": 8,
+            "feasible_rate_pct": 72.73,
+            "avg_score": 0.6967,
+            "avg_gap_pct": 4.04,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.64,
+            "avg_tokens_est": 35113.6,
+            "adapter_sha256_prefix": "13f522829865",
+            "weights_sha256_prefix": "7f2aedf8746e"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v2",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v2",
+            "n": 11,
+            "pass": 8,
+            "partial": 0,
+            "fail": 3,
+            "pass_rate_pct": 72.73,
+            "feasible_count": 8,
+            "feasible_rate_pct": 72.73,
+            "avg_score": 0.716,
+            "avg_gap_pct": 1.03,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.82,
+            "avg_tokens_est": 42170.5,
+            "adapter_sha256_prefix": "bc96c830c37e",
+            "weights_sha256_prefix": "9a432a8c2429"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v2 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 54.55,
+            "feasible_rate_delta_pp": 54.55,
+            "avg_score_delta": 0.5376,
+            "score_ci_95": [
+              0.146551,
+              0.87344
+            ],
+            "pass_ci_95": [
+              0.090909,
+              0.909091
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -4.0435,
+            "mcnemar_pass_b_0_to_1": 7,
+            "mcnemar_pass_c_1_to_0": 1,
+            "mcnemar_pass_exact_p": 0.0703125,
+            "mcnemar_pass_mid_p": 0.0390625,
+            "bootstrap_score_p": 0.00659934,
+            "bootstrap_pass_p": 0.00879912
+          },
+          {
+            "comparison": "DPO-v2 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 63.64,
+            "feasible_rate_delta_pp": 54.55,
+            "avg_score_delta": 0.5569,
+            "score_ci_95": [
+              0.286264,
+              0.823691
+            ],
+            "pass_ci_95": [
+              0.363636,
+              0.909091
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -1.0346,
+            "mcnemar_pass_b_0_to_1": 7,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.015625,
+            "mcnemar_pass_mid_p": 0.0078125,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v2 vs SFT-v2",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 9.09,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0193,
+            "score_ci_95": [
+              -0.214773,
+              0.272727
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.272727
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 3.0089,
+            "mcnemar_pass_b_0_to_1": 1,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 0.5,
+            "bootstrap_score_p": 0.8440156,
+            "bootstrap_pass_p": 0.60753925
+          }
+        ],
+        "track_id": "v2"
+      },
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/v3/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 15,
+            "pass": 1,
+            "partial": 2,
+            "fail": 12,
+            "pass_rate_pct": 6.67,
+            "feasible_count": 3,
+            "feasible_rate_pct": 20.0,
+            "avg_score": 0.1581,
+            "avg_gap_pct": 4.88,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 13.33,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.6,
+            "avg_tokens_est": 28966.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v3",
+            "n": 15,
+            "pass": 13,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 86.67,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9748,
+            "avg_gap_pct": 2.33,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 41644.1,
+            "adapter_sha256_prefix": "f8f59f2e68df",
+            "weights_sha256_prefix": "05129aa243e8"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v3",
+            "n": 15,
+            "pass": 13,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 86.67,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9748,
+            "avg_gap_pct": 2.33,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 41644.1,
+            "adapter_sha256_prefix": "5ad2bb285e09",
+            "weights_sha256_prefix": "ea3fe722b38e"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v3 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 80.0,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.8167,
+            "score_ci_95": [
+              0.644551,
+              0.962433
+            ],
+            "pass_ci_95": [
+              0.6,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 2.5441,
+            "mcnemar_pass_b_0_to_1": 12,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00048828,
+            "mcnemar_pass_mid_p": 0.00024414,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 80.0,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.8167,
+            "score_ci_95": [
+              0.644551,
+              0.962433
+            ],
+            "pass_ci_95": [
+              0.6,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 2.5441,
+            "mcnemar_pass_b_0_to_1": 12,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00048828,
+            "mcnemar_pass_mid_p": 0.00024414,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs SFT-v3",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "v3"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/v3/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 11,
+            "pass": 1,
+            "partial": 1,
+            "fail": 9,
+            "pass_rate_pct": 9.09,
+            "feasible_count": 2,
+            "feasible_rate_pct": 18.18,
+            "avg_score": 0.1591,
+            "avg_gap_pct": 0.0,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 18.18,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.46,
+            "avg_tokens_est": 29303.3,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v3",
+            "n": 11,
+            "pass": 9,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 81.82,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9663,
+            "avg_gap_pct": 3.13,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 42092.1,
+            "adapter_sha256_prefix": "f8f59f2e68df",
+            "weights_sha256_prefix": "05129aa243e8"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v3",
+            "n": 11,
+            "pass": 9,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 81.82,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9663,
+            "avg_gap_pct": 3.13,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 42092.1,
+            "adapter_sha256_prefix": "5ad2bb285e09",
+            "weights_sha256_prefix": "ea3fe722b38e"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v3 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 72.73,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8072,
+            "score_ci_95": [
+              0.590845,
+              0.981491
+            ],
+            "pass_ci_95": [
+              0.454545,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -3.1345,
+            "mcnemar_pass_b_0_to_1": 8,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.0078125,
+            "mcnemar_pass_mid_p": 0.00390625,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 72.73,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8072,
+            "score_ci_95": [
+              0.590845,
+              0.981491
+            ],
+            "pass_ci_95": [
+              0.454545,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -3.1345,
+            "mcnemar_pass_b_0_to_1": 8,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.0078125,
+            "mcnemar_pass_mid_p": 0.00390625,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs SFT-v3",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "v3"
+      },
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/v4/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 15,
+            "pass": 1,
+            "partial": 2,
+            "fail": 12,
+            "pass_rate_pct": 6.67,
+            "feasible_count": 3,
+            "feasible_rate_pct": 20.0,
+            "avg_score": 0.1581,
+            "avg_gap_pct": 4.88,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 13.33,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.6,
+            "avg_tokens_est": 28966.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+            "n": 15,
+            "pass": 15,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9921,
+            "avg_gap_pct": 0.52,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43464.1,
+            "adapter_sha256_prefix": "1e94680382a3",
+            "weights_sha256_prefix": "50354cdcf825"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v4",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+            "n": 15,
+            "pass": 15,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9921,
+            "avg_gap_pct": 0.52,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43464.1,
+            "adapter_sha256_prefix": "8854ebb2e03f",
+            "weights_sha256_prefix": "36baf550cf64"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v4 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 93.33,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.834,
+            "score_ci_95": [
+              0.658215,
+              0.98844
+            ],
+            "pass_ci_95": [
+              0.8,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 4.3508,
+            "mcnemar_pass_b_0_to_1": 14,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00012207,
+            "mcnemar_pass_mid_p": 6.104e-05,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v4 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 93.33,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.834,
+            "score_ci_95": [
+              0.658215,
+              0.98844
+            ],
+            "pass_ci_95": [
+              0.8,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 4.3508,
+            "mcnemar_pass_b_0_to_1": 14,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00012207,
+            "mcnemar_pass_mid_p": 6.104e-05,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v4 vs SFT-v4",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "v4"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/v4/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 11,
+            "pass": 1,
+            "partial": 1,
+            "fail": 9,
+            "pass_rate_pct": 9.09,
+            "feasible_count": 2,
+            "feasible_rate_pct": 18.18,
+            "avg_score": 0.1591,
+            "avg_gap_pct": 0.0,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 18.18,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.46,
+            "avg_tokens_est": 29303.3,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+            "n": 11,
+            "pass": 11,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9899,
+            "avg_gap_pct": 0.67,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43912.1,
+            "adapter_sha256_prefix": "1e94680382a3",
+            "weights_sha256_prefix": "50354cdcf825"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v4",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+            "n": 11,
+            "pass": 11,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9899,
+            "avg_gap_pct": 0.67,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43912.1,
+            "adapter_sha256_prefix": "8854ebb2e03f",
+            "weights_sha256_prefix": "36baf550cf64"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v4 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 90.91,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8308,
+            "score_ci_95": [
+              0.607331,
+              0.994191
+            ],
+            "pass_ci_95": [
+              0.727273,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -0.6709,
+            "mcnemar_pass_b_0_to_1": 10,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00195312,
+            "mcnemar_pass_mid_p": 0.00097656,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v4 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 90.91,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8308,
+            "score_ci_95": [
+              0.607331,
+              0.994191
+            ],
+            "pass_ci_95": [
+              0.727273,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -0.6709,
+            "mcnemar_pass_b_0_to_1": 10,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00195312,
+            "mcnemar_pass_mid_p": 0.00097656,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v4 vs SFT-v4",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "v4"
+      },
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/qwen3b/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-3B-Base",
+            "n": 15,
+            "pass": 0,
+            "partial": 0,
+            "fail": 15,
+            "pass_rate_pct": 0.0,
+            "feasible_count": 0,
+            "feasible_rate_pct": 0.0,
+            "avg_score": 0.0,
+            "avg_gap_pct": null,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.33,
+            "avg_tokens_est": 24289.6,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "agent_id": "hf_npu/Qwen2.5-3B-SFT-v3",
+            "n": 15,
+            "pass": 13,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 86.67,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9748,
+            "avg_gap_pct": 2.33,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 41644.1,
+            "adapter_sha256_prefix": "ff3b25206acb",
+            "weights_sha256_prefix": "b84726745f02"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "agent_id": "hf_npu/Qwen2.5-3B-DPO-v3",
+            "n": 15,
+            "pass": 13,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 86.67,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9748,
+            "avg_gap_pct": 2.33,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 41644.1,
+            "adapter_sha256_prefix": "cffa2b9c5074",
+            "weights_sha256_prefix": "412c628b9680"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v3 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 86.67,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9748,
+            "score_ci_95": [
+              0.938924,
+              0.999393
+            ],
+            "pass_ci_95": [
+              0.666667,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 13,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00024414,
+            "mcnemar_pass_mid_p": 0.00012207,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 86.67,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9748,
+            "score_ci_95": [
+              0.938924,
+              0.999393
+            ],
+            "pass_ci_95": [
+              0.666667,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 13,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00024414,
+            "mcnemar_pass_mid_p": 0.00012207,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs SFT-v3",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "qwen3b"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/qwen3b/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-3B-Base",
+            "n": 11,
+            "pass": 0,
+            "partial": 0,
+            "fail": 11,
+            "pass_rate_pct": 0.0,
+            "feasible_count": 0,
+            "feasible_rate_pct": 0.0,
+            "avg_score": 0.0,
+            "avg_gap_pct": null,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.36,
+            "avg_tokens_est": 24919.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v3",
+            "agent_id": "hf_npu/Qwen2.5-3B-SFT-v3",
+            "n": 11,
+            "pass": 9,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 81.82,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9663,
+            "avg_gap_pct": 3.13,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 42092.1,
+            "adapter_sha256_prefix": "ff3b25206acb",
+            "weights_sha256_prefix": "b84726745f02"
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO-v3",
+            "agent_id": "hf_npu/Qwen2.5-3B-DPO-v3",
+            "n": 11,
+            "pass": 9,
+            "partial": 2,
+            "fail": 0,
+            "pass_rate_pct": 81.82,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9663,
+            "avg_gap_pct": 3.13,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 42092.1,
+            "adapter_sha256_prefix": "cffa2b9c5074",
+            "weights_sha256_prefix": "412c628b9680"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v3 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 81.82,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9663,
+            "score_ci_95": [
+              0.918209,
+              1.0
+            ],
+            "pass_ci_95": [
+              0.545455,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 9,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00390625,
+            "mcnemar_pass_mid_p": 0.00195312,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 81.82,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9663,
+            "score_ci_95": [
+              0.918209,
+              1.0
+            ],
+            "pass_ci_95": [
+              0.545455,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 9,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00390625,
+            "mcnemar_pass_mid_p": 0.00195312,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO-v3 vs SFT-v3",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "qwen3b"
+      },
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/qwen3b_v4/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-3B-Base",
+            "n": 15,
+            "pass": 0,
+            "partial": 0,
+            "fail": 15,
+            "pass_rate_pct": 0.0,
+            "feasible_count": 0,
+            "feasible_rate_pct": 0.0,
+            "avg_score": 0.0,
+            "avg_gap_pct": null,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.33,
+            "avg_tokens_est": 24289.6,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "agent_id": "hf_npu/Qwen2.5-3B-SFT-v4",
+            "n": 15,
+            "pass": 15,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9921,
+            "avg_gap_pct": 0.52,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43464.1,
+            "adapter_sha256_prefix": "c3dbb8164985",
+            "weights_sha256_prefix": "df78b8d37c81"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v4 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 100.0,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9921,
+            "score_ci_95": [
+              0.98168,
+              0.999513
+            ],
+            "pass_ci_95": [
+              1.0,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 15,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 6.104e-05,
+            "mcnemar_pass_mid_p": 3.052e-05,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          }
+        ],
+        "track_id": "qwen3b_v4"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/qwen3b_v4/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-3B-Base",
+            "n": 11,
+            "pass": 0,
+            "partial": 0,
+            "fail": 11,
+            "pass_rate_pct": 0.0,
+            "feasible_count": 0,
+            "feasible_rate_pct": 0.0,
+            "avg_score": 0.0,
+            "avg_gap_pct": null,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 7.36,
+            "avg_tokens_est": 24919.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT-v4",
+            "agent_id": "hf_npu/Qwen2.5-3B-SFT-v4",
+            "n": 11,
+            "pass": 11,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9899,
+            "avg_gap_pct": 0.67,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43912.1,
+            "adapter_sha256_prefix": "c3dbb8164985",
+            "weights_sha256_prefix": "df78b8d37c81"
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT-v4 vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 100.0,
+            "feasible_rate_delta_pp": 100.0,
+            "avg_score_delta": 0.9899,
+            "score_ci_95": [
+              0.975736,
+              1.0
+            ],
+            "pass_ci_95": [
+              1.0,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": null,
+            "mcnemar_pass_b_0_to_1": 11,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00097656,
+            "mcnemar_pass_mid_p": 0.00048828,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          }
+        ],
+        "track_id": "qwen3b_v4"
+      },
+      {
+        "report_name": "gain_report_test11",
+        "split": "test11",
+        "source_file": "training/npu_results/gain_report_test11.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 11,
+            "pass": 1,
+            "partial": 1,
+            "fail": 9,
+            "pass_rate_pct": 9.09,
+            "feasible_count": 2,
+            "feasible_rate_pct": 18.18,
+            "avg_score": 0.1591,
+            "avg_gap_pct": 0.0,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 18.18,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.46,
+            "avg_tokens_est": 29303.3,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+            "n": 11,
+            "pass": 11,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9899,
+            "avg_gap_pct": 0.67,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43912.1,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+            "n": 11,
+            "pass": 11,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 11,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9899,
+            "avg_gap_pct": 0.67,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43912.1,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 90.91,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8308,
+            "score_ci_95": [
+              0.607331,
+              0.994191
+            ],
+            "pass_ci_95": [
+              0.727273,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -0.6709,
+            "mcnemar_pass_b_0_to_1": 10,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00195312,
+            "mcnemar_pass_mid_p": 0.00097656,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 90.91,
+            "feasible_rate_delta_pp": 81.82,
+            "avg_score_delta": 0.8308,
+            "score_ci_95": [
+              0.607331,
+              0.994191
+            ],
+            "pass_ci_95": [
+              0.727273,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 18.18,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": -0.6709,
+            "mcnemar_pass_b_0_to_1": 10,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00195312,
+            "mcnemar_pass_mid_p": 0.00097656,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO vs SFT",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 11,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "root"
+      },
+      {
+        "report_name": "gain_report_unseen15",
+        "split": "unseen15",
+        "source_file": "training/npu_results/gain_report_unseen15.json",
+        "runs": [
+          {
+            "stage_key": "base",
+            "label": "Base",
+            "agent_id": "hf_npu/Qwen2.5-7B-Base",
+            "n": 15,
+            "pass": 1,
+            "partial": 2,
+            "fail": 12,
+            "pass_rate_pct": 6.67,
+            "feasible_count": 3,
+            "feasible_rate_pct": 20.0,
+            "avg_score": 0.1581,
+            "avg_gap_pct": 4.88,
+            "frozen_viol_count": 2,
+            "frozen_viol_rate_pct": 13.33,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 8.6,
+            "avg_tokens_est": 28966.0,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "sft",
+            "label": "SFT",
+            "agent_id": "hf_npu/Qwen2.5-7B-SFT-v4",
+            "n": 15,
+            "pass": 15,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9921,
+            "avg_gap_pct": 0.52,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43464.1,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          },
+          {
+            "stage_key": "dpo",
+            "label": "DPO",
+            "agent_id": "hf_npu/Qwen2.5-7B-DPO-v4",
+            "n": 15,
+            "pass": 15,
+            "partial": 0,
+            "fail": 0,
+            "pass_rate_pct": 100.0,
+            "feasible_count": 15,
+            "feasible_rate_pct": 100.0,
+            "avg_score": 0.9921,
+            "avg_gap_pct": 0.52,
+            "frozen_viol_count": 0,
+            "frozen_viol_rate_pct": 0.0,
+            "clean_n": 2,
+            "clean_fa_count": 0,
+            "clean_fa_rate_pct": 0.0,
+            "avg_steps": 10.0,
+            "avg_tokens_est": 43464.1,
+            "adapter_sha256_prefix": null,
+            "weights_sha256_prefix": null
+          }
+        ],
+        "comparisons": [
+          {
+            "comparison": "SFT vs Base",
+            "raw_comparison": "SFT vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 93.33,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.834,
+            "score_ci_95": [
+              0.658215,
+              0.98844
+            ],
+            "pass_ci_95": [
+              0.8,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 4.3508,
+            "mcnemar_pass_b_0_to_1": 14,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00012207,
+            "mcnemar_pass_mid_p": 6.104e-05,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO vs Base",
+            "raw_comparison": "DPO vs Base",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 93.33,
+            "feasible_rate_delta_pp": 80.0,
+            "avg_score_delta": 0.834,
+            "score_ci_95": [
+              0.658215,
+              0.98844
+            ],
+            "pass_ci_95": [
+              0.8,
+              1.0
+            ],
+            "frozen_violation_drop_pp": 13.33,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 4.3508,
+            "mcnemar_pass_b_0_to_1": 14,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 0.00012207,
+            "mcnemar_pass_mid_p": 6.104e-05,
+            "bootstrap_score_p": 9.999e-05,
+            "bootstrap_pass_p": 9.999e-05
+          },
+          {
+            "comparison": "DPO vs SFT",
+            "raw_comparison": "DPO vs SFT",
+            "n_paired_tasks": 15,
+            "pass_rate_delta_pp": 0.0,
+            "feasible_rate_delta_pp": 0.0,
+            "avg_score_delta": 0.0,
+            "score_ci_95": [
+              0.0,
+              0.0
+            ],
+            "pass_ci_95": [
+              0.0,
+              0.0
+            ],
+            "frozen_violation_drop_pp": 0.0,
+            "clean_fa_drop_pp": 0.0,
+            "gap_reduction_pp": 0.0,
+            "mcnemar_pass_b_0_to_1": 0,
+            "mcnemar_pass_c_1_to_0": 0,
+            "mcnemar_pass_exact_p": 1.0,
+            "mcnemar_pass_mid_p": 1.0,
+            "bootstrap_score_p": 1.0,
+            "bootstrap_pass_p": 1.0
+          }
+        ],
+        "track_id": "root"
+      }
+    ]
+  }
+}

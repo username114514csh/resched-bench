@@ -1,0 +1,32 @@
+lot_id,job_id,op_idx,material_name,eta_time,status
+LOT-001,J00,3,cold-rolled alloy coil,165,RECEIVED
+LOT-002,J00,4,precision servo spindle,154,RECEIVED
+LOT-003,J01,1,ceramic thermal insulator,529,DELAYED
+LOT-004,J01,3,automotive IGBT module,449,IN_TRANSIT
+LOT-005,J02,0,cold-rolled alloy coil,0,RECEIVED
+LOT-006,J02,2,automotive IGBT module,177,RECEIVED
+LOT-007,J03,0,automotive IGBT module,176,RECEIVED
+LOT-008,J03,3,high-pressure valve manifold,577,IN_TRANSIT
+LOT-009,J04,2,high-pressure valve manifold,235,RECEIVED
+LOT-010,J04,3,optical encoder assembly,239,RECEIVED
+LOT-011,J05,0,export-grade wiring harness,0,RECEIVED
+LOT-012,J05,1,CNC carbide tooling insert,21,RECEIVED
+LOT-013,J06,2,cold-rolled alloy coil,149,RECEIVED
+LOT-014,J06,3,cold-rolled alloy coil,306,RECEIVED
+LOT-015,J07,1,precision servo spindle,121,RECEIVED
+LOT-016,J07,2,export-grade wiring harness,215,RECEIVED
+LOT-017,J08,1,optical encoder assembly,151,RECEIVED
+LOT-018,J08,4,export-grade wiring harness,625,IN_TRANSIT
+LOT-019,J09,1,high-pressure valve manifold,265,RECEIVED
+LOT-020,J09,2,export-grade wiring harness,548,DELAYED
+LOT-021,J10,2,cold-rolled alloy coil,585,DELAYED
+LOT-022,J10,3,high-pressure valve manifold,386,RECEIVED
+LOT-023,J11,2,cold-rolled alloy coil,603,IN_TRANSIT
+LOT-024,J11,3,high-pressure valve manifold,495,IN_TRANSIT
+LOT-025,J12,1,precision servo spindle,217,RECEIVED
+LOT-026,J12,4,high-pressure valve manifold,470,IN_TRANSIT
+LOT-027,J13,0,export-grade wiring harness,485,IN_TRANSIT
+LOT-028,J13,1,CNC carbide tooling insert,431,RECEIVED
+LOT-029,J14,1,cold-rolled alloy coil,59,RECEIVED
+LOT-030,J14,4,automotive IGBT module,739,IN_TRANSIT
+LOT-031,J09,0,ceramic thermal insulator,550,DELAYED

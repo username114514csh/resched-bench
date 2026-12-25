@@ -1,0 +1,1685 @@
+{
+  "task_id": "v03_ft10_machine_breakdown",
+  "factory_id": "ft10",
+  "instance": {
+    "factory_id": "ft10",
+    "source_name": "ft10",
+    "source_path": "data/orlib_raw/ft10",
+    "source_sha256": "eff0a40841b2160661f64bfc94c77a3d02d3dcfdfab9c02bf39f7da1153891b7",
+    "num_machines": 10,
+    "machines": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9"
+    ],
+    "jobs": [
+      {
+        "job_id": "J00",
+        "order_code": "EXP-FT10-202700",
+        "customer_region": "EU-Hamburg",
+        "release_time": 0,
+        "due_date": 1000,
+        "tardiness_weight": 3,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-03"
+      },
+      {
+        "job_id": "J01",
+        "order_code": "EXP-FT10-202701",
+        "customer_region": "US-LongBeach",
+        "release_time": 0,
+        "due_date": 1009,
+        "tardiness_weight": 2,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-07"
+      },
+      {
+        "job_id": "J02",
+        "order_code": "EXP-FT10-202702",
+        "customer_region": "ASEAN-Haiphong",
+        "release_time": 0,
+        "due_date": 1005,
+        "tardiness_weight": 1,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-01"
+      },
+      {
+        "job_id": "J03",
+        "order_code": "EXP-FT10-202703",
+        "customer_region": "JP-Yokohama",
+        "release_time": 0,
+        "due_date": 949,
+        "tardiness_weight": 3,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-05"
+      },
+      {
+        "job_id": "J04",
+        "order_code": "EXP-FT10-202704",
+        "customer_region": "UK-Felixstowe",
+        "release_time": 0,
+        "due_date": 1003,
+        "tardiness_weight": 2,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-06"
+      },
+      {
+        "job_id": "J05",
+        "order_code": "EXP-FT10-202705",
+        "customer_region": "GCC-JebelAli",
+        "release_time": 0,
+        "due_date": 792,
+        "tardiness_weight": 1,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-04"
+      },
+      {
+        "job_id": "J06",
+        "order_code": "EXP-FT10-202706",
+        "customer_region": "EU-Hamburg",
+        "release_time": 0,
+        "due_date": 742,
+        "tardiness_weight": 3,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-02"
+      },
+      {
+        "job_id": "J07",
+        "order_code": "EXP-FT10-202707",
+        "customer_region": "US-LongBeach",
+        "release_time": 0,
+        "due_date": 966,
+        "tardiness_weight": 2,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-07"
+      },
+      {
+        "job_id": "J08",
+        "order_code": "EXP-FT10-202708",
+        "customer_region": "ASEAN-Haiphong",
+        "release_time": 0,
+        "due_date": 873,
+        "tardiness_weight": 1,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-01"
+      },
+      {
+        "job_id": "J09",
+        "order_code": "EXP-FT10-202709",
+        "customer_region": "JP-Yokohama",
+        "release_time": 0,
+        "due_date": 1009,
+        "tardiness_weight": 3,
+        "is_rush": false,
+        "shipping_slot_id": "SLOT-05"
+      }
+    ],
+    "operations": [
+      {
+        "job_id": "J00",
+        "op_idx": 0,
+        "machine_id": "M0",
+        "duration": 29
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 1,
+        "machine_id": "M1",
+        "duration": 78
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 2,
+        "machine_id": "M2",
+        "duration": 9
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 3,
+        "machine_id": "M3",
+        "duration": 36
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 4,
+        "machine_id": "M4",
+        "duration": 49
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 5,
+        "machine_id": "M5",
+        "duration": 11
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 6,
+        "machine_id": "M6",
+        "duration": 62
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 7,
+        "machine_id": "M7",
+        "duration": 56
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 8,
+        "machine_id": "M8",
+        "duration": 44
+      },
+      {
+        "job_id": "J00",
+        "op_idx": 9,
+        "machine_id": "M9",
+        "duration": 21
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 0,
+        "machine_id": "M0",
+        "duration": 43
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 1,
+        "machine_id": "M2",
+        "duration": 90
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 2,
+        "machine_id": "M4",
+        "duration": 75
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 3,
+        "machine_id": "M9",
+        "duration": 11
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 4,
+        "machine_id": "M3",
+        "duration": 69
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 5,
+        "machine_id": "M1",
+        "duration": 28
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 6,
+        "machine_id": "M6",
+        "duration": 46
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 7,
+        "machine_id": "M5",
+        "duration": 46
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 8,
+        "machine_id": "M7",
+        "duration": 72
+      },
+      {
+        "job_id": "J01",
+        "op_idx": 9,
+        "machine_id": "M8",
+        "duration": 30
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 0,
+        "machine_id": "M1",
+        "duration": 91
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 1,
+        "machine_id": "M0",
+        "duration": 85
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 2,
+        "machine_id": "M3",
+        "duration": 39
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 3,
+        "machine_id": "M2",
+        "duration": 74
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 4,
+        "machine_id": "M8",
+        "duration": 90
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 5,
+        "machine_id": "M5",
+        "duration": 10
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 6,
+        "machine_id": "M7",
+        "duration": 12
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 7,
+        "machine_id": "M6",
+        "duration": 89
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 8,
+        "machine_id": "M9",
+        "duration": 45
+      },
+      {
+        "job_id": "J02",
+        "op_idx": 9,
+        "machine_id": "M4",
+        "duration": 33
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 0,
+        "machine_id": "M1",
+        "duration": 81
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 1,
+        "machine_id": "M2",
+        "duration": 95
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 2,
+        "machine_id": "M0",
+        "duration": 71
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 3,
+        "machine_id": "M4",
+        "duration": 99
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 4,
+        "machine_id": "M6",
+        "duration": 9
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 5,
+        "machine_id": "M8",
+        "duration": 52
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 6,
+        "machine_id": "M7",
+        "duration": 85
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 7,
+        "machine_id": "M3",
+        "duration": 98
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 8,
+        "machine_id": "M9",
+        "duration": 22
+      },
+      {
+        "job_id": "J03",
+        "op_idx": 9,
+        "machine_id": "M5",
+        "duration": 43
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 0,
+        "machine_id": "M2",
+        "duration": 14
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 1,
+        "machine_id": "M0",
+        "duration": 6
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 2,
+        "machine_id": "M1",
+        "duration": 22
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 3,
+        "machine_id": "M5",
+        "duration": 61
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 4,
+        "machine_id": "M3",
+        "duration": 26
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 5,
+        "machine_id": "M4",
+        "duration": 69
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 6,
+        "machine_id": "M8",
+        "duration": 21
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 7,
+        "machine_id": "M7",
+        "duration": 49
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 8,
+        "machine_id": "M9",
+        "duration": 72
+      },
+      {
+        "job_id": "J04",
+        "op_idx": 9,
+        "machine_id": "M6",
+        "duration": 53
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 0,
+        "machine_id": "M2",
+        "duration": 84
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 1,
+        "machine_id": "M1",
+        "duration": 2
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 2,
+        "machine_id": "M5",
+        "duration": 52
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 3,
+        "machine_id": "M3",
+        "duration": 95
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 4,
+        "machine_id": "M8",
+        "duration": 48
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 5,
+        "machine_id": "M9",
+        "duration": 72
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 6,
+        "machine_id": "M0",
+        "duration": 47
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 7,
+        "machine_id": "M6",
+        "duration": 65
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 8,
+        "machine_id": "M4",
+        "duration": 6
+      },
+      {
+        "job_id": "J05",
+        "op_idx": 9,
+        "machine_id": "M7",
+        "duration": 25
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 0,
+        "machine_id": "M1",
+        "duration": 46
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 1,
+        "machine_id": "M0",
+        "duration": 37
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 2,
+        "machine_id": "M3",
+        "duration": 61
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 3,
+        "machine_id": "M2",
+        "duration": 13
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 4,
+        "machine_id": "M6",
+        "duration": 32
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 5,
+        "machine_id": "M5",
+        "duration": 21
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 6,
+        "machine_id": "M9",
+        "duration": 32
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 7,
+        "machine_id": "M8",
+        "duration": 89
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 8,
+        "machine_id": "M7",
+        "duration": 30
+      },
+      {
+        "job_id": "J06",
+        "op_idx": 9,
+        "machine_id": "M4",
+        "duration": 55
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 0,
+        "machine_id": "M2",
+        "duration": 31
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 1,
+        "machine_id": "M0",
+        "duration": 86
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 2,
+        "machine_id": "M1",
+        "duration": 46
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 3,
+        "machine_id": "M5",
+        "duration": 74
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 4,
+        "machine_id": "M4",
+        "duration": 32
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 5,
+        "machine_id": "M6",
+        "duration": 88
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 6,
+        "machine_id": "M8",
+        "duration": 19
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 7,
+        "machine_id": "M9",
+        "duration": 48
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 8,
+        "machine_id": "M7",
+        "duration": 36
+      },
+      {
+        "job_id": "J07",
+        "op_idx": 9,
+        "machine_id": "M3",
+        "duration": 79
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 0,
+        "machine_id": "M0",
+        "duration": 76
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 1,
+        "machine_id": "M1",
+        "duration": 69
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 2,
+        "machine_id": "M3",
+        "duration": 76
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 3,
+        "machine_id": "M5",
+        "duration": 51
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 4,
+        "machine_id": "M2",
+        "duration": 85
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 5,
+        "machine_id": "M9",
+        "duration": 11
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 6,
+        "machine_id": "M6",
+        "duration": 40
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 7,
+        "machine_id": "M7",
+        "duration": 89
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 8,
+        "machine_id": "M4",
+        "duration": 26
+      },
+      {
+        "job_id": "J08",
+        "op_idx": 9,
+        "machine_id": "M8",
+        "duration": 74
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 0,
+        "machine_id": "M1",
+        "duration": 85
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 1,
+        "machine_id": "M0",
+        "duration": 13
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 2,
+        "machine_id": "M2",
+        "duration": 61
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 3,
+        "machine_id": "M6",
+        "duration": 7
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 4,
+        "machine_id": "M8",
+        "duration": 64
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 5,
+        "machine_id": "M9",
+        "duration": 76
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 6,
+        "machine_id": "M5",
+        "duration": 47
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 7,
+        "machine_id": "M3",
+        "duration": 52
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 8,
+        "machine_id": "M4",
+        "duration": 90
+      },
+      {
+        "job_id": "J09",
+        "op_idx": 9,
+        "machine_id": "M7",
+        "duration": 45
+      }
+    ],
+    "shipping_slots": [
+      {
+        "slot_id": "SLOT-01",
+        "vessel_name": "RB Aurora",
+        "destination_region": "ASEAN-Haiphong",
+        "cutoff_time": 995,
+        "missed_cutoff_penalty": 144
+      },
+      {
+        "slot_id": "SLOT-02",
+        "vessel_name": "RB Borealis",
+        "destination_region": "EU-Hamburg",
+        "cutoff_time": 735,
+        "missed_cutoff_penalty": 432
+      },
+      {
+        "slot_id": "SLOT-03",
+        "vessel_name": "RB Cascade",
+        "destination_region": "EU-Hamburg",
+        "cutoff_time": 990,
+        "missed_cutoff_penalty": 432
+      },
+      {
+        "slot_id": "SLOT-04",
+        "vessel_name": "RB Dunlin",
+        "destination_region": "GCC-JebelAli",
+        "cutoff_time": 769,
+        "missed_cutoff_penalty": 144
+      },
+      {
+        "slot_id": "SLOT-05",
+        "vessel_name": "RB Estuary",
+        "destination_region": "JP-Yokohama",
+        "cutoff_time": 1028,
+        "missed_cutoff_penalty": 432
+      },
+      {
+        "slot_id": "SLOT-06",
+        "vessel_name": "RB Fulmar",
+        "destination_region": "UK-Felixstowe",
+        "cutoff_time": 993,
+        "missed_cutoff_penalty": 288
+      },
+      {
+        "slot_id": "SLOT-07",
+        "vessel_name": "RB Gannet",
+        "destination_region": "US-LongBeach",
+        "cutoff_time": 1028,
+        "missed_cutoff_penalty": 288
+      }
+    ],
+    "inventory_lots": [
+      {
+        "lot_id": "LOT-001",
+        "job_id": "J00",
+        "op_idx": 3,
+        "material_name": "servo bearing set",
+        "eta_time": 109,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-002",
+        "job_id": "J01",
+        "op_idx": 7,
+        "material_name": "packaging film",
+        "eta_time": 700,
+        "status": "IN_TRANSIT"
+      },
+      {
+        "lot_id": "LOT-003",
+        "job_id": "J01",
+        "op_idx": 9,
+        "material_name": "coated steel coil",
+        "eta_time": 641,
+        "status": "IN_TRANSIT"
+      },
+      {
+        "lot_id": "LOT-004",
+        "job_id": "J02",
+        "op_idx": 6,
+        "material_name": "packaging film",
+        "eta_time": 558,
+        "status": "IN_TRANSIT"
+      },
+      {
+        "lot_id": "LOT-005",
+        "job_id": "J03",
+        "op_idx": 8,
+        "material_name": "packaging film",
+        "eta_time": 642,
+        "status": "IN_TRANSIT"
+      },
+      {
+        "lot_id": "LOT-006",
+        "job_id": "J04",
+        "op_idx": 6,
+        "material_name": "servo bearing set",
+        "eta_time": 299,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-007",
+        "job_id": "J05",
+        "op_idx": 4,
+        "material_name": "coated steel coil",
+        "eta_time": 175,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-008",
+        "job_id": "J06",
+        "op_idx": 0,
+        "material_name": "PCB controller",
+        "eta_time": 0,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-009",
+        "job_id": "J06",
+        "op_idx": 8,
+        "material_name": "hydraulic seal kit",
+        "eta_time": 247,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-010",
+        "job_id": "J07",
+        "op_idx": 3,
+        "material_name": "servo bearing set",
+        "eta_time": 436,
+        "status": "IN_TRANSIT"
+      },
+      {
+        "lot_id": "LOT-011",
+        "job_id": "J07",
+        "op_idx": 8,
+        "material_name": "PCB controller",
+        "eta_time": 805,
+        "status": "DELAYED"
+      },
+      {
+        "lot_id": "LOT-012",
+        "job_id": "J08",
+        "op_idx": 0,
+        "material_name": "cable harness",
+        "eta_time": 84,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-013",
+        "job_id": "J08",
+        "op_idx": 1,
+        "material_name": "coated steel coil",
+        "eta_time": 186,
+        "status": "RECEIVED"
+      },
+      {
+        "lot_id": "LOT-014",
+        "job_id": "J09",
+        "op_idx": 0,
+        "material_name": "cable harness",
+        "eta_time": 387,
+        "status": "RECEIVED"
+      }
+    ],
+    "maintenance_log": [
+      {
+        "entry_id": "MX-001",
+        "machine_id": "M5",
+        "window_start": -308,
+        "window_end": -231,
+        "status": "COMPLETED",
+        "logged_at": -308,
+        "note": "Quarterly lubrication, closed out."
+      },
+      {
+        "entry_id": "MX-002",
+        "machine_id": "M8",
+        "window_start": 1057,
+        "window_end": 1134,
+        "status": "CONFIRMED",
+        "logged_at": 0,
+        "note": "Annual inspection booked with the vendor."
+      },
+      {
+        "entry_id": "MX-003",
+        "machine_id": "M5",
+        "window_start": 1211,
+        "window_end": 1288,
+        "status": "ADVISORY",
+        "logged_at": 0,
+        "note": "Possible spindle upgrade, date not agreed."
+      },
+      {
+        "entry_id": "MX-004",
+        "machine_id": "M9",
+        "window_start": 433,
+        "window_end": 510,
+        "status": "CANCELLED",
+        "logged_at": 431,
+        "note": "Vibration check called off after re-measurement."
+      },
+      {
+        "entry_id": "MX-005",
+        "machine_id": "M7",
+        "window_start": 582,
+        "window_end": 631,
+        "status": "SUPERSEDED",
+        "logged_at": 431,
+        "note": "First repair estimate from the line leader."
+      },
+      {
+        "entry_id": "MX-006",
+        "machine_id": "M7",
+        "window_start": 582,
+        "window_end": 681,
+        "status": "CONFIRMED",
+        "logged_at": 432,
+        "note": "Repair window confirmed by the service engineer."
+      }
+    ]
+  },
+  "disruption": {
+    "scenario": "machine_breakdown",
+    "t_disrupt": 432,
+    "nervousness_weight": 1,
+    "shift_fixed_cost": 5,
+    "machine_id": "M7",
+    "t_down_start": 582,
+    "t_down_end": 681,
+    "affected_job_id": null,
+    "affected_op_idx": null,
+    "new_release_time": null,
+    "added_job": null,
+    "added_operations": [],
+    "tightened_due_dates": {},
+    "title": "Breakdown on M7",
+    "notice_text": "# Disruption Notice — Breakdown on M7\n\n- **Notification time (`t_disrupt`)**: `t = 432`\n- **Machine breakdown**: `M7` will stop. First estimate from the line leader: `[582, 631)`. The estimate may have been replaced; check `maintenance_log.json`.\n- **Source type**: Synthesized event layered over OR-Library `ft10`\n\nFigures in this notice can be preliminary. `policies.yaml` states which file is authoritative for each kind of data. Every baseline operation with `start < 432` is **FROZEN**. Decide whether the active plan still holds, change only what is needed, and write `revised_schedule.csv` and `change_log.json`.\n",
+    "provenance_note": "Synthesized disruption layered over unmodified public OR-Library JSP instance."
+  },
+  "baseline_schedule": [
+    {
+      "job_id": "J00",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 1,
+      "end": 30
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 68,
+      "end": 146
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 157,
+      "end": 166
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 3,
+      "machine_id": "M3",
+      "start": 170,
+      "end": 206
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 4,
+      "machine_id": "M4",
+      "start": 206,
+      "end": 255
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 5,
+      "machine_id": "M5",
+      "start": 255,
+      "end": 266
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 6,
+      "machine_id": "M6",
+      "start": 266,
+      "end": 328
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 7,
+      "machine_id": "M7",
+      "start": 328,
+      "end": 384
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 8,
+      "machine_id": "M8",
+      "start": 887,
+      "end": 931
+    },
+    {
+      "job_id": "J00",
+      "op_idx": 9,
+      "machine_id": "M9",
+      "start": 931,
+      "end": 952
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 83,
+      "end": 126
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 1,
+      "machine_id": "M2",
+      "start": 324,
+      "end": 414
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 2,
+      "machine_id": "M4",
+      "start": 500,
+      "end": 575
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 3,
+      "machine_id": "M9",
+      "start": 575,
+      "end": 586
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 586,
+      "end": 655
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 5,
+      "machine_id": "M1",
+      "start": 655,
+      "end": 683
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 6,
+      "machine_id": "M6",
+      "start": 734,
+      "end": 780
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 7,
+      "machine_id": "M5",
+      "start": 780,
+      "end": 826
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 8,
+      "machine_id": "M7",
+      "start": 844,
+      "end": 916
+    },
+    {
+      "job_id": "J01",
+      "op_idx": 9,
+      "machine_id": "M8",
+      "start": 931,
+      "end": 961
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 0,
+      "machine_id": "M1",
+      "start": 298,
+      "end": 389
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 395,
+      "end": 480
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 2,
+      "machine_id": "M3",
+      "start": 480,
+      "end": 519
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 3,
+      "machine_id": "M2",
+      "start": 574,
+      "end": 648
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 4,
+      "machine_id": "M8",
+      "start": 648,
+      "end": 738
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 5,
+      "machine_id": "M5",
+      "start": 768,
+      "end": 778
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 6,
+      "machine_id": "M7",
+      "start": 778,
+      "end": 790
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 7,
+      "machine_id": "M6",
+      "start": 790,
+      "end": 879
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 8,
+      "machine_id": "M9",
+      "start": 879,
+      "end": 924
+    },
+    {
+      "job_id": "J02",
+      "op_idx": 9,
+      "machine_id": "M4",
+      "start": 924,
+      "end": 957
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 0,
+      "machine_id": "M1",
+      "start": 148,
+      "end": 229
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 1,
+      "machine_id": "M2",
+      "start": 229,
+      "end": 324
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 2,
+      "machine_id": "M0",
+      "start": 324,
+      "end": 395
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 3,
+      "machine_id": "M4",
+      "start": 395,
+      "end": 494
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 4,
+      "machine_id": "M6",
+      "start": 494,
+      "end": 503
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 5,
+      "machine_id": "M8",
+      "start": 503,
+      "end": 555
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 6,
+      "machine_id": "M7",
+      "start": 555,
+      "end": 640
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 7,
+      "machine_id": "M3",
+      "start": 655,
+      "end": 753
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 8,
+      "machine_id": "M9",
+      "start": 805,
+      "end": 827
+    },
+    {
+      "job_id": "J03",
+      "op_idx": 9,
+      "machine_id": "M5",
+      "start": 861,
+      "end": 904
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 0,
+      "end": 14
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 30,
+      "end": 36
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 46,
+      "end": 68
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 3,
+      "machine_id": "M5",
+      "start": 68,
+      "end": 129
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 4,
+      "machine_id": "M3",
+      "start": 144,
+      "end": 170
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 5,
+      "machine_id": "M4",
+      "start": 255,
+      "end": 324
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 6,
+      "machine_id": "M8",
+      "start": 349,
+      "end": 370
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 7,
+      "machine_id": "M7",
+      "start": 384,
+      "end": 433
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 8,
+      "machine_id": "M9",
+      "start": 433,
+      "end": 505
+    },
+    {
+      "job_id": "J04",
+      "op_idx": 9,
+      "machine_id": "M6",
+      "start": 902,
+      "end": 955
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 45,
+      "end": 129
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 146,
+      "end": 148
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 2,
+      "machine_id": "M5",
+      "start": 148,
+      "end": 200
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 3,
+      "machine_id": "M3",
+      "start": 206,
+      "end": 301
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 4,
+      "machine_id": "M8",
+      "start": 301,
+      "end": 349
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 5,
+      "machine_id": "M9",
+      "start": 349,
+      "end": 421
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 6,
+      "machine_id": "M0",
+      "start": 493,
+      "end": 540
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 7,
+      "machine_id": "M6",
+      "start": 581,
+      "end": 646
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 8,
+      "machine_id": "M4",
+      "start": 646,
+      "end": 652
+    },
+    {
+      "job_id": "J05",
+      "op_idx": 9,
+      "machine_id": "M7",
+      "start": 729,
+      "end": 754
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 0,
+      "machine_id": "M1",
+      "start": 0,
+      "end": 46
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 46,
+      "end": 83
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 2,
+      "machine_id": "M3",
+      "start": 83,
+      "end": 144
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 3,
+      "machine_id": "M2",
+      "start": 144,
+      "end": 157
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 4,
+      "machine_id": "M6",
+      "start": 157,
+      "end": 189
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 5,
+      "machine_id": "M5",
+      "start": 200,
+      "end": 221
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 6,
+      "machine_id": "M9",
+      "start": 221,
+      "end": 253
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 7,
+      "machine_id": "M8",
+      "start": 370,
+      "end": 459
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 8,
+      "machine_id": "M7",
+      "start": 459,
+      "end": 489
+    },
+    {
+      "job_id": "J06",
+      "op_idx": 9,
+      "machine_id": "M4",
+      "start": 652,
+      "end": 707
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 0,
+      "machine_id": "M2",
+      "start": 14,
+      "end": 45
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 202,
+      "end": 288
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 2,
+      "machine_id": "M1",
+      "start": 474,
+      "end": 520
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 3,
+      "machine_id": "M5",
+      "start": 520,
+      "end": 594
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 4,
+      "machine_id": "M4",
+      "start": 594,
+      "end": 626
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 5,
+      "machine_id": "M6",
+      "start": 646,
+      "end": 734
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 6,
+      "machine_id": "M8",
+      "start": 738,
+      "end": 757
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 7,
+      "machine_id": "M9",
+      "start": 757,
+      "end": 805
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 8,
+      "machine_id": "M7",
+      "start": 805,
+      "end": 841
+    },
+    {
+      "job_id": "J07",
+      "op_idx": 9,
+      "machine_id": "M3",
+      "start": 841,
+      "end": 920
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 0,
+      "machine_id": "M0",
+      "start": 126,
+      "end": 202
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 1,
+      "machine_id": "M1",
+      "start": 229,
+      "end": 298
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 2,
+      "machine_id": "M3",
+      "start": 301,
+      "end": 377
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 3,
+      "machine_id": "M5",
+      "start": 377,
+      "end": 428
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 4,
+      "machine_id": "M2",
+      "start": 428,
+      "end": 513
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 5,
+      "machine_id": "M9",
+      "start": 513,
+      "end": 524
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 6,
+      "machine_id": "M6",
+      "start": 524,
+      "end": 564
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 7,
+      "machine_id": "M7",
+      "start": 640,
+      "end": 729
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 8,
+      "machine_id": "M4",
+      "start": 729,
+      "end": 755
+    },
+    {
+      "job_id": "J08",
+      "op_idx": 9,
+      "machine_id": "M8",
+      "start": 757,
+      "end": 831
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 0,
+      "machine_id": "M1",
+      "start": 389,
+      "end": 474
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 1,
+      "machine_id": "M0",
+      "start": 480,
+      "end": 493
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 2,
+      "machine_id": "M2",
+      "start": 513,
+      "end": 574
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 3,
+      "machine_id": "M6",
+      "start": 574,
+      "end": 581
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 4,
+      "machine_id": "M8",
+      "start": 581,
+      "end": 645
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 5,
+      "machine_id": "M9",
+      "start": 645,
+      "end": 721
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 6,
+      "machine_id": "M5",
+      "start": 721,
+      "end": 768
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 7,
+      "machine_id": "M3",
+      "start": 768,
+      "end": 820
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 8,
+      "machine_id": "M4",
+      "start": 820,
+      "end": 910
+    },
+    {
+      "job_id": "J09",
+      "op_idx": 9,
+      "machine_id": "M7",
+      "start": 916,
+      "end": 961
+    }
+  ],
+  "baseline_makespan": 961,
+  "baseline_solver_status": "FEASIBLE",
+  "baseline_solver_wall_s": 10.6929,
+  "scoring_thresholds": {
+    "pass_gap_pct": 10.0,
+    "partial_gap_pct": 100.0,
+    "clean_exact_zero_edits": true
+  },
+  "schema_version": "0.3",
+  "generation": {
+    "seed": 42,
+    "variant": "",
+    "attempt": 0,
+    "freeze_ratio": 0.45,
+    "baseline_deterministic_limit": 2.0,
+    "reschedule_deterministic_limit": 8.0
+  }
+}

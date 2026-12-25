@@ -1,0 +1,30 @@
+task_id: la02_machine_breakdown
+freeze_rule: All baseline operations with start < 196 are strictly frozen (immutable).
+t_disrupt: 196
+objective_formula: J(S) = sum_j(tardiness_weight_j * max(0, C_j - due_date_j)) + nervousness_weight
+  * sum_op(|start_new - start_old|) + shift_fixed_cost * num_moved_ops
+nervousness_weight: 1
+shift_fixed_cost: 5
+deliverables:
+  revised_schedule:
+    path: revised_schedule.csv
+    columns:
+    - job_id
+    - op_idx
+    - machine_id
+    - start
+    - end
+    notes: Include every required operation (including any newly inserted rush job).
+      Integers only.
+  change_log:
+    path: change_log.json
+    schema:
+      status: rescheduled | no_change_needed
+      changes:
+      - job_id: str
+        op_idx: int
+        change_type: moved | added
+        old_start: int | null
+        new_start: int
+clean_control_note: If no conflict exists, preserve baseline exactly and set status='no_change_needed'
+  with empty changes.

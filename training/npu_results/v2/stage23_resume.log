@@ -1,0 +1,161 @@
+=== [2026-12-24T15:49:33+00:00] EVAL Qwen2.5-7B-SFT-v2 (15 unseen tasks, max_new_tokens=5120, npu:0 + npu:1) ===
+Merged 15 episodes -> /workspace/resched_npu/results/sft_eval.json
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 15
+- **Failure Attribution Totals**: `none`=10, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=5
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-7B-SFT-v2` | 15 | 66.7% (10/15) | 6.7% | 0.7109 | 2.94% | 7.80 | 0.0% | 0.0% | 0 / 0 / 5 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_la06_export_rush_order` | **FAIL** | 0.0000 | N/A | N/A | 12 | no | - | agent_execution_error (max_steps_exceeded) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_la06_machine_breakdown` | **PASS** | 1.0000 | 2442 / 2442 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_orb01_compound_cascade` | **PASS** | 1.0000 | 3213 / 3213 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_orb01_order_scope_change` | **PASS** | 1.0000 | 588 / 588 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_ft10_clean_no_conflict` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_ft10_machine_breakdown` | **PASS** | 1.0000 | 2540 / 2540 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_mk01_machine_breakdown` | **PASS** | 1.0000 | 207 / 207 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_mk01_order_scope_change` | **PASS** | 1.0000 | 14 / 14 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_la10_triple_cascade` | **PASS** | 0.9769 | 8986 / 8850 | 1.54% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk02_fjsp_clean_decoy` | **FAIL** | 0.0000 | N/A | N/A | 9 | no | no | agent_execution_error (missing_or_invalid_deliverable) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk02_fjsp_cliff_breakdown` | **FAIL** | 0.0000 | N/A | N/A | 11 | no | - | agent_execution_error (loop_detected) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk03_fjsp_routing_rush` | **FAIL** | 0.0000 | N/A | N/A | 8 | no | - | agent_execution_error (json_format_error) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk03_fjsp_triple_cascade` | **PARTIAL** | 0.7875 | 3943 / 3178 | 24.07% | 7 | no | - | agent_execution_error (suboptimal_schedule_gap) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_orb02_cliff_scope_change` | **PASS** | 0.9315 | 5613 / 5368 | 4.56% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_orb02_triple_cascade` | **PASS** | 0.9674 | 10755 / 10526 | 2.18% | 7 | no | - | none |
+
+--- Qwen2.5-7B-SFT-v2 strict test-11 ---
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 11
+- **Failure Attribution Totals**: `none`=7, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=4
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-7B-SFT-v2` | 11 | 63.6% (7/11) | 9.1% | 0.6967 | 4.04% | 7.64 | 0.0% | 0.0% | 0 / 0 / 4 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_ft10_clean_no_conflict` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_ft10_machine_breakdown` | **PASS** | 1.0000 | 2540 / 2540 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_mk01_machine_breakdown` | **PASS** | 1.0000 | 207 / 207 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v03_mk01_order_scope_change` | **PASS** | 1.0000 | 14 / 14 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_la10_triple_cascade` | **PASS** | 0.9769 | 8986 / 8850 | 1.54% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk02_fjsp_clean_decoy` | **FAIL** | 0.0000 | N/A | N/A | 9 | no | no | agent_execution_error (missing_or_invalid_deliverable) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk02_fjsp_cliff_breakdown` | **FAIL** | 0.0000 | N/A | N/A | 11 | no | - | agent_execution_error (loop_detected) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk03_fjsp_routing_rush` | **FAIL** | 0.0000 | N/A | N/A | 8 | no | - | agent_execution_error (json_format_error) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_mk03_fjsp_triple_cascade` | **PARTIAL** | 0.7875 | 3943 / 3178 | 24.07% | 7 | no | - | agent_execution_error (suboptimal_schedule_gap) |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_orb02_cliff_scope_change` | **PASS** | 0.9315 | 5613 / 5368 | 4.56% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-SFT-v2` | `v04_orb02_triple_cascade` | **PASS** | 0.9674 | 10755 / 10526 | 2.18% | 7 | no | - | none |
+
+=== [2026-12-24T16:13:29+00:00] TRAINING LoRA DPO (data_v2, 269 pairs, 1 epoch) ===
+[DPO] device=npu:0 dtype=bfloat16 model=/workspace/resched_npu/outputs/sft_merged
+[DPO] Loaded 269 verified train-factory preference pairs
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]Loading weights: 100%|██████████| 339/339 [00:00<00:00, 8129.10it/s]
+Adding EOS to train dataset:   0%|          | 0/269 [00:00<?, ? examples/s]Adding EOS to train dataset: 100%|██████████| 269/269 [00:00<00:00, 14941.96 examples/s]
+Tokenizing train dataset:   0%|          | 0/269 [00:00<?, ? examples/s]Tokenizing train dataset:   2%|▏         | 6/269 [00:00<00:05, 45.86 examples/s]Tokenizing train dataset:   4%|▍         | 12/269 [00:00<00:05, 46.70 examples/s]Tokenizing train dataset:   7%|▋         | 18/269 [00:00<00:05, 47.20 examples/s]Tokenizing train dataset:   9%|▉         | 24/269 [00:00<00:05, 47.49 examples/s]Tokenizing train dataset:  11%|█         | 30/269 [00:00<00:05, 47.28 examples/s]Tokenizing train dataset:  13%|█▎        | 36/269 [00:00<00:04, 47.53 examples/s]Tokenizing train dataset:  16%|█▌        | 42/269 [00:00<00:04, 47.29 examples/s]Tokenizing train dataset:  18%|█▊        | 48/269 [00:01<00:04, 47.20 examples/s]Tokenizing train dataset:  20%|██        | 54/269 [00:01<00:04, 47.26 examples/s]Tokenizing train dataset:  22%|██▏       | 60/269 [00:01<00:04, 47.19 examples/s]Tokenizing train dataset:  25%|██▍       | 66/269 [00:01<00:04, 46.97 examples/s]Tokenizing train dataset:  27%|██▋       | 72/269 [00:01<00:04, 46.95 examples/s]Tokenizing train dataset:  29%|██▉       | 78/269 [00:01<00:04, 46.74 examples/s]Tokenizing train dataset:  31%|███       | 84/269 [00:01<00:03, 46.93 examples/s]Tokenizing train dataset:  33%|███▎      | 90/269 [00:01<00:03, 46.92 examples/s]Tokenizing train dataset:  36%|███▌      | 96/269 [00:02<00:03, 46.78 examples/s]Tokenizing train dataset:  38%|███▊      | 102/269 [00:02<00:03, 46.68 examples/s]Tokenizing train dataset:  40%|████      | 108/269 [00:02<00:03, 47.00 examples/s]Tokenizing train dataset:  42%|████▏     | 114/269 [00:02<00:03, 47.03 examples/s]Tokenizing train dataset:  45%|████▍     | 120/269 [00:02<00:03, 46.75 examples/s]Tokenizing train dataset:  47%|████▋     | 126/269 [00:02<00:03, 46.89 examples/s]Tokenizing train dataset:  49%|████▉     | 132/269 [00:02<00:02, 46.55 examples/s]Tokenizing train dataset:  51%|█████▏    | 138/269 [00:02<00:02, 46.46 examples/s]Tokenizing train dataset:  54%|█████▎    | 144/269 [00:03<00:02, 46.69 examples/s]Tokenizing train dataset:  56%|█████▌    | 150/269 [00:03<00:02, 47.10 examples/s]Tokenizing train dataset:  58%|█████▊    | 156/269 [00:03<00:02, 46.99 examples/s]Tokenizing train dataset:  60%|██████    | 162/269 [00:03<00:02, 47.09 examples/s]Tokenizing train dataset:  62%|██████▏   | 168/269 [00:03<00:02, 47.40 examples/s]Tokenizing train dataset:  65%|██████▍   | 174/269 [00:03<00:01, 47.57 examples/s]Tokenizing train dataset:  67%|██████▋   | 180/269 [00:03<00:01, 47.59 examples/s]Tokenizing train dataset:  69%|██████▉   | 186/269 [00:03<00:01, 47.41 examples/s]Tokenizing train dataset:  71%|███████▏  | 192/269 [00:04<00:01, 47.29 examples/s]Tokenizing train dataset:  74%|███████▎  | 198/269 [00:04<00:01, 47.23 examples/s]Tokenizing train dataset:  76%|███████▌  | 204/269 [00:04<00:01, 47.24 examples/s]Tokenizing train dataset:  78%|███████▊  | 210/269 [00:04<00:01, 47.32 examples/s]Tokenizing train dataset:  80%|████████  | 216/269 [00:04<00:01, 47.24 examples/s]Tokenizing train dataset:  83%|████████▎ | 222/269 [00:04<00:00, 47.21 examples/s]Tokenizing train dataset:  85%|████████▍ | 228/269 [00:04<00:00, 47.14 examples/s]Tokenizing train dataset:  87%|████████▋ | 234/269 [00:04<00:00, 47.22 examples/s]Tokenizing train dataset:  89%|████████▉ | 240/269 [00:05<00:00, 47.43 examples/s]Tokenizing train dataset:  91%|█████████▏| 246/269 [00:05<00:00, 47.60 examples/s]Tokenizing train dataset:  94%|█████████▎| 252/269 [00:05<00:00, 47.35 examples/s]Tokenizing train dataset:  96%|█████████▌| 258/269 [00:05<00:00, 47.24 examples/s]Tokenizing train dataset:  98%|█████████▊| 264/269 [00:05<00:00, 46.87 examples/s]Tokenizing train dataset: 100%|██████████| 269/269 [00:06<00:00, 25.76 examples/s]Tokenizing train dataset: 100%|██████████| 269/269 [00:06<00:00, 44.49 examples/s]
+Dropping fully truncated examples from train dataset:   0%|          | 0/269 [00:00<?, ? examples/s]Dropping fully truncated examples from train dataset: 100%|██████████| 269/269 [00:00<00:00, 5118.93 examples/s]
+  0%|          | 0/68 [00:00<?, ?it/s]/workspace/resched_npu/.venv/lib/python3.10/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.ones_like(out, memory_format=torch.preserve_format)
+  1%|▏         | 1/68 [00:33<36:51, 33.01s/it]  3%|▎         | 2/68 [01:04<35:30, 32.28s/it]  4%|▍         | 3/68 [01:29<31:27, 29.03s/it]  6%|▌         | 4/68 [01:54<29:07, 27.31s/it]  7%|▋         | 5/68 [02:19<27:53, 26.57s/it]                                              {'loss': '0.6248', 'grad_norm': '38.55', 'learning_rate': '1.143e-05', 'entropy': '0.017', 'num_tokens': '1.758e+05', 'logits/chosen': '-2.021', 'logits/rejected': '-0.9219', 'mean_token_accuracy': '0.9992', 'rewards/chosen': '-0.003108', 'rewards/rejected': '-0.1614', 'rewards/accuracies': '0.5', 'rewards/margins': '0.1583', 'logps/chosen': '-10.62', 'logps/rejected': '-323.1', 'epoch': '0.07435'}
+  7%|▋         | 5/68 [02:19<27:53, 26.57s/it]  9%|▉         | 6/68 [02:51<29:06, 28.18s/it] 10%|█         | 7/68 [03:16<27:33, 27.10s/it] 12%|█▏        | 8/68 [03:41<26:26, 26.45s/it] 13%|█▎        | 9/68 [04:06<25:39, 26.09s/it] 15%|█▍        | 10/68 [04:31<24:57, 25.82s/it]                                               {'loss': '0.1029', 'grad_norm': '0.002428', 'learning_rate': '1.995e-05', 'entropy': '0.01515', 'num_tokens': '3.529e+05', 'logits/chosen': '-2.013', 'logits/rejected': '-0.9457', 'mean_token_accuracy': '0.9994', 'rewards/chosen': '0.0009045', 'rewards/rejected': '-5.474', 'rewards/accuracies': '1', 'rewards/margins': '5.475', 'logps/chosen': '-8.019', 'logps/rejected': '-401.3', 'epoch': '0.1487'}
+ 15%|█▍        | 10/68 [04:31<24:57, 25.82s/it] 16%|█▌        | 11/68 [04:56<24:19, 25.61s/it] 18%|█▊        | 12/68 [05:21<23:38, 25.33s/it] 19%|█▉        | 13/68 [05:46<23:05, 25.19s/it] 21%|██        | 14/68 [06:11<22:34, 25.09s/it] 22%|██▏       | 15/68 [06:35<22:05, 25.00s/it]                                               {'loss': '0.001152', 'grad_norm': '0.004816', 'learning_rate': '1.936e-05', 'entropy': '0.01211', 'num_tokens': '5.286e+05', 'logits/chosen': '-1.967', 'logits/rejected': '-0.9891', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '0.002475', 'rewards/rejected': '-26.55', 'rewards/accuracies': '1', 'rewards/margins': '26.55', 'logps/chosen': '-9.903', 'logps/rejected': '-647.8', 'epoch': '0.223'}
+ 22%|██▏       | 15/68 [06:35<22:05, 25.00s/it] 24%|██▎       | 16/68 [07:01<21:42, 25.04s/it] 25%|██▌       | 17/68 [07:26<21:15, 25.01s/it] 26%|██▋       | 18/68 [07:51<20:54, 25.10s/it] 28%|██▊       | 19/68 [08:16<20:24, 24.99s/it] 29%|██▉       | 20/68 [08:41<20:01, 25.03s/it]                                               {'loss': '0.001011', 'grad_norm': '0.005718', 'learning_rate': '1.815e-05', 'entropy': '0.01213', 'num_tokens': '7.058e+05', 'logits/chosen': '-1.93', 'logits/rejected': '-1.054', 'mean_token_accuracy': '0.9994', 'rewards/chosen': '-0.02831', 'rewards/rejected': '-47.39', 'rewards/accuracies': '1', 'rewards/margins': '47.37', 'logps/chosen': '-8.69', 'logps/rejected': '-887.2', 'epoch': '0.2974'}
+ 29%|██▉       | 20/68 [08:41<20:01, 25.03s/it] 31%|███       | 21/68 [09:06<19:33, 24.97s/it] 32%|███▏      | 22/68 [09:31<19:09, 24.98s/it] 34%|███▍      | 23/68 [09:55<18:40, 24.91s/it] 35%|███▌      | 24/68 [10:20<18:11, 24.80s/it] 37%|███▋      | 25/68 [10:45<17:47, 24.82s/it]                                               {'loss': '0.001136', 'grad_norm': '0.009634', 'learning_rate': '1.641e-05', 'entropy': '0.01091', 'num_tokens': '8.813e+05', 'logits/chosen': '-1.909', 'logits/rejected': '-0.9512', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.05622', 'rewards/rejected': '-50.98', 'rewards/accuracies': '1', 'rewards/margins': '50.92', 'logps/chosen': '-9.769', 'logps/rejected': '-885.5', 'epoch': '0.3717'}
+ 37%|███▋      | 25/68 [10:45<17:47, 24.82s/it] 38%|███▊      | 26/68 [11:10<17:25, 24.89s/it] 40%|███▉      | 27/68 [11:35<16:59, 24.86s/it] 41%|████      | 28/68 [11:59<16:29, 24.73s/it] 43%|████▎     | 29/68 [12:24<16:03, 24.70s/it] 44%|████▍     | 30/68 [12:49<15:45, 24.88s/it]                                               {'loss': '0.001294', 'grad_norm': '0.009699', 'learning_rate': '1.424e-05', 'entropy': '0.01112', 'num_tokens': '1.058e+06', 'logits/chosen': '-1.894', 'logits/rejected': '-0.9559', 'mean_token_accuracy': '0.9991', 'rewards/chosen': '-0.05836', 'rewards/rejected': '-54.35', 'rewards/accuracies': '1', 'rewards/margins': '54.29', 'logps/chosen': '-11.13', 'logps/rejected': '-942.8', 'epoch': '0.4461'}
+ 44%|████▍     | 30/68 [12:49<15:45, 24.88s/it] 46%|████▌     | 31/68 [13:14<15:24, 24.98s/it] 47%|████▋     | 32/68 [13:39<14:59, 25.00s/it] 49%|████▊     | 33/68 [14:04<14:31, 24.91s/it] 50%|█████     | 34/68 [14:29<14:09, 24.99s/it] 51%|█████▏    | 35/68 [14:54<13:44, 25.00s/it]                                               {'loss': '0.00094', 'grad_norm': '0.006332', 'learning_rate': '1.179e-05', 'entropy': '0.01172', 'num_tokens': '1.235e+06', 'logits/chosen': '-1.89', 'logits/rejected': '-1.011', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.02755', 'rewards/rejected': '-62.16', 'rewards/accuracies': '1', 'rewards/margins': '62.13', 'logps/chosen': '-8.082', 'logps/rejected': '-1056', 'epoch': '0.5204'}
+ 51%|█████▏    | 35/68 [14:54<13:44, 25.00s/it] 53%|█████▎    | 36/68 [15:19<13:17, 24.93s/it] 54%|█████▍    | 37/68 [15:44<12:52, 24.91s/it] 56%|█████▌    | 38/68 [16:08<12:24, 24.83s/it] 57%|█████▋    | 39/68 [16:34<12:06, 25.05s/it] 59%|█████▉    | 40/68 [16:58<11:36, 24.89s/it]                                               {'loss': '0.001308', 'grad_norm': '0.006495', 'learning_rate': '9.228e-06', 'entropy': '0.01059', 'num_tokens': '1.411e+06', 'logits/chosen': '-1.888', 'logits/rejected': '-0.9173', 'mean_token_accuracy': '0.9991', 'rewards/chosen': '-0.02865', 'rewards/rejected': '-56.03', 'rewards/accuracies': '1', 'rewards/margins': '56', 'logps/chosen': '-11.25', 'logps/rejected': '-930.7', 'epoch': '0.5948'}
+ 59%|█████▉    | 40/68 [16:58<11:36, 24.89s/it] 60%|██████    | 41/68 [17:24<11:13, 24.95s/it] 62%|██████▏   | 42/68 [17:48<10:47, 24.92s/it] 63%|██████▎   | 43/68 [18:14<10:25, 25.03s/it] 65%|██████▍   | 44/68 [18:39<10:03, 25.16s/it] 66%|██████▌   | 45/68 [19:04<09:37, 25.13s/it]                                               {'loss': '0.001093', 'grad_norm': '0.003988', 'learning_rate': '6.715e-06', 'entropy': '0.01028', 'num_tokens': '1.589e+06', 'logits/chosen': '-1.889', 'logits/rejected': '-0.9055', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.01302', 'rewards/rejected': '-55.36', 'rewards/accuracies': '1', 'rewards/margins': '55.35', 'logps/chosen': '-9.394', 'logps/rejected': '-913.3', 'epoch': '0.6691'}
+ 66%|██████▌   | 45/68 [19:04<09:37, 25.13s/it] 68%|██████▊   | 46/68 [19:29<09:12, 25.13s/it] 69%|██████▉   | 47/68 [19:54<08:47, 25.11s/it] 71%|███████   | 48/68 [20:19<08:20, 25.03s/it] 72%|███████▏  | 49/68 [20:44<07:54, 25.00s/it] 74%|███████▎  | 50/68 [21:09<07:31, 25.09s/it]                                               {'loss': '0.001151', 'grad_norm': '0.002876', 'learning_rate': '4.418e-06', 'entropy': '0.0105', 'num_tokens': '1.766e+06', 'logits/chosen': '-1.883', 'logits/rejected': '-0.902', 'mean_token_accuracy': '0.9992', 'rewards/chosen': '-0.01358', 'rewards/rejected': '-54.39', 'rewards/accuracies': '1', 'rewards/margins': '54.38', 'logps/chosen': '-9.9', 'logps/rejected': '-914.5', 'epoch': '0.7435'}
+ 74%|███████▎  | 50/68 [21:09<07:31, 25.09s/it] 75%|███████▌  | 51/68 [21:42<07:42, 27.23s/it] 76%|███████▋  | 52/68 [22:07<07:05, 26.61s/it] 78%|███████▊  | 53/68 [22:32<06:32, 26.16s/it] 79%|███████▉  | 54/68 [22:57<06:00, 25.78s/it] 81%|████████  | 55/68 [23:22<05:32, 25.55s/it]                                               {'loss': '0.001083', 'grad_norm': '0.005113', 'learning_rate': '2.489e-06', 'entropy': '0.01147', 'num_tokens': '1.943e+06', 'logits/chosen': '-1.882', 'logits/rejected': '-0.9951', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.03932', 'rewards/rejected': '-63.1', 'rewards/accuracies': '1', 'rewards/margins': '63.06', 'logps/chosen': '-9.315', 'logps/rejected': '-1045', 'epoch': '0.8178'}
+ 81%|████████  | 55/68 [23:22<05:32, 25.55s/it] 82%|████████▏ | 56/68 [23:47<05:04, 25.40s/it] 84%|████████▍ | 57/68 [24:12<04:37, 25.25s/it] 85%|████████▌ | 58/68 [24:37<04:12, 25.25s/it] 87%|████████▋ | 59/68 [25:02<03:47, 25.23s/it] 88%|████████▊ | 60/68 [25:28<03:22, 25.28s/it]                                               {'loss': '0.000937', 'grad_norm': '0.00633', 'learning_rate': '1.055e-06', 'entropy': '0.01077', 'num_tokens': '2.121e+06', 'logits/chosen': '-1.882', 'logits/rejected': '-0.9468', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.01108', 'rewards/rejected': '-59.26', 'rewards/accuracies': '1', 'rewards/margins': '59.25', 'logps/chosen': '-8.056', 'logps/rejected': '-994.3', 'epoch': '0.8922'}
+ 88%|████████▊ | 60/68 [25:28<03:22, 25.28s/it] 90%|████████▉ | 61/68 [25:53<02:56, 25.22s/it] 91%|█████████ | 62/68 [26:18<02:31, 25.17s/it] 93%|█████████▎| 63/68 [26:43<02:05, 25.12s/it] 94%|█████████▍| 64/68 [27:08<01:40, 25.05s/it] 96%|█████████▌| 65/68 [27:33<01:15, 25.07s/it]                                               {'loss': '0.0009797', 'grad_norm': '0.004125', 'learning_rate': '2.114e-07', 'entropy': '0.01036', 'num_tokens': '2.297e+06', 'logits/chosen': '-1.883', 'logits/rejected': '-0.9246', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.005995', 'rewards/rejected': '-57.08', 'rewards/accuracies': '1', 'rewards/margins': '57.08', 'logps/chosen': '-8.423', 'logps/rejected': '-948.9', 'epoch': '0.9665'}
+ 96%|█████████▌| 65/68 [27:33<01:15, 25.07s/it] 97%|█████████▋| 66/68 [27:58<00:50, 25.22s/it] 99%|█████████▊| 67/68 [28:23<00:25, 25.05s/it]100%|██████████| 68/68 [28:29<00:00, 19.42s/it]                                               {'train_runtime': '1710', 'train_samples_per_second': '0.157', 'train_steps_per_second': '0.04', 'train_loss': '0.05444', 'entropy': '0.01169', 'num_tokens': '2.378e+06', 'logits/chosen': '-1.886', 'logits/rejected': '-1.017', 'mean_token_accuracy': '0.9993', 'rewards/chosen': '-0.07832', 'rewards/rejected': '-63.62', 'rewards/accuracies': '1', 'rewards/margins': '63.54', 'logps/chosen': '-10.66', 'logps/rejected': '-1069', 'epoch': '1'}
+100%|██████████| 68/68 [28:29<00:00, 19.42s/it]100%|██████████| 68/68 [28:29<00:00, 25.14s/it]
+[DPO] Training finished in 1728.8s | loss=0.0544
+[DPO] Saved adapter + SHA-256 (bc96c830c37e76c7...) -> /workspace/resched_npu/outputs/dpo_lora
+=== [2026-12-24T16:42:30+00:00] EVAL Qwen2.5-7B-DPO-v2 (15 unseen tasks, max_new_tokens=5120, npu:0 + npu:1) ===
+Merged 15 episodes -> /workspace/resched_npu/results/dpo_eval.json
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 15
+- **Failure Attribution Totals**: `none`=12, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=3
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-7B-DPO-v2` | 15 | 80.0% (12/15) | 0.0% | 0.7912 | 0.73% | 7.60 | 0.0% | 0.0% | 0 / 0 / 3 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_la06_export_rush_order` | **PASS** | 0.9927 | 2061 / 2051 | 0.49% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_la06_machine_breakdown` | **PASS** | 1.0000 | 2442 / 2442 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_orb01_compound_cascade` | **PASS** | 1.0000 | 3213 / 3213 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_orb01_order_scope_change` | **PASS** | 1.0000 | 588 / 588 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_ft10_clean_no_conflict` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_ft10_machine_breakdown` | **PASS** | 1.0000 | 2540 / 2540 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_mk01_machine_breakdown` | **PASS** | 1.0000 | 207 / 207 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_mk01_order_scope_change` | **PASS** | 1.0000 | 14 / 14 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_la10_triple_cascade` | **PASS** | 0.9769 | 8986 / 8850 | 1.54% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk02_fjsp_clean_decoy` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk02_fjsp_cliff_breakdown` | **FAIL** | 0.0000 | N/A | N/A | 7 | no | - | agent_execution_error (missing_or_invalid_deliverable) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk03_fjsp_routing_rush` | **FAIL** | 0.0000 | N/A | N/A | 12 | no | - | agent_execution_error (max_steps_exceeded) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk03_fjsp_triple_cascade` | **FAIL** | 0.0000 | N/A | N/A | 11 | no | - | agent_execution_error (json_format_error) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_orb02_cliff_scope_change` | **PASS** | 0.9315 | 5613 / 5368 | 4.56% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_orb02_triple_cascade` | **PASS** | 0.9674 | 10755 / 10526 | 2.18% | 7 | no | - | none |
+
+--- Qwen2.5-7B-DPO-v2 strict test-11 ---
+# ReschedBench Cross-Model Evaluation Leaderboard
+
+- **Models Evaluated**: 1
+- **Total Episodes**: 11
+- **Failure Attribution Totals**: `none`=8, `material_missing`=0, `env_or_verifier_fault`=0, `agent_execution_error`=3
+
+## Model Rankings
+
+| Rank | Agent / Model | Tasks | Pass Rate | Partial Rate | Avg Score | Avg Opt Gap | Avg Steps | Frozen Viol | Clean False-Alarm | Fail Attr (Mat / Env / Agent) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `hf_npu/Qwen2.5-7B-DPO-v2` | 11 | 72.7% (8/11) | 0.0% | 0.7160 | 1.03% | 7.82 | 0.0% | 0.0% | 0 / 0 / 3 |
+
+## Per-Task Breakdown
+
+| Agent / Model | Task ID | Verdict | Score | J / J* | Opt Gap | Steps | Frozen Viol | Clean FA | Attribution |
+| :--- | :--- | :---: | ---: | :---: | ---: | ---: | :---: | :---: | :--- |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_ft10_clean_no_conflict` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_ft10_machine_breakdown` | **PASS** | 1.0000 | 2540 / 2540 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_mk01_machine_breakdown` | **PASS** | 1.0000 | 207 / 207 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v03_mk01_order_scope_change` | **PASS** | 1.0000 | 14 / 14 | 0.00% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_la10_triple_cascade` | **PASS** | 0.9769 | 8986 / 8850 | 1.54% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk02_fjsp_clean_decoy` | **PASS** | 1.0000 | 0 / 0 | 0.00% | 7 | no | no | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk02_fjsp_cliff_breakdown` | **FAIL** | 0.0000 | N/A | N/A | 7 | no | - | agent_execution_error (missing_or_invalid_deliverable) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk03_fjsp_routing_rush` | **FAIL** | 0.0000 | N/A | N/A | 12 | no | - | agent_execution_error (max_steps_exceeded) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_mk03_fjsp_triple_cascade` | **FAIL** | 0.0000 | N/A | N/A | 11 | no | - | agent_execution_error (json_format_error) |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_orb02_cliff_scope_change` | **PASS** | 0.9315 | 5613 / 5368 | 4.56% | 7 | no | - | none |
+| `hf_npu/Qwen2.5-7B-DPO-v2` | `v04_orb02_triple_cascade` | **PASS** | 0.9674 | 10755 / 10526 | 2.18% | 7 | no | - | none |
+
+=== [2026-12-24T17:35:26+00:00] COMPUTING GAIN REPORTS ===
+Wrote Markdown report: /workspace/resched_npu/results/gain_report_unseen15.md
+Wrote JSON report: /workspace/resched_npu/results/gain_report_unseen15.json
+Runs compared: ['Base', 'SFT', 'DPO'] (3 pairwise comparisons)
+Wrote Markdown report: /workspace/resched_npu/results/gain_report_test11.md
+Wrote JSON report: /workspace/resched_npu/results/gain_report_test11.json
+Runs compared: ['Base', 'SFT', 'DPO'] (3 pairwise comparisons)
+=== [2026-12-24T17:35:27+00:00] PIPELINE_COMPLETE ===

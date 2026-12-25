@@ -1,0 +1,7 @@
+job_id,order_code,customer_region,release_time,due_date,tardiness_weight,is_rush
+J00,EXP-FT06-202700,EU-Hamburg,0,50,3,False
+J01,EXP-FT06-202701,US-LongBeach,0,55,2,False
+J02,EXP-FT06-202702,ASEAN-Haiphong,0,58,1,False
+J03,EXP-FT06-202703,JP-Yokohama,0,57,3,False
+J04,EXP-FT06-202704,UK-Felixstowe,0,56,2,False
+J05,EXP-FT06-202705,GCC-JebelAli,0,45,1,False

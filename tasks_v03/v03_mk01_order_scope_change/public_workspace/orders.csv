@@ -1,0 +1,11 @@
+job_id,order_code,customer_region,release_time,due_date,tardiness_weight,is_rush,shipping_slot_id
+J00,EXP-MK01-202700,EU-Hamburg,0,36,3,False,SLOT-03
+J01,EXP-MK01-202701,US-LongBeach,0,31,2,False,SLOT-07
+J02,EXP-MK01-202702,ASEAN-Haiphong,0,26,1,False,SLOT-01
+J03,EXP-MK01-202703,JP-Yokohama,0,22,3,False,SLOT-05
+J04,EXP-MK01-202704,UK-Felixstowe,0,42,2,False,SLOT-06
+J05,EXP-MK01-202705,GCC-JebelAli,0,42,1,False,SLOT-04
+J06,EXP-MK01-202706,EU-Hamburg,0,14,3,False,SLOT-02
+J07,EXP-MK01-202707,US-LongBeach,0,42,2,False,SLOT-08
+J08,EXP-MK01-202708,ASEAN-Haiphong,0,24,1,False,SLOT-01
+J09,EXP-MK01-202709,JP-Yokohama,0,21,3,False,SLOT-05

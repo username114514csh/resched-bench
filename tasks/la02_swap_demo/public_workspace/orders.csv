@@ -1,0 +1,11 @@
+job_id,order_code,customer_region,release_time,due_date,tardiness_weight,is_rush
+J00,EXP-LA02-202700,EU-Hamburg,0,315,3,False
+J01,EXP-LA02-202701,US-LongBeach,0,268,2,False
+J02,EXP-LA02-202702,ASEAN-Haiphong,0,372,1,False
+J03,EXP-LA02-202703,JP-Yokohama,0,688,3,False
+J04,EXP-LA02-202704,UK-Felixstowe,0,486,2,False
+J05,EXP-LA02-202705,GCC-JebelAli,0,658,1,False
+J06,EXP-LA02-202706,EU-Hamburg,0,591,3,False
+J07,EXP-LA02-202707,US-LongBeach,0,631,2,False
+J08,EXP-LA02-202708,ASEAN-Haiphong,0,565,1,False
+J09,EXP-LA02-202709,JP-Yokohama,0,650,3,False

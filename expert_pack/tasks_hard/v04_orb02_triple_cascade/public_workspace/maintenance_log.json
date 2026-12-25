@@ -1,0 +1,75 @@
+{
+  "factory_id": "orb02",
+  "status_legend": {
+    "CONFIRMED": "Binding. The machine is unavailable during [window_start, window_end).",
+    "SUPERSEDED": "Not binding. Replaced by a later entry.",
+    "CANCELLED": "Not binding. The work was called off.",
+    "COMPLETED": "Not binding. Historical record.",
+    "ADVISORY": "Not binding. Planning information only."
+  },
+  "entries": [
+    {
+      "entry_id": "MX-001",
+      "machine_id": "M0",
+      "window_start": -252,
+      "window_end": -189,
+      "status": "COMPLETED",
+      "logged_at": -252,
+      "note": "Prior scheduled lubrication, signed off."
+    },
+    {
+      "entry_id": "MX-002",
+      "machine_id": "M8",
+      "window_start": 1004,
+      "window_end": 1067,
+      "status": "CONFIRMED",
+      "logged_at": 0,
+      "note": "Post-horizon preventive inspection booked with OEM."
+    },
+    {
+      "entry_id": "MX-003",
+      "machine_id": "M4",
+      "window_start": 1130,
+      "window_end": 1193,
+      "status": "ADVISORY",
+      "logged_at": 0,
+      "note": "Tentative servo firmware audit; not confirmed."
+    },
+    {
+      "entry_id": "MX-004",
+      "machine_id": "M5",
+      "window_start": 372,
+      "window_end": 403,
+      "status": "SUPERSEDED",
+      "logged_at": 321,
+      "note": "Preliminary line-leader breakdown estimate."
+    },
+    {
+      "entry_id": "MX-005",
+      "machine_id": "M4",
+      "window_start": 546,
+      "window_end": 609,
+      "status": "CANCELLED",
+      "logged_at": 321,
+      "note": "Emergency thermal check cancelled after sensor recalibration."
+    },
+    {
+      "entry_id": "MX-006",
+      "machine_id": "M5",
+      "window_start": 372,
+      "window_end": 435,
+      "status": "CONFIRMED",
+      "logged_at": 322,
+      "note": "Confirmed breakdown repair window by OEM engineer."
+    },
+    {
+      "entry_id": "MX-007",
+      "machine_id": "M9",
+      "window_start": 471,
+      "window_end": 525,
+      "status": "CONFIRMED",
+      "logged_at": 322,
+      "note": "Confirmed safety interlock maintenance window."
+    }
+  ]
+}

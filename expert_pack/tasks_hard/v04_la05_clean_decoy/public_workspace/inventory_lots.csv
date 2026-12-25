@@ -1,0 +1,21 @@
+lot_id,job_id,op_idx,material_name,eta_time,status
+LOT-001,J00,3,optical encoder assembly,253,IN_TRANSIT
+LOT-002,J00,4,cold-rolled alloy coil,228,IN_TRANSIT
+LOT-003,J01,0,CNC carbide tooling insert,0,RECEIVED
+LOT-004,J01,3,ceramic thermal insulator,337,IN_TRANSIT
+LOT-005,J02,0,precision servo spindle,63,RECEIVED
+LOT-006,J02,3,optical encoder assembly,287,IN_TRANSIT
+LOT-007,J03,0,CNC carbide tooling insert,371,DELAYED
+LOT-008,J03,1,optical encoder assembly,430,DELAYED
+LOT-009,J04,3,optical encoder assembly,157,RECEIVED
+LOT-010,J04,4,precision servo spindle,469,IN_TRANSIT
+LOT-011,J05,2,CNC carbide tooling insert,97,RECEIVED
+LOT-012,J05,3,ceramic thermal insulator,196,IN_TRANSIT
+LOT-013,J06,0,precision servo spindle,0,RECEIVED
+LOT-014,J06,2,ceramic thermal insulator,167,RECEIVED
+LOT-015,J07,1,optical encoder assembly,107,RECEIVED
+LOT-016,J07,3,ceramic thermal insulator,298,IN_TRANSIT
+LOT-017,J08,1,CNC carbide tooling insert,43,RECEIVED
+LOT-018,J08,3,cold-rolled alloy coil,171,RECEIVED
+LOT-019,J09,2,high-pressure valve manifold,164,RECEIVED
+LOT-020,J09,4,automotive IGBT module,250,IN_TRANSIT

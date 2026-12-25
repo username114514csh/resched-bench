@@ -1,0 +1,429 @@
+{
+  "split_policy": "unified_18factory_strict_source_factory_group_split",
+  "train_factories": [
+    "abz5",
+    "ft06",
+    "la01",
+    "la02",
+    "la03",
+    "la04",
+    "la05",
+    "la07",
+    "la08",
+    "la09"
+  ],
+  "val_factories": [
+    "la06",
+    "orb01"
+  ],
+  "test_factories": [
+    "ft10",
+    "la10",
+    "mk01",
+    "mk02",
+    "mk03",
+    "orb02"
+  ],
+  "train_tasks": [
+    {
+      "task_id": "tr_abz5_clean_no_conflict_s185",
+      "factory_id": "abz5",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "bd8afe85d188fc3ae5c2be6a328d175a5eb4f020deab786931f18460a10849f4"
+    },
+    {
+      "task_id": "tr_abz5_compound_cascade_s247",
+      "factory_id": "abz5",
+      "scenario": "compound_cascade",
+      "source_sha256": "bd8afe85d188fc3ae5c2be6a328d175a5eb4f020deab786931f18460a10849f4"
+    },
+    {
+      "task_id": "tr_abz5_material_delay_s216",
+      "factory_id": "abz5",
+      "scenario": "material_delay",
+      "source_sha256": "bd8afe85d188fc3ae5c2be6a328d175a5eb4f020deab786931f18460a10849f4"
+    },
+    {
+      "task_id": "tr_ft06_export_rush_order_s131",
+      "factory_id": "ft06",
+      "scenario": "export_rush_order",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "tr_ft06_machine_breakdown_s100",
+      "factory_id": "ft06",
+      "scenario": "machine_breakdown",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "tr_ft06_order_scope_change_s162",
+      "factory_id": "ft06",
+      "scenario": "order_scope_change",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "tr_la01_clean_no_conflict_s179",
+      "factory_id": "la01",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "tr_la01_compound_cascade_s148",
+      "factory_id": "la01",
+      "scenario": "compound_cascade",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "tr_la01_material_delay_s117",
+      "factory_id": "la01",
+      "scenario": "material_delay",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "tr_la02_export_rush_order_s134",
+      "factory_id": "la02",
+      "scenario": "export_rush_order",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    },
+    {
+      "task_id": "tr_la02_machine_breakdown_s196",
+      "factory_id": "la02",
+      "scenario": "machine_breakdown",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    },
+    {
+      "task_id": "tr_la02_order_scope_change_s165",
+      "factory_id": "la02",
+      "scenario": "order_scope_change",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    },
+    {
+      "task_id": "tr_la03_clean_no_conflict_s182",
+      "factory_id": "la03",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "80d0b6b1fd833ed52999ad3cc530730fe47c3ee5b6ed1639b3b20ba0b1141190"
+    },
+    {
+      "task_id": "tr_la03_compound_cascade_s151",
+      "factory_id": "la03",
+      "scenario": "compound_cascade",
+      "source_sha256": "80d0b6b1fd833ed52999ad3cc530730fe47c3ee5b6ed1639b3b20ba0b1141190"
+    },
+    {
+      "task_id": "tr_la03_material_delay_s213",
+      "factory_id": "la03",
+      "scenario": "material_delay",
+      "source_sha256": "80d0b6b1fd833ed52999ad3cc530730fe47c3ee5b6ed1639b3b20ba0b1141190"
+    },
+    {
+      "task_id": "tr_la04_export_rush_order_s230",
+      "factory_id": "la04",
+      "scenario": "export_rush_order",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "tr_la04_machine_breakdown_s199",
+      "factory_id": "la04",
+      "scenario": "machine_breakdown",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "tr_la04_order_scope_change_s168",
+      "factory_id": "la04",
+      "scenario": "order_scope_change",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "tr_la05_export_rush_order_s233",
+      "factory_id": "la05",
+      "scenario": "export_rush_order",
+      "source_sha256": "e5c6b7dd42a07743704f700985d7ab214649a67455305145e0acfbda63ab4695"
+    },
+    {
+      "task_id": "tr_la05_machine_breakdown_s202",
+      "factory_id": "la05",
+      "scenario": "machine_breakdown",
+      "source_sha256": "e5c6b7dd42a07743704f700985d7ab214649a67455305145e0acfbda63ab4695"
+    },
+    {
+      "task_id": "tr_la05_order_scope_change_s264",
+      "factory_id": "la05",
+      "scenario": "order_scope_change",
+      "source_sha256": "e5c6b7dd42a07743704f700985d7ab214649a67455305145e0acfbda63ab4695"
+    },
+    {
+      "task_id": "tr_la07_clean_no_conflict_s281",
+      "factory_id": "la07",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "38ccd5252f16aada8d4aa6d987e7d042282c538cc88aa7960f6072fb3b4cf39c"
+    },
+    {
+      "task_id": "tr_la07_compound_cascade_s250",
+      "factory_id": "la07",
+      "scenario": "compound_cascade",
+      "source_sha256": "38ccd5252f16aada8d4aa6d987e7d042282c538cc88aa7960f6072fb3b4cf39c"
+    },
+    {
+      "task_id": "tr_la07_material_delay_s219",
+      "factory_id": "la07",
+      "scenario": "material_delay",
+      "source_sha256": "38ccd5252f16aada8d4aa6d987e7d042282c538cc88aa7960f6072fb3b4cf39c"
+    },
+    {
+      "task_id": "tr_la08_export_rush_order_s236",
+      "factory_id": "la08",
+      "scenario": "export_rush_order",
+      "source_sha256": "e3a7d29d328cdfa2d7b256f8f6b3d9e4934848b389c0437d5b029920dc3cff75"
+    },
+    {
+      "task_id": "tr_la08_machine_breakdown_s298",
+      "factory_id": "la08",
+      "scenario": "machine_breakdown",
+      "source_sha256": "e3a7d29d328cdfa2d7b256f8f6b3d9e4934848b389c0437d5b029920dc3cff75"
+    },
+    {
+      "task_id": "tr_la08_order_scope_change_s267",
+      "factory_id": "la08",
+      "scenario": "order_scope_change",
+      "source_sha256": "e3a7d29d328cdfa2d7b256f8f6b3d9e4934848b389c0437d5b029920dc3cff75"
+    },
+    {
+      "task_id": "tr_la09_clean_no_conflict_s284",
+      "factory_id": "la09",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "0c1730baa9e9480efff7d062d5af5758f056a5889326d877bc7d5b43d71a2cc4"
+    },
+    {
+      "task_id": "tr_la09_compound_cascade_s253",
+      "factory_id": "la09",
+      "scenario": "compound_cascade",
+      "source_sha256": "0c1730baa9e9480efff7d062d5af5758f056a5889326d877bc7d5b43d71a2cc4"
+    },
+    {
+      "task_id": "tr_la09_material_delay_s315",
+      "factory_id": "la09",
+      "scenario": "material_delay",
+      "source_sha256": "0c1730baa9e9480efff7d062d5af5758f056a5889326d877bc7d5b43d71a2cc4"
+    },
+    {
+      "task_id": "v03_abz5_export_rush_order",
+      "factory_id": "abz5",
+      "scenario": "export_rush_order",
+      "source_sha256": "bd8afe85d188fc3ae5c2be6a328d175a5eb4f020deab786931f18460a10849f4"
+    },
+    {
+      "task_id": "v03_abz5_material_delay",
+      "factory_id": "abz5",
+      "scenario": "material_delay",
+      "source_sha256": "bd8afe85d188fc3ae5c2be6a328d175a5eb4f020deab786931f18460a10849f4"
+    },
+    {
+      "task_id": "v03_ft06_clean_no_conflict",
+      "factory_id": "ft06",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "v03_ft06_compound_cascade",
+      "factory_id": "ft06",
+      "scenario": "compound_cascade",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "v03_ft06_export_rush_order",
+      "factory_id": "ft06",
+      "scenario": "export_rush_order",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "v03_ft06_material_delay",
+      "factory_id": "ft06",
+      "scenario": "material_delay",
+      "source_sha256": "fee212360082ab31d7a6f375e352dad79973e17e70da40d14fcce5400a721a1c"
+    },
+    {
+      "task_id": "v03_la01_compound_cascade",
+      "factory_id": "la01",
+      "scenario": "compound_cascade",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "v03_la01_machine_breakdown",
+      "factory_id": "la01",
+      "scenario": "machine_breakdown",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "v03_la01_order_scope_change",
+      "factory_id": "la01",
+      "scenario": "order_scope_change",
+      "source_sha256": "37a1de180c912680b8a6ea4c7c86f5e273c79b47ba55720c824b1fd93d3457bc"
+    },
+    {
+      "task_id": "v03_la02_export_rush_order",
+      "factory_id": "la02",
+      "scenario": "export_rush_order",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    },
+    {
+      "task_id": "v03_la02_material_delay",
+      "factory_id": "la02",
+      "scenario": "material_delay",
+      "source_sha256": "dc608b07a2ce9f3e1991532d219461733c40a9265579f2d5207f232dfd7c3080"
+    },
+    {
+      "task_id": "v03_la03_clean_no_conflict",
+      "factory_id": "la03",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "80d0b6b1fd833ed52999ad3cc530730fe47c3ee5b6ed1639b3b20ba0b1141190"
+    },
+    {
+      "task_id": "v03_la03_compound_cascade",
+      "factory_id": "la03",
+      "scenario": "compound_cascade",
+      "source_sha256": "80d0b6b1fd833ed52999ad3cc530730fe47c3ee5b6ed1639b3b20ba0b1141190"
+    },
+    {
+      "task_id": "v03_la04_clean_no_conflict",
+      "factory_id": "la04",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "v03_la04_material_delay",
+      "factory_id": "la04",
+      "scenario": "material_delay",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "v03_la04_order_scope_change",
+      "factory_id": "la04",
+      "scenario": "order_scope_change",
+      "source_sha256": "7e012cda44a4f546eeffa975eefb03ca84e759a1098d6afc79aeda56ef5976df"
+    },
+    {
+      "task_id": "v04_la05_clean_decoy",
+      "factory_id": "la05",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "e5c6b7dd42a07743704f700985d7ab214649a67455305145e0acfbda63ab4695"
+    },
+    {
+      "task_id": "v04_la05_triple_cascade",
+      "factory_id": "la05",
+      "scenario": "compound_cascade",
+      "source_sha256": "e5c6b7dd42a07743704f700985d7ab214649a67455305145e0acfbda63ab4695"
+    },
+    {
+      "task_id": "v04_la07_cliff_breakdown",
+      "factory_id": "la07",
+      "scenario": "machine_breakdown",
+      "source_sha256": "38ccd5252f16aada8d4aa6d987e7d042282c538cc88aa7960f6072fb3b4cf39c"
+    },
+    {
+      "task_id": "v04_la08_cliff_rush",
+      "factory_id": "la08",
+      "scenario": "export_rush_order",
+      "source_sha256": "e3a7d29d328cdfa2d7b256f8f6b3d9e4934848b389c0437d5b029920dc3cff75"
+    },
+    {
+      "task_id": "v04_la09_material_blackout_cascade",
+      "factory_id": "la09",
+      "scenario": "material_delay",
+      "source_sha256": "0c1730baa9e9480efff7d062d5af5758f056a5889326d877bc7d5b43d71a2cc4"
+    }
+  ],
+  "val_tasks": [
+    {
+      "task_id": "v03_la06_export_rush_order",
+      "factory_id": "la06",
+      "scenario": "export_rush_order",
+      "source_sha256": "5b717141d149fe65a1957c7c7637eb486e54ee52faf5a4487ae08bdcf4398c7b"
+    },
+    {
+      "task_id": "v03_la06_machine_breakdown",
+      "factory_id": "la06",
+      "scenario": "machine_breakdown",
+      "source_sha256": "5b717141d149fe65a1957c7c7637eb486e54ee52faf5a4487ae08bdcf4398c7b"
+    },
+    {
+      "task_id": "v03_orb01_compound_cascade",
+      "factory_id": "orb01",
+      "scenario": "compound_cascade",
+      "source_sha256": "a8cdf6a752554df23a0da2eb4f408e2811e12ec3978647499142e268b3117340"
+    },
+    {
+      "task_id": "v03_orb01_order_scope_change",
+      "factory_id": "orb01",
+      "scenario": "order_scope_change",
+      "source_sha256": "a8cdf6a752554df23a0da2eb4f408e2811e12ec3978647499142e268b3117340"
+    }
+  ],
+  "test_tasks": [
+    {
+      "task_id": "v03_ft10_clean_no_conflict",
+      "factory_id": "ft10",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "eff0a40841b2160661f64bfc94c77a3d02d3dcfdfab9c02bf39f7da1153891b7"
+    },
+    {
+      "task_id": "v03_ft10_machine_breakdown",
+      "factory_id": "ft10",
+      "scenario": "machine_breakdown",
+      "source_sha256": "eff0a40841b2160661f64bfc94c77a3d02d3dcfdfab9c02bf39f7da1153891b7"
+    },
+    {
+      "task_id": "v03_mk01_machine_breakdown",
+      "factory_id": "mk01",
+      "scenario": "machine_breakdown",
+      "source_sha256": "449ada8093e03a84bf2255fa2a1673ccbc80cce7b82e855c5216533a330751ff"
+    },
+    {
+      "task_id": "v03_mk01_order_scope_change",
+      "factory_id": "mk01",
+      "scenario": "order_scope_change",
+      "source_sha256": "449ada8093e03a84bf2255fa2a1673ccbc80cce7b82e855c5216533a330751ff"
+    },
+    {
+      "task_id": "v04_la10_triple_cascade",
+      "factory_id": "la10",
+      "scenario": "compound_cascade",
+      "source_sha256": "52b5fb10389ca6f5aecc968354febf934ef13178df145eeccc1a200a73779de6"
+    },
+    {
+      "task_id": "v04_mk02_fjsp_clean_decoy",
+      "factory_id": "mk02",
+      "scenario": "clean_no_conflict",
+      "source_sha256": "866c83e42be3ec3a96c6c4123e355f0b45e16d54da19a1bb21cf100cf6121bf3"
+    },
+    {
+      "task_id": "v04_mk02_fjsp_cliff_breakdown",
+      "factory_id": "mk02",
+      "scenario": "machine_breakdown",
+      "source_sha256": "866c83e42be3ec3a96c6c4123e355f0b45e16d54da19a1bb21cf100cf6121bf3"
+    },
+    {
+      "task_id": "v04_mk03_fjsp_routing_rush",
+      "factory_id": "mk03",
+      "scenario": "export_rush_order",
+      "source_sha256": "0eb4b563ac5d635c0229769184ab8959f24cc78c725a1277a1e6a2d7bc7f4228"
+    },
+    {
+      "task_id": "v04_mk03_fjsp_triple_cascade",
+      "factory_id": "mk03",
+      "scenario": "compound_cascade",
+      "source_sha256": "0eb4b563ac5d635c0229769184ab8959f24cc78c725a1277a1e6a2d7bc7f4228"
+    },
+    {
+      "task_id": "v04_orb02_cliff_scope_change",
+      "factory_id": "orb02",
+      "scenario": "order_scope_change",
+      "source_sha256": "387d046eb6d935dc9e72c0f2ffc1fa3952c984360761189bf66288842fee3f60"
+    },
+    {
+      "task_id": "v04_orb02_triple_cascade",
+      "factory_id": "orb02",
+      "scenario": "compound_cascade",
+      "source_sha256": "387d046eb6d935dc9e72c0f2ffc1fa3952c984360761189bf66288842fee3f60"
+    }
+  ]
+}

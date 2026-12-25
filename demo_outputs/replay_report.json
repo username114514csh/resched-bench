@@ -1,0 +1,259 @@
+{
+  "pass_branch": {
+    "task_id": "ft06_breakdown",
+    "replay_ok": true,
+    "num_steps_replayed": 8,
+    "init_hash": "fee42c2a8ca4de13a459f43c48a1ff0228ab3dd0d29abeb5afa4fbc35efb1839",
+    "hash_mismatches": [],
+    "verdict_match": true,
+    "expected_verdict": "PASS",
+    "replayed_verdict": "PASS",
+    "replayed_score": 1.0,
+    "replayed_verification": {
+      "task_id": "ft06_breakdown",
+      "verdict": "PASS",
+      "score": 1.0,
+      "objective_value": 29,
+      "optimal_objective": 29,
+      "optimality_gap_pct": 0.0,
+      "baseline_objective": 0,
+      "num_moved_ops": 3,
+      "total_shift": 14,
+      "change_log_valid": true,
+      "checks": [
+        {
+          "name": "schema_parse",
+          "passed": true,
+          "is_hard": true,
+          "message": "Parsed 36 schedule rows",
+          "evidence": {}
+        },
+        {
+          "name": "completeness_and_durations",
+          "passed": true,
+          "is_hard": true,
+          "message": "All operations present with exact machine & duration",
+          "evidence": {
+            "missing": [],
+            "extra": [],
+            "bad_spec": []
+          }
+        },
+        {
+          "name": "frozen_prefix_immutability",
+          "passed": true,
+          "is_hard": true,
+          "message": "Frozen prefix strictly preserved and no backdating",
+          "evidence": {
+            "frozen_violations": [],
+            "past_violations": []
+          }
+        },
+        {
+          "name": "job_precedence",
+          "passed": true,
+          "is_hard": true,
+          "message": "All job routing precedences respected",
+          "evidence": {
+            "violations": []
+          }
+        },
+        {
+          "name": "machine_no_overlap",
+          "passed": true,
+          "is_hard": true,
+          "message": "No machine capacity overlaps",
+          "evidence": {
+            "overlaps": []
+          }
+        },
+        {
+          "name": "disruption_constraints",
+          "passed": true,
+          "is_hard": true,
+          "message": "All disruption constraints satisfied",
+          "evidence": {
+            "violations": []
+          }
+        },
+        {
+          "name": "change_log_consistency",
+          "passed": true,
+          "is_hard": false,
+          "message": "change_log.json matches schedule diff exactly",
+          "evidence": {
+            "status": "rescheduled",
+            "num_changes": 3
+          }
+        },
+        {
+          "name": "objective_quality",
+          "passed": true,
+          "is_hard": false,
+          "message": "J=29 vs J*=29 (gap=0.00%, tardiness=0, moved=3, shift=14)",
+          "evidence": {
+            "objective_value": 29,
+            "optimal_objective": 29,
+            "weighted_tardiness": 0,
+            "num_moved_ops": 3,
+            "total_shift": 14,
+            "gap_pct": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "fail_branch": {
+    "task_id": "ft06_breakdown",
+    "replay_ok": true,
+    "num_steps_replayed": 7,
+    "init_hash": "fee42c2a8ca4de13a459f43c48a1ff0228ab3dd0d29abeb5afa4fbc35efb1839",
+    "hash_mismatches": [],
+    "verdict_match": true,
+    "expected_verdict": "FAIL",
+    "replayed_verdict": "FAIL",
+    "replayed_score": 0.0,
+    "replayed_verification": {
+      "task_id": "ft06_breakdown",
+      "verdict": "FAIL",
+      "score": 0.0,
+      "objective_value": null,
+      "optimal_objective": 29,
+      "optimality_gap_pct": null,
+      "baseline_objective": 0,
+      "num_moved_ops": 0,
+      "total_shift": 0,
+      "change_log_valid": false,
+      "checks": [
+        {
+          "name": "schema_parse",
+          "passed": true,
+          "is_hard": true,
+          "message": "Parsed 36 schedule rows",
+          "evidence": {}
+        },
+        {
+          "name": "completeness_and_durations",
+          "passed": true,
+          "is_hard": true,
+          "message": "All operations present with exact machine & duration",
+          "evidence": {
+            "missing": [],
+            "extra": [],
+            "bad_spec": []
+          }
+        },
+        {
+          "name": "frozen_prefix_immutability",
+          "passed": false,
+          "is_hard": true,
+          "message": "Frozen operation modified or scheduled before t_disrupt",
+          "evidence": {
+            "frozen_violations": [
+              {
+                "key": [
+                  "J00",
+                  0
+                ],
+                "frozen_start": 0,
+                "actual_start": 1
+              }
+            ],
+            "past_violations": []
+          }
+        },
+        {
+          "name": "job_precedence",
+          "passed": false,
+          "is_hard": true,
+          "message": "Job precedence violated",
+          "evidence": {
+            "violations": [
+              {
+                "job_id": "J00",
+                "op_a": 0,
+                "end_a": 2,
+                "op_b": 1,
+                "start_b": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "machine_no_overlap",
+          "passed": false,
+          "is_hard": true,
+          "message": "Machine capacity overlap detected",
+          "evidence": {
+            "overlaps": [
+              {
+                "machine_id": "M2",
+                "op_a": [
+                  "J00",
+                  0
+                ],
+                "range_a": [
+                  1,
+                  2
+                ],
+                "op_b": [
+                  "J02",
+                  0
+                ],
+                "range_b": [
+                  1,
+                  6
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "disruption_constraints",
+          "passed": false,
+          "is_hard": true,
+          "message": "Disruption constraint violated",
+          "evidence": {
+            "violations": [
+              {
+                "type": "machine_downtime",
+                "key": [
+                  "J00",
+                  2
+                ],
+                "op_range": [
+                  16,
+                  22
+                ],
+                "down_range": [
+                  16,
+                  22
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "change_log_consistency",
+          "passed": false,
+          "is_hard": false,
+          "message": "change_log.json does not match actual schedule diff",
+          "evidence": {
+            "expected_status": "rescheduled",
+            "actual_status": "rescheduled",
+            "expected_count": 1,
+            "actual_count": 0,
+            "missing_keys": [
+              [
+                "J00",
+                0
+              ]
+            ],
+            "extra_keys": [],
+            "is_clean_control": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+# ReschedBench
+
+> **ModelScope AI Open 2027 · Track 8.1 (DCAI@PKU)** — Export-Manufacturing Production Disruption Rescheduling Workspace for `Workspace2Dataset` & `Workspace2Bench`.
+
+ReschedBench turns traceable public Job-Shop (OR-Library JSP) and Flexible Job-Shop (Brandimarte FJSP) benchmarks (`18 / 18` SHA-256-verified factories) and explicitly labeled disruption scenarios (machine breakdown, material delay, export rush order, compound cascade, order scope change, and clean no-conflict advisory controls) into **bit-for-bit resettable, snapshot-forkable, deterministically replayable, and OR-Tools CP-SAT-verified** long-horizon agent tasks (**`43` total tasks**: `7` legacy `tasks/` + `24` coupled `tasks_v03/` + `12` high-headroom `expert_pack/tasks_hard/`).
+
+## Key Properties
+
+1. **Strict Public/Private Split & Hardened Sandbox**:
+   - `public_workspace/` (agent-visible): `orders.csv`, `machines.json`, `operations.csv`, `baseline_schedule.csv`, `disruption_notice.md`, `policies.yaml` (plus v0.3/v0.4 `shipping_slots.csv`, `inventory_lots.csv`, `maintenance_log.json`).
+   - `private_eval/` (evaluator-only): `task_spec.json`, `reference_solution.json` (provenance SHA-256, `S*`, `J*`, `J_0`, solver metadata).
+   - Shared default-deny `run_python` audit-hook guard (`resched_bench/_python_guard.py`) with stripped child env, `_imp.create_builtin` confinement, and symlink/ADS blocking across both `ReschedSandboxClient` and `verl_env`.
+2. **Hermetic Reset & O(1) Branch Snapshots**:
+   - Deterministic SHA-256 `state_fingerprint` computed strictly over sorted relative file paths and byte contents (OS timestamps ignored).
+   - Atomic `snapshot()` / `restore()` in `ReschedSandboxClient` and O(1) copy-on-write `fork_group(G)` in `verl_env/ReschedMultiTurnEnv`.
+3. **External Solver-Backed Continuous Monotonic Verifier (`PASS` / `PARTIAL` / `FAIL`)**:
+   - Checks 6 hard constraints (schema, completeness/durations, frozen-prefix immutability, routing precedence, machine no-overlap, disruption/cut-off/eligibility constraints).
+   - Strict `change_log.json` schema & diff validation (rejecting duplicate keys, bool ints, NaN/Inf).
+   - Continuous strictly monotonic grading with zero jump discontinuity at `10%` / `100%` boundaries and anti-false-alarm clean controls.
+4. **Anti-Reward-Hacking Trajectory Replay & Held-Out Redaction**:
+   - Compatible with `OpenDCAI/DataFlow-Agent` (`SandboxClientABC`) and `OpenDCAI/OmniaBench` (Omnia 2.0 stdlib exporter with canonical workspace SHA-256 parity).
+   - Calling `finish` never sets `success=True`; `replay_trajectory` refuses unopted `run_python` by default, re-verifies every step hash, and fails closed on missing/forged verification.
+   - Both offline (`studio/static_studio.html`) and Gradio (`studio/app.py`) Studio redact `reference_schedule`, `J*`, and oracle traces for held-out (`heldout`/`val`/`test`) splits.
+5. **Repository Layout (`238` tests passing across `6` suites)**:
+   - `resched_bench/`: Core generator, OR-Tools CP-SAT verifier, hardened sandbox, DataFlow adapter, multi-backend runner, v0.3 heuristic, CLI.
+   - `tasks/` (`7`, train), `tasks_v03/` (`24`, mixed `16` train / `4` val / `4` test), `expert_pack/tasks_hard/` (`12`, mixed `5` train / `7` test): All `43` calibrated task packs (`42/43` frozen `OPTIMAL`; `v04_mk03_fjsp_triple_cascade` frozen ref `3178` `FEASIBLE` with read-only `10.72s` exact audit **`J*=3057` `OPTIMAL`**).
+   - `analysis/` & [demo_outputs/master_cross_vendor_leaderboard.md](demo_outputs/master_cross_vendor_leaderboard.md): Difficulty profiler, 4-solver non-cheating heuristic zoo (`SA 0.9698` -> `SPT 0.4532` on `31` std; `SA 58.3% / 0.8228` on `12` hard), 3-gate clean-room audit, and **`378`-episode cross-vendor LLM leaderboard** (`186` Code-Sandbox + `192` Pure-LLM Zero-Code across Google DeepMind, OpenAI, and Anthropic):
+     - **Code-Sandbox (`186` eps, `<=10s` stdlib)**: `v0.3` (`114` eps, **6** models evaluated: `Gemini-4-Neon-High`, `Neon-XHigh`, `Helium-XHigh`, `Claude Opus 5.6` [`12/24` partial], `GPT-6.3-Astra` [`6/24` partial] at `1.0000`; `Helium-High` at `0.9998`); `Hard v0.4` (`72` eps, all **6** models `12/12`) spans `100.0%` (`Gemini-4-Neon-High` `0.9993`, `Neon-XHigh` `0.9990`, `Helium-High` `0.9935`) -> `91.7%` (`Helium-XHigh` `0.9789`) -> `83.3%` (`GPT-6.3-Astra` `0.9511`) -> `50.0%` (`Claude Opus 5.6` `0.8631`), all `0` frozen viol / `0` clean FA, and `mk03` `3067–3175` strictly above exact `J*=3057`.
+     - **Pure-LLM Zero-Code (`192` eps, `allow_python=False`)**: `v0.3` (`120` eps, `5` models x `24`) spans `95.8%` (`GPT-6.3-Astra` `0.9862`) -> `70.8%` (`Gemini-Helium-XHigh` `0.8512`); `Hard v0.4` (`72` eps, all **6** models `12/12`) spans `100.0%` (`Claude Opus 5.6` `0.9987`, `Neon-XHigh` `0.9871`, `Neon-High` `0.9746`) -> `91.7%` (`GPT-6.3-Astra` `0.9550`) -> `58.3%`/`50.0%` (`Helium-High` `0.7596` / `Helium-XHigh` `0.7773`). Across all `192` Zero-Code episodes, **`29/29` (`100%`)** non-PASS errors fall in `constraint/planning` (`0%` `perception/parsing`, `0%` `tool/format`), revealing persistent `High > XHigh` Overthinking Inversion on `Gemini-Helium` vs positive `XHigh` scaling on `Gemini-4-Neon` under Zero-Code.
+   - `verl_env/`: Standalone Gymnasium + O(1) GRPO rollout environment and anti-hack reward shaper.
+   - `eval_kit/` & `training/`: Batch eval spec, DPO harvester, leaderboard aggregator, zero-`torch_npu`-lock-in Ascend->CUDA SFT/DPO pipeline (`ms-swift` / `LLaMA-Factory` / `TRL`), verified corpora `training/real_npu_data_{v2,v3,v4}/` (`v4`: `242` `PASS` SFT w/ `30.58%` self-correction + `412` `PASS_vs_FAIL` DPO pairs, **`1,066/1,066` replay `PASS`**; unified 18-factory `10/2/6` split `training/unified_18factory_split_manifest.json`, `val=0/test=0`, `leakage_check_passed=True`), and completed **Ascend A3 multi-track fine-tuning (`225` Unseen-15 track-stage eval episodes across `6` tracks, `training/npu_results/`)**:
+
+| Model / Track (Ascend A3, Unified `10/2/6` Split) | Unseen-15 (`Val 2 + Test 6`) | Strict Test-11 (`Test 6`) | `mk03_triple` `J` (vs `J*=3057` / `3178` cap) |
+| :--- | :--- | :--- | :--- |
+| *Direct Teacher Template `v4` (zero-LLM ceiling)* | **100.0% (15/15, 0.9921, gap 0.52%)** | **100.0% (11/11, 0.9899, gap 0.67%)** | `3063` (`+0.20%` vs `J*` / `0.00%` vs cap) |
+| `Qwen2.5-7B-Instruct` (`Base -> v2 DPO -> v3 -> v4 SFT/DPO`) | `6.7% (1/15, 0.1581)` -> `80.0% (12/15, 0.7912)` -> `86.7% (13/15, 0.9748)` -> **100.0% (15/15, 0.9921, gap 0.52%, McNemar `p=0.0001`)** | `9.1% (1/11, 0.1591)` -> `72.7%` -> `81.8%` -> **100.0% (11/11, 0.9899, `p=0.0020`)** | `v4`: **`3063`** (`+0.20%` vs `J*` / `0.00%` vs cap) |
+| `Qwen2.5-3B-Instruct` (`Base -> v3 -> v4 SFT`) | `0.0% (0/15, 0.0000)` -> `86.7% (13/15, 0.9748)` -> **100.0% (15/15, 0.9921, gap 0.52%, McNemar `p<0.0001`)** | `0.0% (0/11, 0.0000)` -> `81.8%` -> **100.0% (11/11, 0.9899, `p=0.0010`)** | `v4`: **`3063`** (`+0.20%` vs `J*` / `0.00%` vs cap) |
+| `Qwen3-8B` (*incomplete diagnostic*) | `Base 0.0% (0/15, 0.0000)`; SFT `0/2` early-halted (DPO skipped) | `Base 0.0% (0/11, 0.0000)` | Diagnostic only (see note below) |
+
+   - **Honest Scientific Framing & Scope Notes**:
+     - *Template distillation vs code-free reasoning*: `v2/v3/v4` SFT trajectories are distilled from a single canonical pure-stdlib teacher solver workflow (`v4`: `242` tasks, `6` unique assistant-flow templates including self-correction). Pairing `3B`/`7B` with the zero-LLM Direct Teacher Template `v4` baseline (`15/15, 0.9921, gap 0.52%`) isolates **solver ceiling** from **LLM multi-turn workflow-execution fidelity** (Base `0%/6.7%` -> SFT `100.0%`, `0` frozen viol / `0` clean FA), while the `192`-episode Pure-LLM Zero-Code matrix evaluates code-free planning.
+     - *`DPO == SFT` zero-result & progression caveats*: `v3`, `v4`, and `qwen3b` DPO tie SFT identically at greedy `temp=0` (zero marginal gain over saturated SFT; `v2` demonstrates `+13.33 pp` DPO lift with a `mk03_triple_cascade` trade-off; `v4` DPO used `lora_r=16`, `161.5 MB` to fit 64 GB HBM). `v2 -> v3 -> v4` is an iterative teacher-template and data-scale progression (not an isolated causal ablation); `Base` ran `max_steps=10` vs SFT/DPO `12`, and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
+     - *`Qwen3-8B` diagnostic & CUDA parity bundle*: `Qwen3-8B` is reported strictly as an incomplete diagnostic (`Base 0/15`, `SFT 0/2` early-halted with `assistant_only_loss` disabled during empty-`<think>` alignment), motivating token-exact train/eval chat-template checks on hybrid-thinking models. An offline 24 GB NVIDIA CUDA parity bundle (`cuda_parity_bundle.tar.gz`) is packaged outside the repo for user-side ModelScope GPU verification (zero fabricated CUDA numbers).
+   - `studio/`, `integrations/opendcai/`, `docs/submission_kit/`: Offline/online workbench, upstream `DataFlow-Agent` fix patch (`52/52` pytest) & `OmniaBench` 2.0 exporter, and validated submission kit.
+
+## Quickstart
+
+```bash
+pip install -e ".[dev]" --no-build-isolation --no-deps
+resched-bench calibrate --all tasks
+resched-bench calibrate --all tasks_v03
+resched-bench calibrate --all expert_pack/tasks_hard
+pytest tests/ analysis/test_analysis.py training/tests/test_training_pipeline.py eval_kit/test_eval_kit.py expert_pack/test_expert_pack.py verl_env/test_verl_env.py -v
+python docs/submission_kit/validate_kit.py
+```
+
+## Provenance
+
+See [data/DATA_SOURCES.md](data/DATA_SOURCES.md) for upstream OR-Library / Brandimarte FJSP URLs, licenses, and SHA-256 checksums.
+
+## License
+
+Apache-2.0.

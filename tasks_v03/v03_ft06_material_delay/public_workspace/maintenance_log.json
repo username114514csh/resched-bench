@@ -1,0 +1,48 @@
+{
+  "factory_id": "ft06",
+  "status_legend": {
+    "CONFIRMED": "Binding. The machine is unavailable during [window_start, window_end).",
+    "SUPERSEDED": "Not binding. Replaced by a later entry.",
+    "CANCELLED": "Not binding. The work was called off.",
+    "COMPLETED": "Not binding. Historical record.",
+    "ADVISORY": "Not binding. Planning information only."
+  },
+  "entries": [
+    {
+      "entry_id": "MX-001",
+      "machine_id": "M5",
+      "window_start": -24,
+      "window_end": -18,
+      "status": "COMPLETED",
+      "logged_at": -24,
+      "note": "Quarterly lubrication, closed out."
+    },
+    {
+      "entry_id": "MX-002",
+      "machine_id": "M4",
+      "window_start": 61,
+      "window_end": 67,
+      "status": "CONFIRMED",
+      "logged_at": 0,
+      "note": "Annual inspection booked with the vendor."
+    },
+    {
+      "entry_id": "MX-003",
+      "machine_id": "M4",
+      "window_start": 73,
+      "window_end": 79,
+      "status": "ADVISORY",
+      "logged_at": 0,
+      "note": "Possible spindle upgrade, date not agreed."
+    },
+    {
+      "entry_id": "MX-004",
+      "machine_id": "M4",
+      "window_start": 38,
+      "window_end": 44,
+      "status": "CANCELLED",
+      "logged_at": 15,
+      "note": "Vibration check called off after re-measurement."
+    }
+  ]
+}

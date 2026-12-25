@@ -1,0 +1,19 @@
+lot_id,job_id,op_idx,material_name,eta_time,status
+LOT-001,J00,0,coated steel coil,225,RECEIVED
+LOT-002,J00,9,PCB controller,1112,IN_TRANSIT
+LOT-003,J01,6,servo bearing set,634,IN_TRANSIT
+LOT-004,J02,8,hydraulic seal kit,470,RECEIVED
+LOT-005,J03,1,cable harness,137,RECEIVED
+LOT-006,J03,6,hydraulic seal kit,540,RECEIVED
+LOT-007,J04,5,cable harness,337,RECEIVED
+LOT-008,J04,9,coated steel coil,821,IN_TRANSIT
+LOT-009,J05,5,hydraulic seal kit,325,RECEIVED
+LOT-010,J05,9,coated steel coil,1126,DELAYED
+LOT-011,J06,0,servo bearing set,0,RECEIVED
+LOT-012,J06,6,hydraulic seal kit,551,RECEIVED
+LOT-013,J07,0,cable harness,0,RECEIVED
+LOT-014,J07,5,packaging film,251,RECEIVED
+LOT-015,J08,8,coated steel coil,476,RECEIVED
+LOT-016,J09,0,PCB controller,57,RECEIVED
+LOT-017,J09,6,cable harness,565,IN_TRANSIT
+LOT-018,J05,6,packaging film,932,DELAYED

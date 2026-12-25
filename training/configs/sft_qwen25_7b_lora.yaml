@@ -1,0 +1,114 @@
+# ReschedBench SFT LoRA Configuration — Qwen2.5-7B-Instruct
+# Portable across HiDevLab Ascend 910B/910C (NPU) and NVIDIA CUDA (1x or 8x GPU).
+# Zero torch_npu lock-in: LoRA adapters export as standard safetensors.
+
+pipeline: sft
+task: reschedbench_track81
+schema_version: "1.0"
+
+model:
+  family: qwen25
+  name: Qwen2.5-7B-Instruct
+  hf_repo_id: Qwen/Qwen2.5-7B-Instruct
+  modelscope_id: Qwen/Qwen2.5-7B-Instruct
+  torch_dtype: bfloat16
+  trust_remote_code: false
+
+data:
+  ms_swift_train_file: training/prepared_data/ms_swift/sft_train.jsonl
+  ms_swift_val_file: training/prepared_data/ms_swift/sft_val.jsonl
+  trl_train_file: training/prepared_data/trl/sft_train.jsonl
+  trl_val_file: training/prepared_data/trl/sft_val.jsonl
+  llamafactory_dataset_name: reschedbench_sft_train
+  split_audit_manifest: training/prepared_data/split_audit_manifest.json
+  max_length: 16384  # Use 8192 on 24-40GB GPUs; 16384 fits 64GB 910B/910C & 80GB A100/H100
+  packing: false
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  bias: none
+  task_type: CAUSAL_LM
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  output_dir: training/outputs/sft_qwen25_7b_lora
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16  # Effective global batch 16 (1x GPU) or 128 (8x GPU)
+  learning_rate: 1.5e-4
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  bf16: true
+  fp16: false
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  optim: adamw_torch
+  logging_steps: 5
+  save_strategy: epoch
+  save_total_limit: 2
+  eval_strategy: epoch
+  load_best_model_at_end: false
+  seed: 42
+  data_seed: 42
+  dataloader_num_workers: 2
+  report_to: none
+
+ms_swift:
+  cli_command: sft
+  train_type: lora
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules: all-linear
+  torch_dtype: bfloat16
+  max_length: 16384
+  attn_impl: sdpa
+  gradient_checkpointing: true
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  learning_rate: 1.5e-4
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  save_only_model: true
+  seed: 42
+  data_seed: 42
+
+trl:
+  trainer: SFTTrainer
+  config_class: SFTConfig
+  assistant_only_loss: true
+  max_length: 16384
+  packing: false
+  bf16: true
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  learning_rate: 1.5e-4
+  seed: 42
+  data_seed: 42
+
+hardware:
+  device: auto
+  attn_implementation_cuda: sdpa
+  attn_implementation_npu: sdpa
+  distributed_backend_cuda: nccl
+  distributed_backend_npu: hccl
+  deterministic: true
+  zero_torch_npu_lockin: true
+  export_safetensors: true
