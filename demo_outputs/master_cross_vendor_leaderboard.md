@@ -1,6 +1,6 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-25T01:20:00Z` | Schema: `v1.0` | Compiler: pure Python stdlib
+> Generated (UTC): `2026-12-25T05:08:02Z` | Schema: `v1.0` | Compiler: pure Python stdlib
 > Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (`v2`, `v3`, `v4`, `qwen3b`, `qwen3b_v4`, `qwen3_8b`)**.
 
 ---
@@ -270,3 +270,27 @@
 | Strict Test-11 | **Base** | `hf_npu/Qwen3-8B-Base` | 11 | 0.00% (0/11) | 0.00% | **0.0000** | N/A | 0.00% (0/11) | 0.00% (0/2) | 10.73 | — |
 
 > Cross-family diagnostic finding (`qwen3_8b`, incomplete diagnostic — NOT a completed model track): Base Qwen3-8B scores 0/15 (0.0000) on Unseen-15 (0/11 on Strict Test-11). LoRA SFT on the identical 242 verified `data_v4` episodes converged in training (train_loss=0.2071, mean_token_accuracy=0.9962, adapter `c8a785ba7131`, `sft_train.log`, `assistant_only_loss` disabled during empty-`<think>` alignment), yet recorded 0/2 PASS on early-halted multi-turn eval (`sft_eval.log`) (DPO skipped) due to multi-turn `<think>`/`<tool_response>` chat-template sensitivity on hybrid-thinking Qwen3-8B; contrast with 100.0% PASS (15/15 on Qwen2.5-7B and 15/15 on Qwen2.5-3B under `data_v4`).
+
+### Cross-Hardware Parity Verification: Huawei Ascend A3 (NPU) -> NVIDIA A10 (CUDA)
+
+> Hardware: `NVIDIA A10` | Stack: `torch 2.13.0+cu130` (`CUDA 13.0`, zero `torch_npu`) | Eval config: `seed=42`, `max_new_tokens=3072`, unified `max_steps=12` across Base/SFT/DPO | Total CUDA episodes: **`45`** (`training/cuda_parity_results/`).
+
+| Split | Stage | Agent ID | n | PASS | Feasible | Avg Score | Avg Gap | Frozen Viol | Clean FA | Avg Steps | Adapter SHA-256 |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Unseen-15 | **Base-CUDA** | `hf_cuda/Qwen2.5-7B-Base-CUDA` | 15 | 0.00% (0/15) | 6.67% | **0.0500** | 0.00% | 13.33% (2/15) | 0.00% (0/2) | 9.53 | — |
+| Unseen-15 | **SFT-v4-CUDA** | `hf_cuda/Qwen2.5-7B-SFT-CUDA` | 15 | 100.00% (15/15) | 100.00% | **0.9921** | 0.52% | 0.00% (0/15) | 0.00% (0/2) | 10.0 | — |
+| Unseen-15 | **DPO-v4-CUDA** | `hf_cuda/Qwen2.5-7B-DPO-CUDA` | 15 | 100.00% (15/15) | 100.00% | **0.9921** | 0.52% | 0.00% (0/15) | 0.00% (0/2) | 10.0 | — |
+| Strict Test-11 | **Base-CUDA** | `hf_cuda/Qwen2.5-7B-Base-CUDA` | 11 | 0.00% (0/11) | 9.09% | **0.0682** | 0.00% | 18.18% (2/11) | 0.00% (0/2) | 9.27 | — |
+| Strict Test-11 | **SFT-v4-CUDA** | `hf_cuda/Qwen2.5-7B-SFT-CUDA` | 11 | 100.00% (11/11) | 100.00% | **0.9899** | 0.67% | 0.00% (0/11) | 0.00% (0/2) | 10.0 | — |
+| Strict Test-11 | **DPO-v4-CUDA** | `hf_cuda/Qwen2.5-7B-DPO-CUDA` | 11 | 100.00% (11/11) | 100.00% | **0.9899** | 0.67% | 0.00% (0/11) | 0.00% (0/2) | 10.0 | — |
+
+| Split | Pairwise Comparison | n | ΔPASS (pp) | ΔScore [Bootstrap 95% CI] | Frozen Drop (pp) | Gap Drop (pp) | McNemar Exact p (`0->1` / `1->0`) | Boot p (Score) |
+| :--- | :--- | ---: | ---: | :---: | ---: | ---: | :---: | ---: |
+| Unseen-15 | **SFT-v4-CUDA vs Base-CUDA** | 15 | +100.00 | +0.9421 [+0.8393, +0.9987] | +13.33 | -0.52 | **<0.0001** (`15/0`) | <0.0001 |
+| Unseen-15 | **DPO-v4-CUDA vs Base-CUDA** | 15 | +100.00 | +0.9421 [+0.8393, +0.9987] | +13.33 | -0.52 | **<0.0001** (`15/0`) | <0.0001 |
+| Unseen-15 | **DPO-v4-CUDA vs SFT-v4-CUDA** | 15 | +0.00 | +0.0000 [+0.0000, +0.0000] | +0.00 | +0.00 | **1.0000** (`0/0`) | 1.0000 |
+| Strict Test-11 | **SFT-v4-CUDA vs Base-CUDA** | 11 | +100.00 | +0.9218 [+0.7843, +0.9992] | +18.18 | -0.67 | **0.0010** (`11/0`) | <0.0001 |
+| Strict Test-11 | **DPO-v4-CUDA vs Base-CUDA** | 11 | +100.00 | +0.9218 [+0.7843, +0.9992] | +18.18 | -0.67 | **0.0010** (`11/0`) | <0.0001 |
+| Strict Test-11 | **DPO-v4-CUDA vs SFT-v4-CUDA** | 11 | +0.00 | +0.0000 [+0.0000, +0.0000] | +0.00 | +0.00 | **1.0000** (`0/0`) | 1.0000 |
+
+> **Bit-Exact Parity Audit (`parity_audit_ascend_vs_cuda.json`)**: Across all 15 tasks × 8 graded fields, `SFT-v4` has **`0/15` diffs (`0.0000` score drift, `0.0000` gap drift)** and `DPO-v4` has **`0/15` diffs (`0.0000` score drift, `0.0000` gap drift)** versus Ascend A3 `v4`, with `mk03_triple_cascade` achieving **`J = 3063`** (`+0.20%` vs exact `J*=3057`, `0.00%` vs frozen `3178` cap). Greedy `temperature=0` `DPO-CUDA == SFT-CUDA` independently confirms zero marginal DPO diff (`0/15` diffs) on NVIDIA CUDA. Note on untrained baseline: `Base-CUDA` (`0/15`, `0.0500`, `max_steps=12`) differs from `Base-NPU` (`1/15`, `0.1581`, `max_steps=10`) on 2 non-converged tasks (`v04_mk02_fjsp_clean_decoy`: `PASS 1.0 -> FAIL 0.0 [loop_detected]`; `v03_orb01_order_scope_change`: `PARTIAL 0.6221 -> FAIL 0.0 [json_format_error]`), reflecting BF16 numerical sensitivity in untrained greedy decoding while both trained checkpoints match bit-for-bit across NPU and CUDA.

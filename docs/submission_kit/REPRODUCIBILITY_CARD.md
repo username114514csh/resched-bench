@@ -2,7 +2,7 @@
 
 Exact commands to regenerate tasks, verify the 3 clean-room acceptance gates, run deterministic trajectory replay, validate upstream OpenDCAI integrations, and reproduce Ascend A3 LoRA training & offline NVIDIA CUDA parity evaluation with zero `torch_npu` lock-in.
 
-All commands below assume working directory is the repository root (`resched-bench/`). Reference reports: [master_cross_vendor_leaderboard.md](../../demo_outputs/master_cross_vendor_leaderboard.md), [unified_18factory_split_manifest.json](../../training/unified_18factory_split_manifest.json), [real_npu_data_v4/dataset_stats.json](../../training/real_npu_data_v4/dataset_stats.json), [v4/gain_report_unseen15.md](../../training/npu_results/v4/gain_report_unseen15.md), [cleanroom_audit_report.md](../../analysis/outputs/cleanroom_audit_report.md), [heuristic_zoo_leaderboard.md](../../analysis/outputs/heuristic_zoo_leaderboard.md), [upstream_bug_report_and_pr.md](../../integrations/opendcai/upstream_bug_report_and_pr.md), and [README_TRAINING.md](../../training/README_TRAINING.md).
+All commands below assume working directory is the repository root (`resched-bench/`). Reference reports: [master_cross_vendor_leaderboard.md](../../demo_outputs/master_cross_vendor_leaderboard.md), [unified_18factory_split_manifest.json](../../training/unified_18factory_split_manifest.json), [real_npu_data_v4/dataset_stats.json](../../training/real_npu_data_v4/dataset_stats.json), [v4/gain_report_unseen15.md](../../training/npu_results/v4/gain_report_unseen15.md), [cuda_gain_report_unseen15.md](../../training/cuda_parity_results/cuda_gain_report_unseen15.md), [cleanroom_audit_report.md](../../analysis/outputs/cleanroom_audit_report.md), [heuristic_zoo_leaderboard.md](../../analysis/outputs/heuristic_zoo_leaderboard.md), [upstream_bug_report_and_pr.md](../../integrations/opendcai/upstream_bug_report_and_pr.md), and [README_TRAINING.md](../../training/README_TRAINING.md).
 
 ---
 
@@ -220,7 +220,7 @@ python3 training/eval_gain_report.py \
   --n-bootstrap 10000 --seed 42
 ```
 
-### Verified Ascend A3 Results & Adapter SHA-256 Provenance (`training/npu_results/`, `225` Unseen-15 Track-Stage Episodes)
+### Verified Ascend A3 Training & NVIDIA A10 CUDA Parity Results (`270` Unseen-15 Track-Stage Episodes = `225` NPU + `45` CUDA)
 
 | Track | Model | Unseen-15 (`Val 2 + Test 6`) | Strict Test-11 (`Test 6`) | McNemar `p` (U15 / T11 vs Base) | Verified Adapter SHA-256 (agg / `safetensors`) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -228,15 +228,16 @@ python3 training/eval_gain_report.py \
 | `v2` | `Qwen2.5-7B-Instruct` | Base `1/15 (0.1581)` -> SFT `10/15 (0.7109)` -> **DPO `12/15 (0.7912)`** | Base `1/11` -> SFT `7/11` -> **DPO `8/11 (0.7160)`** | `0.0010` / `0.0156` (DPO) | SFT `13f522829865` (`7f2aedf8746e`) / DPO `bc96c830c37e` (`9a432a8c2429`) |
 | `v3` | `Qwen2.5-7B-Instruct` | SFT / DPO **13/15 (86.7%, 0.9748, gap 2.33%)** *(tie)* | **9/11 (81.8%, 0.9663)** *(tie)* | `0.0005` / `0.0078` | SFT `f8f59f2e68df` (`05129aa243e8`) / DPO `5ad2bb285e09` (`ea3fe722b38e`) |
 | **`v4`** | **`Qwen2.5-7B-Instruct`** | **SFT / DPO 15/15 (100.0%, 0.9921, gap 0.52%)** *(tie)* | **11/11 (100.0%, 0.9899, gap 0.67%)** *(tie)* | **`0.0001`** / **`0.0020`** | SFT `1e94680382a3` (`50354cdcf825`, `323.0 MB`) / DPO `8854ebb2e03f` (`36baf550cf64`, `lora_r=16`, `161.5 MB`) |
+| **`cuda_a10_v4`** | **`Qwen2.5-7B-Instruct` (`NVIDIA A10`)** | Base `0/15 (0.0500)` -> **SFT / DPO 15/15 (100.0%, 0.9921, gap 0.52%)** *(`0/15` diffs vs A3)* | Base `0/11 (0.0682)` -> **11/11 (100.0%, 0.9899, gap 0.67%)** | **`<0.0001`** / **`0.0010`** | SFT `1e94680382a3` / DPO `8854ebb2e03f` ([cuda_gain_report_unseen15.md](../../training/cuda_parity_results/cuda_gain_report_unseen15.md)) |
 | `qwen3b` | `Qwen2.5-3B-Instruct` | Base `0/15` -> SFT / DPO **13/15 (86.7%, 0.9748)** *(tie)* | Base `0/11` -> **9/11 (81.8%, 0.9663)** *(tie)* | `0.0002` / `0.0039` | SFT `ff3b25206acb` (`b84726745f02`) / DPO `cffa2b9c5074` (`412c628b9680`) |
 | **`qwen3b_v4`** | **`Qwen2.5-3B-Instruct`** | **SFT 15/15 (100.0%, 0.9921, gap 0.52%)** *(DPO skipped)* | **11/11 (100.0%, 0.9899, gap 0.67%)** | **`<0.0001`** / **`0.0010`** | SFT `c3dbb8164985` (`df78b8d37c81`, `239.5 MB`) |
 | `qwen3_8b` | `Qwen3-8B` *(diagnostic)* | Base `0/15 (0.0000)`; SFT `0/2` early-halted (DPO skipped) | Base `0/11 (0.0000)` | — | SFT `c8a785ba7131` (incomplete diagnostic) |
 
 **Reproducibility & Methodological Notes**:
 - **Teacher-template distillation & `DPO == SFT`**: `v2`/`v3`/`v4` distill a canonical pure-stdlib workflow (`v4`: `6` unique assistant-flow templates incl. self-correction), matching the zero-LLM Direct Teacher Template `v4` ceiling (`15/15, 0.9921, gap 0.52%`, `mk03=3063`). At greedy `temperature=0`, `v3`/`v4`/`qwen3b` DPO tie SFT identically (`0/15` diffs); only `v2` shows `+13.33 pp` DPO lift (with a `mk03_triple_cascade` trade-off), and `v4` DPO used `lora_r=16` (`161.5 MB`) to fit `64 GB` HBM.
-- **Iterative progression & eval step budget**: `v2 -> v3 -> v4` is an iterative teacher-template & data-scale progression (not an isolated causal ablation); `Base` ran `max_steps=10` vs `12` for SFT/DPO, and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
+- **Iterative progression & eval step budget**: `v2 -> v3 -> v4` is an iterative teacher-template & data-scale progression (not an isolated causal ablation); Ascend A3 `Base` ran `max_steps=10` vs `12` for SFT/DPO (NVIDIA A10 CUDA parity aligned all three stages to `max_steps=12`), and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
 - **`Qwen3-8B` diagnostic**: Reported strictly as an incomplete diagnostic run (`Base 0/15`, `SFT 0/2` early-halted with `assistant_only_loss` disabled during empty-`<think>` alignment); hybrid-thinking models require token-exact train/eval chat-template verification.
-- **Offline ModelScope 24 GB CUDA Parity Bundle**: `cuda_parity_bundle.tar.gz` (`430.47 MB`, SHA-256 `45ff3efaf7a60989...`, stored outside the git repo) packages the winning SHA-256-verified LoRA weights, held-out tasks, and a one-command offline runner (`tar -xzf cuda_parity_bundle.tar.gz && bash cuda_parity_bundle/run_cuda_parity.sh`) for user-side ModelScope 24 GB GPU verification. No CUDA parity results are reported until executed offline.
+- **Completed NVIDIA A10 CUDA Parity Verification (`training/cuda_parity_results/`)**: Ascend A3-trained `Qwen2.5-7B-v4` LoRA weights (`sft_lora 1e94680382a3`, `dpo_lora 8854ebb2e03f`) were verified offline on `NVIDIA A10` (`torch 2.13.0+cu130`, `CUDA 13.0`, `seed=42`, `max_new_tokens=3072`, unified `max_steps=12`, zero `torch_npu`). Both `SFT-v4-CUDA` and `DPO-v4-CUDA` achieved **`15/15` (`0.9921`, `0.52%` gap, `mk03=3063`) with `0/15` task diffs and `0.0000` score/gap drift** versus Ascend A3 (`parity_audit_ascend_vs_cuda.json`), lifting `Base-CUDA 0/15 (0.0500)` (`McNemar p<0.0001`; `Test-11 11/11 [0.9899]`, `p=0.0010`) and independently confirming greedy `DPO == SFT` on CUDA. Untrained `Base-CUDA` differs from `Base-NPU` (`1/15, 0.1581, max_steps=10`) on 2 non-converged tasks (`v04_mk02_fjsp_clean_decoy`, `v03_orb01_order_scope_change`).
 
 ---
 

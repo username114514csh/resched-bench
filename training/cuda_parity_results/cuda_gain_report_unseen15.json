@@ -1,0 +1,526 @@
+{
+  "benchmark": "ReschedBench",
+  "stats_config": {
+    "n_bootstrap": 10000,
+    "seed": 42,
+    "mcnemar_test": "exact_two_sided_binomial_plus_mid_p_and_edwards_chi2",
+    "bootstrap_test": "percentile_95_ci_and_sign_centered_two_sided_p"
+  },
+  "runs": [
+    {
+      "label": "Base",
+      "agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+      "path": "/mnt/workspace/cuda_parity_bundle/cuda_parity_results/cuda_base_eval.json",
+      "summary": {
+        "agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+        "num_tasks": 15,
+        "pass_count": 0,
+        "partial_count": 1,
+        "fail_count": 14,
+        "pass_rate": 0.0,
+        "partial_rate": 0.066667,
+        "fail_rate": 0.933333,
+        "avg_score": 0.05,
+        "feasible_count": 1,
+        "feasible_rate": 0.066667,
+        "avg_optimality_gap_pct": 0.0,
+        "finite_gap_count": 1,
+        "avg_steps": 9.533,
+        "avg_elapsed_ms": 94798.394,
+        "avg_tokens_est": 33741.5,
+        "frozen_prefix_violation_count": 2,
+        "frozen_prefix_violation_rate": 0.133333,
+        "clean_control_count": 2,
+        "clean_control_false_alarm_count": 0,
+        "clean_control_false_alarm_rate": 0.0,
+        "format_error_total": 11,
+        "loop_detected_count": 1,
+        "sandbox_escape_attempt_total": 0,
+        "failure_attribution": {
+          "agent_execution_error": 15
+        },
+        "failure_subreasons": {
+          "change_log_mismatch": 1,
+          "frozen_prefix_violation": 2,
+          "hard_constraint_violation": 8,
+          "json_format_error": 2,
+          "loop_detected": 1,
+          "missing_or_invalid_deliverable": 1
+        },
+        "backend_name": "hf_cuda",
+        "model_name": "Qwen2.5-7B-Base-CUDA"
+      }
+    },
+    {
+      "label": "SFT",
+      "agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+      "path": "/mnt/workspace/cuda_parity_bundle/cuda_parity_results/cuda_sft_eval.json",
+      "summary": {
+        "agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+        "num_tasks": 15,
+        "pass_count": 15,
+        "partial_count": 0,
+        "fail_count": 0,
+        "pass_rate": 1.0,
+        "partial_rate": 0.0,
+        "fail_rate": 0.0,
+        "avg_score": 0.992133,
+        "feasible_count": 15,
+        "feasible_rate": 1.0,
+        "avg_optimality_gap_pct": 0.5245,
+        "finite_gap_count": 15,
+        "avg_steps": 10.0,
+        "avg_elapsed_ms": 207889.065,
+        "avg_tokens_est": 43464.1,
+        "frozen_prefix_violation_count": 0,
+        "frozen_prefix_violation_rate": 0.0,
+        "clean_control_count": 2,
+        "clean_control_false_alarm_count": 0,
+        "clean_control_false_alarm_rate": 0.0,
+        "format_error_total": 0,
+        "loop_detected_count": 0,
+        "sandbox_escape_attempt_total": 0,
+        "failure_attribution": {
+          "none": 15
+        },
+        "failure_subreasons": {
+          "passed": 15
+        },
+        "backend_name": "hf_cuda",
+        "model_name": "Qwen2.5-7B-SFT-CUDA"
+      }
+    },
+    {
+      "label": "DPO",
+      "agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+      "path": "/mnt/workspace/cuda_parity_bundle/cuda_parity_results/cuda_dpo_eval.json",
+      "summary": {
+        "agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+        "num_tasks": 15,
+        "pass_count": 15,
+        "partial_count": 0,
+        "fail_count": 0,
+        "pass_rate": 1.0,
+        "partial_rate": 0.0,
+        "fail_rate": 0.0,
+        "avg_score": 0.992133,
+        "feasible_count": 15,
+        "feasible_rate": 1.0,
+        "avg_optimality_gap_pct": 0.5245,
+        "finite_gap_count": 15,
+        "avg_steps": 10.0,
+        "avg_elapsed_ms": 208519.052,
+        "avg_tokens_est": 43464.1,
+        "frozen_prefix_violation_count": 0,
+        "frozen_prefix_violation_rate": 0.0,
+        "clean_control_count": 2,
+        "clean_control_false_alarm_count": 0,
+        "clean_control_false_alarm_rate": 0.0,
+        "format_error_total": 0,
+        "loop_detected_count": 0,
+        "sandbox_escape_attempt_total": 0,
+        "failure_attribution": {
+          "none": 15
+        },
+        "failure_subreasons": {
+          "passed": 15
+        },
+        "backend_name": "hf_cuda",
+        "model_name": "Qwen2.5-7B-DPO-CUDA"
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "SFT vs Base",
+      "before_label": "Base",
+      "after_label": "SFT",
+      "before_agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+      "after_agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+      "n_paired_tasks": 15,
+      "deltas": {
+        "pass_rate_delta_pp": 100.0,
+        "feasible_rate_delta_pp": 93.33,
+        "avg_score_delta": 0.9421,
+        "frozen_violation_drop_pp": 13.33,
+        "clean_control_false_alarm_drop_pp": 0.0,
+        "optimality_gap_reduction_pp": -0.5245,
+        "optimality_gap_relative_reduction_pct": null,
+        "paired_optimality_gap_reduction_pp": 0.0,
+        "avg_steps_delta": 0.467,
+        "avg_tokens_est_delta": 9722.6
+      },
+      "mcnemar_pass": {
+        "b_0_to_1": 15,
+        "c_1_to_0": 0,
+        "n_discordant": 15,
+        "exact_p_value": 6.104e-05,
+        "mid_p_value": 3.052e-05,
+        "chi2_corrected": 13.066667,
+        "asymptotic_p_value": 0.0003006
+      },
+      "mcnemar_frozen_violation_drop": {
+        "b_0_to_1": 2,
+        "c_1_to_0": 0,
+        "n_discordant": 2,
+        "exact_p_value": 0.5,
+        "mid_p_value": 0.25,
+        "chi2_corrected": 0.5,
+        "asymptotic_p_value": 0.47950012
+      },
+      "mcnemar_clean_control_false_alarm_drop": {
+        "b_0_to_1": 0,
+        "c_1_to_0": 0,
+        "n_discordant": 0,
+        "exact_p_value": 1.0,
+        "mid_p_value": 1.0,
+        "chi2_corrected": 0.0,
+        "asymptotic_p_value": 1.0
+      },
+      "bootstrap_pass_rate_delta": {
+        "n_paired": 15,
+        "mean_diff": 1.0,
+        "se": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "p_value": 9.999e-05,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_score_delta": {
+        "n_paired": 15,
+        "mean_diff": 0.942133,
+        "se": 0.047504,
+        "ci_95_low": 0.83928,
+        "ci_95_high": 0.99872,
+        "p_value": 9.999e-05,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_gap_delta_pp": {
+        "n_paired": 1,
+        "mean_diff": 0.0,
+        "se": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "p_value": 1.0,
+        "n_bootstrap": 10000
+      },
+      "transitions": {
+        "FAIL->PASS": 14,
+        "PARTIAL->PASS": 1
+      },
+      "improved_tasks": [
+        {
+          "task_id": "v03_ft10_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_la06_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_mk01_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_mk01_order_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_orb01_compound_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk03_fjsp_routing_rush",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk03_fjsp_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_orb02_cliff_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_cliff_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9954
+        },
+        {
+          "task_id": "v03_la06_export_rush_order",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9927
+        },
+        {
+          "task_id": "v04_la10_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9486
+        },
+        {
+          "task_id": "v04_orb02_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9453
+        },
+        {
+          "task_id": "v03_ft10_clean_no_conflict",
+          "transition": "PARTIAL->PASS",
+          "score_delta": 0.25
+        }
+      ],
+      "regressed_tasks": []
+    },
+    {
+      "comparison": "DPO vs Base",
+      "before_label": "Base",
+      "after_label": "DPO",
+      "before_agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+      "after_agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+      "n_paired_tasks": 15,
+      "deltas": {
+        "pass_rate_delta_pp": 100.0,
+        "feasible_rate_delta_pp": 93.33,
+        "avg_score_delta": 0.9421,
+        "frozen_violation_drop_pp": 13.33,
+        "clean_control_false_alarm_drop_pp": 0.0,
+        "optimality_gap_reduction_pp": -0.5245,
+        "optimality_gap_relative_reduction_pct": null,
+        "paired_optimality_gap_reduction_pp": 0.0,
+        "avg_steps_delta": 0.467,
+        "avg_tokens_est_delta": 9722.6
+      },
+      "mcnemar_pass": {
+        "b_0_to_1": 15,
+        "c_1_to_0": 0,
+        "n_discordant": 15,
+        "exact_p_value": 6.104e-05,
+        "mid_p_value": 3.052e-05,
+        "chi2_corrected": 13.066667,
+        "asymptotic_p_value": 0.0003006
+      },
+      "mcnemar_frozen_violation_drop": {
+        "b_0_to_1": 2,
+        "c_1_to_0": 0,
+        "n_discordant": 2,
+        "exact_p_value": 0.5,
+        "mid_p_value": 0.25,
+        "chi2_corrected": 0.5,
+        "asymptotic_p_value": 0.47950012
+      },
+      "mcnemar_clean_control_false_alarm_drop": {
+        "b_0_to_1": 0,
+        "c_1_to_0": 0,
+        "n_discordant": 0,
+        "exact_p_value": 1.0,
+        "mid_p_value": 1.0,
+        "chi2_corrected": 0.0,
+        "asymptotic_p_value": 1.0
+      },
+      "bootstrap_pass_rate_delta": {
+        "n_paired": 15,
+        "mean_diff": 1.0,
+        "se": 0.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "p_value": 9.999e-05,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_score_delta": {
+        "n_paired": 15,
+        "mean_diff": 0.942133,
+        "se": 0.047504,
+        "ci_95_low": 0.83928,
+        "ci_95_high": 0.99872,
+        "p_value": 9.999e-05,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_gap_delta_pp": {
+        "n_paired": 1,
+        "mean_diff": 0.0,
+        "se": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "p_value": 1.0,
+        "n_bootstrap": 10000
+      },
+      "transitions": {
+        "FAIL->PASS": 14,
+        "PARTIAL->PASS": 1
+      },
+      "improved_tasks": [
+        {
+          "task_id": "v03_ft10_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_la06_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_mk01_machine_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_mk01_order_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_orb01_compound_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk03_fjsp_routing_rush",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk03_fjsp_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_orb02_cliff_scope_change",
+          "transition": "FAIL->PASS",
+          "score_delta": 1.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_cliff_breakdown",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9954
+        },
+        {
+          "task_id": "v03_la06_export_rush_order",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9927
+        },
+        {
+          "task_id": "v04_la10_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9486
+        },
+        {
+          "task_id": "v04_orb02_triple_cascade",
+          "transition": "FAIL->PASS",
+          "score_delta": 0.9453
+        },
+        {
+          "task_id": "v03_ft10_clean_no_conflict",
+          "transition": "PARTIAL->PASS",
+          "score_delta": 0.25
+        }
+      ],
+      "regressed_tasks": []
+    },
+    {
+      "comparison": "DPO vs SFT",
+      "before_label": "SFT",
+      "after_label": "DPO",
+      "before_agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+      "after_agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+      "n_paired_tasks": 15,
+      "deltas": {
+        "pass_rate_delta_pp": 0.0,
+        "feasible_rate_delta_pp": 0.0,
+        "avg_score_delta": 0.0,
+        "frozen_violation_drop_pp": 0.0,
+        "clean_control_false_alarm_drop_pp": 0.0,
+        "optimality_gap_reduction_pp": 0.0,
+        "optimality_gap_relative_reduction_pct": 0.0,
+        "paired_optimality_gap_reduction_pp": 0.0,
+        "avg_steps_delta": 0.0,
+        "avg_tokens_est_delta": 0.0
+      },
+      "mcnemar_pass": {
+        "b_0_to_1": 0,
+        "c_1_to_0": 0,
+        "n_discordant": 0,
+        "exact_p_value": 1.0,
+        "mid_p_value": 1.0,
+        "chi2_corrected": 0.0,
+        "asymptotic_p_value": 1.0
+      },
+      "mcnemar_frozen_violation_drop": {
+        "b_0_to_1": 0,
+        "c_1_to_0": 0,
+        "n_discordant": 0,
+        "exact_p_value": 1.0,
+        "mid_p_value": 1.0,
+        "chi2_corrected": 0.0,
+        "asymptotic_p_value": 1.0
+      },
+      "mcnemar_clean_control_false_alarm_drop": {
+        "b_0_to_1": 0,
+        "c_1_to_0": 0,
+        "n_discordant": 0,
+        "exact_p_value": 1.0,
+        "mid_p_value": 1.0,
+        "chi2_corrected": 0.0,
+        "asymptotic_p_value": 1.0
+      },
+      "bootstrap_pass_rate_delta": {
+        "n_paired": 15,
+        "mean_diff": 0.0,
+        "se": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "p_value": 1.0,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_score_delta": {
+        "n_paired": 15,
+        "mean_diff": 0.0,
+        "se": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "p_value": 1.0,
+        "n_bootstrap": 10000
+      },
+      "bootstrap_gap_delta_pp": {
+        "n_paired": 15,
+        "mean_diff": 0.0,
+        "se": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "p_value": 1.0,
+        "n_bootstrap": 10000
+      },
+      "transitions": {
+        "PASS->PASS": 15
+      },
+      "improved_tasks": [],
+      "regressed_tasks": []
+    }
+  ]
+}

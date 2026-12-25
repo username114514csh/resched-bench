@@ -1,0 +1,7 @@
+{
+  "gpu_name": "NVIDIA A10",
+  "torch_version": "2.13.0+cu130",
+  "cuda_version": "13.0",
+  "max_new_tokens": 3072,
+  "seed": 42
+}

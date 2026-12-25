@@ -1,12 +1,13 @@
 {
   "benchmark": "ReschedBench",
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-25T01:20:00Z",
+  "generated_at_utc": "2026-12-25T05:08:02Z",
   "sources": {
     "heuristic_zoo": "analysis/outputs/heuristic_zoo_leaderboard.json",
     "hard_headroom": "expert_pack/outputs/hard_headroom_report.json",
     "graded_summary": "external_blind_eval_archive/graded_summary.json",
-    "npu_results_dir": "training/npu_results"
+    "npu_results_dir": "training/npu_results",
+    "cuda_parity_results_dir": "training/cuda_parity_results"
   },
   "direct_teacher_template_v4_baseline": {
     "note": "Zero-LLM direct execution of the canonical v4 3-file stdlib teacher workflow (parse_ws.py, dec_ws.py, solve_ws.py) across the same 15 unseen val/test tasks; separates solver ceiling from LLM workflow-execution fidelity.",
@@ -5825,6 +5826,548 @@
         ],
         "track_id": "root"
       }
-    ]
+    ],
+    "cuda_a10_cross_hardware_parity": {
+      "status": "completed",
+      "source_dir": "training/cuda_parity_results/",
+      "env": {
+        "gpu_name": "NVIDIA A10",
+        "torch_version": "2.13.0+cu130",
+        "cuda_version": "13.0",
+        "max_new_tokens": 3072,
+        "seed": 42
+      },
+      "max_steps_cap": {
+        "cuda_base": 12,
+        "cuda_sft": 12,
+        "cuda_dpo": 12,
+        "ascend_a3_base": 10,
+        "ascend_a3_sft": 12,
+        "ascend_a3_dpo": 12
+      },
+      "verified_adapters": {
+        "sft_lora": {
+          "source": "training/npu_results/v4/sft_adapter_sha256.json",
+          "aggregate_sha256_prefix": "1e94680382a3",
+          "weights_sha256_prefix": "50354cdcf825"
+        },
+        "dpo_lora": {
+          "source": "training/npu_results/v4/dpo_adapter_sha256.json",
+          "aggregate_sha256_prefix": "8854ebb2e03f",
+          "weights_sha256_prefix": "36baf550cf64"
+        }
+      },
+      "unseen15_eval_episodes": 45,
+      "splits": {
+        "unseen15": {
+          "split_label": "Unseen-15 (Val-4 + Test-11)",
+          "source_file": "training/cuda_parity_results/cuda_gain_report_unseen15.json",
+          "runs": [
+            {
+              "stage_key": "base",
+              "label": "Base-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+              "n": 15,
+              "pass": 0,
+              "partial": 1,
+              "fail": 14,
+              "pass_rate_pct": 0.0,
+              "feasible_count": 1,
+              "feasible_rate_pct": 6.67,
+              "avg_score": 0.05,
+              "avg_gap_pct": 0.0,
+              "frozen_viol_count": 2,
+              "frozen_viol_rate_pct": 13.33,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 9.53,
+              "avg_tokens_est": 33741.5,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            },
+            {
+              "stage_key": "sft",
+              "label": "SFT-v4-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+              "n": 15,
+              "pass": 15,
+              "partial": 0,
+              "fail": 0,
+              "pass_rate_pct": 100.0,
+              "feasible_count": 15,
+              "feasible_rate_pct": 100.0,
+              "avg_score": 0.9921,
+              "avg_gap_pct": 0.52,
+              "frozen_viol_count": 0,
+              "frozen_viol_rate_pct": 0.0,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 10.0,
+              "avg_tokens_est": 43464.1,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            },
+            {
+              "stage_key": "dpo",
+              "label": "DPO-v4-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+              "n": 15,
+              "pass": 15,
+              "partial": 0,
+              "fail": 0,
+              "pass_rate_pct": 100.0,
+              "feasible_count": 15,
+              "feasible_rate_pct": 100.0,
+              "avg_score": 0.9921,
+              "avg_gap_pct": 0.52,
+              "frozen_viol_count": 0,
+              "frozen_viol_rate_pct": 0.0,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 10.0,
+              "avg_tokens_est": 43464.1,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            }
+          ],
+          "comparisons": [
+            {
+              "comparison": "SFT-v4-CUDA vs Base-CUDA",
+              "raw_comparison": "SFT vs Base",
+              "n_paired_tasks": 15,
+              "pass_rate_delta_pp": 100.0,
+              "feasible_rate_delta_pp": 93.33,
+              "avg_score_delta": 0.9421,
+              "score_ci_95": [
+                0.83928,
+                0.99872
+              ],
+              "pass_ci_95": [
+                1.0,
+                1.0
+              ],
+              "frozen_violation_drop_pp": 13.33,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": -0.5245,
+              "mcnemar_pass_b_0_to_1": 15,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 6.104e-05,
+              "mcnemar_pass_mid_p": 3.052e-05,
+              "bootstrap_score_p": 9.999e-05,
+              "bootstrap_pass_p": 9.999e-05
+            },
+            {
+              "comparison": "DPO-v4-CUDA vs Base-CUDA",
+              "raw_comparison": "DPO vs Base",
+              "n_paired_tasks": 15,
+              "pass_rate_delta_pp": 100.0,
+              "feasible_rate_delta_pp": 93.33,
+              "avg_score_delta": 0.9421,
+              "score_ci_95": [
+                0.83928,
+                0.99872
+              ],
+              "pass_ci_95": [
+                1.0,
+                1.0
+              ],
+              "frozen_violation_drop_pp": 13.33,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": -0.5245,
+              "mcnemar_pass_b_0_to_1": 15,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 6.104e-05,
+              "mcnemar_pass_mid_p": 3.052e-05,
+              "bootstrap_score_p": 9.999e-05,
+              "bootstrap_pass_p": 9.999e-05
+            },
+            {
+              "comparison": "DPO-v4-CUDA vs SFT-v4-CUDA",
+              "raw_comparison": "DPO vs SFT",
+              "n_paired_tasks": 15,
+              "pass_rate_delta_pp": 0.0,
+              "feasible_rate_delta_pp": 0.0,
+              "avg_score_delta": 0.0,
+              "score_ci_95": [
+                0.0,
+                0.0
+              ],
+              "pass_ci_95": [
+                0.0,
+                0.0
+              ],
+              "frozen_violation_drop_pp": 0.0,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": 0.0,
+              "mcnemar_pass_b_0_to_1": 0,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 1.0,
+              "mcnemar_pass_mid_p": 1.0,
+              "bootstrap_score_p": 1.0,
+              "bootstrap_pass_p": 1.0
+            }
+          ]
+        },
+        "test11": {
+          "split_label": "Strict Held-Out Test-11",
+          "source_file": "training/cuda_parity_results/cuda_gain_report_test11.json",
+          "runs": [
+            {
+              "stage_key": "base",
+              "label": "Base-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-Base-CUDA",
+              "n": 11,
+              "pass": 0,
+              "partial": 1,
+              "fail": 10,
+              "pass_rate_pct": 0.0,
+              "feasible_count": 1,
+              "feasible_rate_pct": 9.09,
+              "avg_score": 0.0682,
+              "avg_gap_pct": 0.0,
+              "frozen_viol_count": 2,
+              "frozen_viol_rate_pct": 18.18,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 9.27,
+              "avg_tokens_est": 32211.5,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            },
+            {
+              "stage_key": "sft",
+              "label": "SFT-v4-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-SFT-CUDA",
+              "n": 11,
+              "pass": 11,
+              "partial": 0,
+              "fail": 0,
+              "pass_rate_pct": 100.0,
+              "feasible_count": 11,
+              "feasible_rate_pct": 100.0,
+              "avg_score": 0.9899,
+              "avg_gap_pct": 0.67,
+              "frozen_viol_count": 0,
+              "frozen_viol_rate_pct": 0.0,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 10.0,
+              "avg_tokens_est": 43912.1,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            },
+            {
+              "stage_key": "dpo",
+              "label": "DPO-v4-CUDA",
+              "agent_id": "hf_cuda/Qwen2.5-7B-DPO-CUDA",
+              "n": 11,
+              "pass": 11,
+              "partial": 0,
+              "fail": 0,
+              "pass_rate_pct": 100.0,
+              "feasible_count": 11,
+              "feasible_rate_pct": 100.0,
+              "avg_score": 0.9899,
+              "avg_gap_pct": 0.67,
+              "frozen_viol_count": 0,
+              "frozen_viol_rate_pct": 0.0,
+              "clean_n": 2,
+              "clean_fa_count": 0,
+              "clean_fa_rate_pct": 0.0,
+              "avg_steps": 10.0,
+              "avg_tokens_est": 43912.1,
+              "adapter_sha256_prefix": null,
+              "weights_sha256_prefix": null
+            }
+          ],
+          "comparisons": [
+            {
+              "comparison": "SFT-v4-CUDA vs Base-CUDA",
+              "raw_comparison": "SFT vs Base",
+              "n_paired_tasks": 11,
+              "pass_rate_delta_pp": 100.0,
+              "feasible_rate_delta_pp": 90.91,
+              "avg_score_delta": 0.9218,
+              "score_ci_95": [
+                0.784255,
+                0.999164
+              ],
+              "pass_ci_95": [
+                1.0,
+                1.0
+              ],
+              "frozen_violation_drop_pp": 18.18,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": -0.6709,
+              "mcnemar_pass_b_0_to_1": 11,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 0.00097656,
+              "mcnemar_pass_mid_p": 0.00048828,
+              "bootstrap_score_p": 9.999e-05,
+              "bootstrap_pass_p": 9.999e-05
+            },
+            {
+              "comparison": "DPO-v4-CUDA vs Base-CUDA",
+              "raw_comparison": "DPO vs Base",
+              "n_paired_tasks": 11,
+              "pass_rate_delta_pp": 100.0,
+              "feasible_rate_delta_pp": 90.91,
+              "avg_score_delta": 0.9218,
+              "score_ci_95": [
+                0.784255,
+                0.999164
+              ],
+              "pass_ci_95": [
+                1.0,
+                1.0
+              ],
+              "frozen_violation_drop_pp": 18.18,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": -0.6709,
+              "mcnemar_pass_b_0_to_1": 11,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 0.00097656,
+              "mcnemar_pass_mid_p": 0.00048828,
+              "bootstrap_score_p": 9.999e-05,
+              "bootstrap_pass_p": 9.999e-05
+            },
+            {
+              "comparison": "DPO-v4-CUDA vs SFT-v4-CUDA",
+              "raw_comparison": "DPO vs SFT",
+              "n_paired_tasks": 11,
+              "pass_rate_delta_pp": 0.0,
+              "feasible_rate_delta_pp": 0.0,
+              "avg_score_delta": 0.0,
+              "score_ci_95": [
+                0.0,
+                0.0
+              ],
+              "pass_ci_95": [
+                0.0,
+                0.0
+              ],
+              "frozen_violation_drop_pp": 0.0,
+              "clean_fa_drop_pp": 0.0,
+              "gap_reduction_pp": 0.0,
+              "mcnemar_pass_b_0_to_1": 0,
+              "mcnemar_pass_c_1_to_0": 0,
+              "mcnemar_pass_exact_p": 1.0,
+              "mcnemar_pass_mid_p": 1.0,
+              "bootstrap_score_p": 1.0,
+              "bootstrap_pass_p": 1.0
+            }
+          ]
+        }
+      },
+      "parity_audit": {
+        "sft_cuda_vs_ascend_a3": {
+          "n_tasks": 15,
+          "n_fields_checked_per_task": 8,
+          "fields_checked": [
+            "verdict",
+            "score",
+            "objective_value",
+            "optimal_objective",
+            "optimality_gap_pct",
+            "num_steps",
+            "frozen_prefix_violated",
+            "clean_control_false_alarm"
+          ],
+          "diff_count": 0,
+          "diffs": [],
+          "max_abs_score_drift": 0.0,
+          "max_abs_gap_pct_drift": 0.0
+        },
+        "dpo_cuda_vs_ascend_a3": {
+          "n_tasks": 15,
+          "n_fields_checked_per_task": 8,
+          "fields_checked": [
+            "verdict",
+            "score",
+            "objective_value",
+            "optimal_objective",
+            "optimality_gap_pct",
+            "num_steps",
+            "frozen_prefix_violated",
+            "clean_control_false_alarm"
+          ],
+          "diff_count": 0,
+          "diffs": [],
+          "max_abs_score_drift": 0.0,
+          "max_abs_gap_pct_drift": 0.0
+        },
+        "dpo_cuda_vs_sft_cuda": {
+          "n_tasks": 15,
+          "n_fields_checked_per_task": 8,
+          "fields_checked": [
+            "verdict",
+            "score",
+            "objective_value",
+            "optimal_objective",
+            "optimality_gap_pct",
+            "num_steps",
+            "frozen_prefix_violated",
+            "clean_control_false_alarm"
+          ],
+          "diff_count": 0,
+          "diffs": [],
+          "max_abs_score_drift": 0.0,
+          "max_abs_gap_pct_drift": 0.0
+        },
+        "base_cuda_vs_ascend_a3": {
+          "n_tasks": 15,
+          "n_fields_checked_per_task": 8,
+          "fields_checked": [
+            "verdict",
+            "score",
+            "objective_value",
+            "optimal_objective",
+            "optimality_gap_pct",
+            "num_steps",
+            "frozen_prefix_violated",
+            "clean_control_false_alarm"
+          ],
+          "diff_count": 20,
+          "diffs": [
+            {
+              "task_id": "v03_la06_export_rush_order",
+              "field": "num_steps",
+              "cuda": 9,
+              "ascend_a3": 10
+            },
+            {
+              "task_id": "v03_la06_machine_breakdown",
+              "field": "num_steps",
+              "cuda": 11,
+              "ascend_a3": 10
+            },
+            {
+              "task_id": "v03_mk01_order_scope_change",
+              "field": "num_steps",
+              "cuda": 9,
+              "ascend_a3": 10
+            },
+            {
+              "task_id": "v03_orb01_compound_cascade",
+              "field": "num_steps",
+              "cuda": 11,
+              "ascend_a3": 8
+            },
+            {
+              "task_id": "v03_orb01_order_scope_change",
+              "field": "verdict",
+              "cuda": "FAIL",
+              "ascend_a3": "PARTIAL"
+            },
+            {
+              "task_id": "v03_orb01_order_scope_change",
+              "field": "score",
+              "cuda": 0.0,
+              "ascend_a3": 0.6221
+            },
+            {
+              "task_id": "v03_orb01_order_scope_change",
+              "field": "objective_value",
+              "cuda": null,
+              "ascend_a3": 674
+            },
+            {
+              "task_id": "v03_orb01_order_scope_change",
+              "field": "optimality_gap_pct",
+              "cuda": null,
+              "ascend_a3": 14.6259
+            },
+            {
+              "task_id": "v03_orb01_order_scope_change",
+              "field": "num_steps",
+              "cuda": 10,
+              "ascend_a3": 8
+            },
+            {
+              "task_id": "v04_la10_triple_cascade",
+              "field": "num_steps",
+              "cuda": 11,
+              "ascend_a3": 9
+            },
+            {
+              "task_id": "v04_mk02_fjsp_clean_decoy",
+              "field": "verdict",
+              "cuda": "FAIL",
+              "ascend_a3": "PASS"
+            },
+            {
+              "task_id": "v04_mk02_fjsp_clean_decoy",
+              "field": "score",
+              "cuda": 0.0,
+              "ascend_a3": 1.0
+            },
+            {
+              "task_id": "v04_mk02_fjsp_clean_decoy",
+              "field": "objective_value",
+              "cuda": null,
+              "ascend_a3": 0
+            },
+            {
+              "task_id": "v04_mk02_fjsp_clean_decoy",
+              "field": "optimality_gap_pct",
+              "cuda": null,
+              "ascend_a3": 0.0
+            },
+            {
+              "task_id": "v04_mk02_fjsp_clean_decoy",
+              "field": "num_steps",
+              "cuda": 9,
+              "ascend_a3": 10
+            },
+            {
+              "task_id": "v04_mk02_fjsp_cliff_breakdown",
+              "field": "num_steps",
+              "cuda": 8,
+              "ascend_a3": 9
+            },
+            {
+              "task_id": "v04_mk03_fjsp_routing_rush",
+              "field": "num_steps",
+              "cuda": 12,
+              "ascend_a3": 8
+            },
+            {
+              "task_id": "v04_mk03_fjsp_triple_cascade",
+              "field": "num_steps",
+              "cuda": 11,
+              "ascend_a3": 10
+            },
+            {
+              "task_id": "v04_orb02_cliff_scope_change",
+              "field": "num_steps",
+              "cuda": 10,
+              "ascend_a3": 8
+            },
+            {
+              "task_id": "v04_orb02_triple_cascade",
+              "field": "num_steps",
+              "cuda": 8,
+              "ascend_a3": 5
+            }
+          ],
+          "max_abs_score_drift": 1.0,
+          "max_abs_gap_pct_drift": 0.0
+        }
+      },
+      "mk03_triple_cascade": {
+        "cuda_sft_J": 3063,
+        "cuda_dpo_J": 3063,
+        "frozen_cap_J": 3178,
+        "exact_optimum_J": 3057,
+        "gap_vs_exact_opt_pct": 0.2
+      },
+      "all_trained_parity_exact": true
+    },
+    "cuda_parity_eval_episodes": 45
   }
 }

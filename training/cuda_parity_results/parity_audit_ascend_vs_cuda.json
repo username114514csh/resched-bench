@@ -1,0 +1,233 @@
+{
+  "audit_name": "ascend_a3_vs_nvidia_a10_cuda_parity",
+  "cuda_env": {
+    "gpu_name": "NVIDIA A10",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0",
+    "max_new_tokens": 3072,
+    "seed": 42
+  },
+  "max_steps_cap": {
+    "cuda_base": 12,
+    "cuda_sft": 12,
+    "cuda_dpo": 12,
+    "ascend_a3_base": 10,
+    "ascend_a3_sft": 12,
+    "ascend_a3_dpo": 12
+  },
+  "verified_adapters": {
+    "sft_lora": {
+      "source": "training/npu_results/v4/sft_adapter_sha256.json",
+      "aggregate_sha256_prefix": "1e94680382a3",
+      "weights_sha256_prefix": "50354cdcf825"
+    },
+    "dpo_lora": {
+      "source": "training/npu_results/v4/dpo_adapter_sha256.json",
+      "aggregate_sha256_prefix": "8854ebb2e03f",
+      "weights_sha256_prefix": "36baf550cf64"
+    }
+  },
+  "parity_checks": {
+    "sft_cuda_vs_ascend_a3": {
+      "n_tasks": 15,
+      "n_fields_checked_per_task": 8,
+      "fields_checked": [
+        "verdict",
+        "score",
+        "objective_value",
+        "optimal_objective",
+        "optimality_gap_pct",
+        "num_steps",
+        "frozen_prefix_violated",
+        "clean_control_false_alarm"
+      ],
+      "diff_count": 0,
+      "diffs": [],
+      "max_abs_score_drift": 0.0,
+      "max_abs_gap_pct_drift": 0.0
+    },
+    "dpo_cuda_vs_ascend_a3": {
+      "n_tasks": 15,
+      "n_fields_checked_per_task": 8,
+      "fields_checked": [
+        "verdict",
+        "score",
+        "objective_value",
+        "optimal_objective",
+        "optimality_gap_pct",
+        "num_steps",
+        "frozen_prefix_violated",
+        "clean_control_false_alarm"
+      ],
+      "diff_count": 0,
+      "diffs": [],
+      "max_abs_score_drift": 0.0,
+      "max_abs_gap_pct_drift": 0.0
+    },
+    "dpo_cuda_vs_sft_cuda": {
+      "n_tasks": 15,
+      "n_fields_checked_per_task": 8,
+      "fields_checked": [
+        "verdict",
+        "score",
+        "objective_value",
+        "optimal_objective",
+        "optimality_gap_pct",
+        "num_steps",
+        "frozen_prefix_violated",
+        "clean_control_false_alarm"
+      ],
+      "diff_count": 0,
+      "diffs": [],
+      "max_abs_score_drift": 0.0,
+      "max_abs_gap_pct_drift": 0.0
+    },
+    "base_cuda_vs_ascend_a3": {
+      "n_tasks": 15,
+      "n_fields_checked_per_task": 8,
+      "fields_checked": [
+        "verdict",
+        "score",
+        "objective_value",
+        "optimal_objective",
+        "optimality_gap_pct",
+        "num_steps",
+        "frozen_prefix_violated",
+        "clean_control_false_alarm"
+      ],
+      "diff_count": 20,
+      "diffs": [
+        {
+          "task_id": "v03_la06_export_rush_order",
+          "field": "num_steps",
+          "cuda": 9,
+          "ascend_a3": 10
+        },
+        {
+          "task_id": "v03_la06_machine_breakdown",
+          "field": "num_steps",
+          "cuda": 11,
+          "ascend_a3": 10
+        },
+        {
+          "task_id": "v03_mk01_order_scope_change",
+          "field": "num_steps",
+          "cuda": 9,
+          "ascend_a3": 10
+        },
+        {
+          "task_id": "v03_orb01_compound_cascade",
+          "field": "num_steps",
+          "cuda": 11,
+          "ascend_a3": 8
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "field": "verdict",
+          "cuda": "FAIL",
+          "ascend_a3": "PARTIAL"
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "field": "score",
+          "cuda": 0.0,
+          "ascend_a3": 0.6221
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "field": "objective_value",
+          "cuda": null,
+          "ascend_a3": 674
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "field": "optimality_gap_pct",
+          "cuda": null,
+          "ascend_a3": 14.6259
+        },
+        {
+          "task_id": "v03_orb01_order_scope_change",
+          "field": "num_steps",
+          "cuda": 10,
+          "ascend_a3": 8
+        },
+        {
+          "task_id": "v04_la10_triple_cascade",
+          "field": "num_steps",
+          "cuda": 11,
+          "ascend_a3": 9
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "field": "verdict",
+          "cuda": "FAIL",
+          "ascend_a3": "PASS"
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "field": "score",
+          "cuda": 0.0,
+          "ascend_a3": 1.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "field": "objective_value",
+          "cuda": null,
+          "ascend_a3": 0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "field": "optimality_gap_pct",
+          "cuda": null,
+          "ascend_a3": 0.0
+        },
+        {
+          "task_id": "v04_mk02_fjsp_clean_decoy",
+          "field": "num_steps",
+          "cuda": 9,
+          "ascend_a3": 10
+        },
+        {
+          "task_id": "v04_mk02_fjsp_cliff_breakdown",
+          "field": "num_steps",
+          "cuda": 8,
+          "ascend_a3": 9
+        },
+        {
+          "task_id": "v04_mk03_fjsp_routing_rush",
+          "field": "num_steps",
+          "cuda": 12,
+          "ascend_a3": 8
+        },
+        {
+          "task_id": "v04_mk03_fjsp_triple_cascade",
+          "field": "num_steps",
+          "cuda": 11,
+          "ascend_a3": 10
+        },
+        {
+          "task_id": "v04_orb02_cliff_scope_change",
+          "field": "num_steps",
+          "cuda": 10,
+          "ascend_a3": 8
+        },
+        {
+          "task_id": "v04_orb02_triple_cascade",
+          "field": "num_steps",
+          "cuda": 8,
+          "ascend_a3": 5
+        }
+      ],
+      "max_abs_score_drift": 1.0,
+      "max_abs_gap_pct_drift": 0.0
+    }
+  },
+  "mk03_triple_cascade": {
+    "cuda_sft_J": 3063,
+    "cuda_dpo_J": 3063,
+    "frozen_cap_J": 3178,
+    "exact_optimum_J": 3057,
+    "gap_vs_exact_opt_pct": 0.2
+  },
+  "all_trained_parity_exact": true
+}
