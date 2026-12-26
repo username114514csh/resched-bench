@@ -1,7 +1,9 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-25T05:08:02Z` | Schema: `v1.0` | Compiler: pure Python stdlib
-> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (`v2`, `v3`, `v4`, `qwen3b`, `qwen3b_v4`, `qwen3_8b`)**.
+> Generated (UTC): `2026-12-26T22:45:08Z` | Schema: `v1.1` | Compiler: pure Python stdlib
+> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (`v2`, `v3`, `v4`, `qwen3b`, `qwen3b_v4`, `qwen3_8b`, `v5_phase2`)**.
+> **800 distinct live graded episodes** = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** Ascend A3.
+> Phase 1 counts 12 distinct Ascend A3 runs. The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).
 
 ---
 
@@ -139,7 +141,7 @@
 
 > Hardware: `Huawei Ascend A3 (Dual-Die NPU)` | Split policy: `unified_18factory_strict_source_factory_group_split` | `leakage_check_passed=True` | Train factories (10): `abz5,ft06,la01,la02,la03,la04,la05,la07,la08,la09` | Val (2): `la06,orb01` | Test (6): `ft10,la10,mk01,mk02,mk03,orb02`
 
-### Ascend A3 Track Overview (`training/npu_results/`)
+### Phase 1 · Ascend A3 Track Overview (`training/npu_results/`)
 
 | Track | Dir | Model & Dataset | Status | Unseen-15 (`PASS / Score`) | Strict Test-11 (`PASS / Score`) | Adapter SHA-256 Prefix (agg / safetensors) |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -269,7 +271,7 @@
 | Unseen-15 | **Base** | `hf_npu/Qwen3-8B-Base` | 15 | 0.00% (0/15) | 0.00% | **0.0000** | N/A | 0.00% (0/15) | 0.00% (0/2) | 10.6 | — |
 | Strict Test-11 | **Base** | `hf_npu/Qwen3-8B-Base` | 11 | 0.00% (0/11) | 0.00% | **0.0000** | N/A | 0.00% (0/11) | 0.00% (0/2) | 10.73 | — |
 
-> Cross-family diagnostic finding (`qwen3_8b`, incomplete diagnostic — NOT a completed model track): Base Qwen3-8B scores 0/15 (0.0000) on Unseen-15 (0/11 on Strict Test-11). LoRA SFT on the identical 242 verified `data_v4` episodes converged in training (train_loss=0.2071, mean_token_accuracy=0.9962, adapter `c8a785ba7131`, `sft_train.log`, `assistant_only_loss` disabled during empty-`<think>` alignment), yet recorded 0/2 PASS on early-halted multi-turn eval (`sft_eval.log`) (DPO skipped) due to multi-turn `<think>`/`<tool_response>` chat-template sensitivity on hybrid-thinking Qwen3-8B; contrast with 100.0% PASS (15/15 on Qwen2.5-7B and 15/15 on Qwen2.5-3B under `data_v4`).
+> Phase 1 diagnostic (`qwen3_8b`, see Phase 2 for the completed v5 track): Base Qwen3-8B scores 0/15 (0.0000) on Unseen-15 (0/11 on Strict Test-11). LoRA SFT on the identical 242 verified `data_v4` episodes converged in training (train_loss=0.2071, mean_token_accuracy=0.9962, adapter `c8a785ba7131`, `sft_train.log`, `assistant_only_loss` disabled during empty-`<think>` alignment), yet recorded 0/2 PASS on early-halted multi-turn eval (`sft_eval.log`) (DPO skipped) due to multi-turn `<think>`/`<tool_response>` chat-template sensitivity on hybrid-thinking Qwen3-8B; contrast with 100.0% PASS (15/15 on Qwen2.5-7B and 15/15 on Qwen2.5-3B under `data_v4`).
 
 ### Cross-Hardware Parity Verification: Huawei Ascend A3 (NPU) -> NVIDIA A10 (CUDA)
 
@@ -294,3 +296,26 @@
 | Strict Test-11 | **DPO-v4-CUDA vs SFT-v4-CUDA** | 11 | +0.00 | +0.0000 [+0.0000, +0.0000] | +0.00 | +0.00 | **1.0000** (`0/0`) | 1.0000 |
 
 > **Bit-Exact Parity Audit (`parity_audit_ascend_vs_cuda.json`)**: Across all 15 tasks × 8 graded fields, `SFT-v4` has **`0/15` diffs (`0.0000` score drift, `0.0000` gap drift)** and `DPO-v4` has **`0/15` diffs (`0.0000` score drift, `0.0000` gap drift)** versus Ascend A3 `v4`, with `mk03_triple_cascade` achieving **`J = 3063`** (`+0.20%` vs exact `J*=3057`, `0.00%` vs frozen `3178` cap). Greedy `temperature=0` `DPO-CUDA == SFT-CUDA` independently confirms zero marginal DPO diff (`0/15` diffs) on NVIDIA CUDA. Note on untrained baseline: `Base-CUDA` (`0/15`, `0.0500`, `max_steps=12`) differs from `Base-NPU` (`1/15`, `0.1581`, `max_steps=10`) on 2 non-converged tasks (`v04_mk02_fjsp_clean_decoy`: `PASS 1.0 -> FAIL 0.0 [loop_detected]`; `v03_orb01_order_scope_change`: `PARTIAL 0.6221 -> FAIL 0.0 [json_format_error]`), reflecting BF16 numerical sensitivity in untrained greedy decoding while both trained checkpoints match bit-for-bit across NPU and CUDA.
+
+### Phase 2 · Ascend A3, v5
+
+**197 live graded episodes** include 13 complete runs and a separate two-task canary. Each split shows PASS / n and mean score. Feasible counts PASS + PARTIAL. Clean FA uses only clean controls. All runs used `max_steps=18`.
+
+| Run | All | Feasible | Val | Test | Frozen violations | Clean FA |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen2.5-7B-Base-ZeroCode-s18](../training/npu_results/v5_phase2/qwen25_7b_base_zerocode_s18.json) | 0/15 (0.0915) | 13.3% | 0/4 (0.1555) | 0/11 (0.0682) | 4 | 0/2 |
+| [Qwen2.5-7B-SFT-v5-ZeroCode](../training/npu_results/v5_phase2/qwen25_7b_sft_v5_zerocode.json) | 3/15 (0.2000) | 20.0% | 0/4 (0.0000) | 3/11 (0.2727) | 4 | 0/2 |
+| [Qwen2.5-7B-DPO-v5-ZeroCode](../training/npu_results/v5_phase2/qwen25_7b_dpo_v5_zerocode.json) | 2/15 (0.1333) | 13.3% | 0/4 (0.0000) | 2/11 (0.1818) | 4 | 0/2 |
+| [Qwen2.5-7B-Base-Code-s18](../training/npu_results/v5_phase2/qwen25_7b_base_code_s18.json) | 0/15 (0.0000) | 0.0% | 0/4 (0.0000) | 0/11 (0.0000) | 2 | 0/2 |
+| [Qwen2.5-7B-SFT-v5-Code-NoRepair](../training/npu_results/v5_phase2/qwen25_7b_sft_v5_code_norepair.json) | 4/15 (0.6136) | 86.7% | 2/4 (0.9061) | 2/11 (0.5072) | 1 | 1/2 |
+| [Qwen2.5-7B-SFT-v5-Code-WithRepair](../training/npu_results/v5_phase2/qwen25_7b_sft_v5_code_repair.json) | 4/15 (0.6249) | 86.7% | 2/4 (0.9061) | 2/11 (0.5227) | 0 | 1/2 |
+| [Qwen2.5-7B-DPO-v5-Code-WithRepair](../training/npu_results/v5_phase2/qwen25_7b_dpo_v5_code_repair.json) | 4/15 (0.5653) | 86.7% | 2/4 (0.9061) | 2/11 (0.4414) | 0 | 1/2 |
+| [Qwen3-8B-Base-Code-s18](../training/npu_results/v5_phase2/qwen3_8b_base_code_s18.json) | 0/15 (0.0000) | 0.0% | 0/4 (0.0000) | 0/11 (0.0000) | 0 | 0/2 |
+| [Qwen3-8B-SFT-v5-Code](../training/npu_results/v5_phase2/qwen3_8b_sft_v5_code.json) | 4/15 (0.5023) | 66.7% | 2/4 (0.9061) | 2/11 (0.3555) | 0 | 1/2 |
+| [Qwen3-8B-DPO-v5-Code](../training/npu_results/v5_phase2/qwen3_8b_dpo_v5_code.json) | 4/15 (0.4567) | 60.0% | 2/4 (0.9061) | 2/11 (0.2934) | 0 | 1/2 |
+| [Llama3.1-8B-Base-Code-s18](../training/npu_results/v5_phase2/llama31_8b_base_code_s18.json) | 0/15 (0.0500) | 6.7% | 0/4 (0.0000) | 0/11 (0.0682) | 0 | 0/2 |
+| [Llama3.1-8B-SFT-v5-Code](../training/npu_results/v5_phase2/llama31_8b_sft_v5_code.json) | 4/15 (0.5878) | 80.0% | 2/4 (0.8846) | 2/11 (0.4798) | 1 | 1/2 |
+| [Llama3.1-8B-DPO-v5-Code](../training/npu_results/v5_phase2/llama31_8b_dpo_v5_code.json) | 4/15 (0.5257) | 73.3% | 2/4 (0.9061) | 2/11 (0.3874) | 1 | 1/2 |
+| [Qwen3-8B-SFT-v5-Canary2](../training/npu_results/v5_phase2/qwen3_8b_sft_v5_canary2.json) | 1/2 (0.9107) | 100.0% | 0/1 (0.8214) | 1/1 (1.0000) | 0 | 0/1 |
+
+All three Diverse-Code SFT models reached 4/15 PASS. Off-policy Tree-DPO matched or improved Val-4 scores but reduced Test-11 scores in all four comparisons. See the [Phase 2 report](../training/npu_results/v5_phase2/README_PHASE2.md) for the repair ablation, McNemar tests and Qwen3 telemetry.

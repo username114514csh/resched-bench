@@ -1,0 +1,907 @@
+{
+  "models": {
+    "qwen25_7b_base_zerocode_s18.json": {
+      "all15": {
+        "n": 15,
+        "pass": 0,
+        "partial": 2,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.1333,
+        "avg_score": 0.0915,
+        "avg_gap_feasible_pct": 7.31,
+        "frozen_viol": 4,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 1,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.25,
+        "avg_score": 0.1555,
+        "avg_gap_feasible_pct": 14.63,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 0,
+        "partial": 1,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0909,
+        "avg_score": 0.0682,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 4,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": null,
+        "temperature": 0.0,
+        "allow_python": false,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "adapter_path": null,
+        "agent_id": "hf_npu/Qwen2.5-7B-Base-ZeroCode-s18"
+      }
+    },
+    "qwen25_7b_sft_v5_zerocode.json": {
+      "all15": {
+        "n": 15,
+        "pass": 3,
+        "partial": 0,
+        "pass_rate": 0.2,
+        "feasible_rate": 0.2,
+        "avg_score": 0.2,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 4,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 3,
+        "partial": 0,
+        "pass_rate": 0.2727,
+        "feasible_rate": 0.2727,
+        "avg_score": 0.2727,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 4,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "cfb4ba744e6a18dc3dcc588cbb2ade9a610ab0a0ec8b5f623a8558a76e09f357",
+        "temperature": 0.0,
+        "allow_python": false,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_zerocode_sft",
+        "agent_id": "hf_npu/Qwen2.5-7B-SFT-v5-ZeroCode"
+      }
+    },
+    "qwen25_7b_dpo_v5_zerocode.json": {
+      "all15": {
+        "n": 15,
+        "pass": 2,
+        "partial": 0,
+        "pass_rate": 0.1333,
+        "feasible_rate": 0.1333,
+        "avg_score": 0.1333,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 4,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 1,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 0,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.1818,
+        "avg_score": 0.1818,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 3,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "temperature": 0.0,
+        "repetition_penalty": 1.0,
+        "allow_python": false,
+        "enable_thinking": false,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "seed": 42,
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "sft_adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_zerocode_sft",
+        "dpo_adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_zerocode_dpo",
+        "adapter_sha256": "5969e1c47e023ff3bc7cf2740d780af1a91e84a79e40cc1038a190d267db5340",
+        "agent_id": "hf_npu/Qwen2.5-7B-DPO-v5-ZeroCode"
+      }
+    },
+    "qwen25_7b_base_code_s18.json": {
+      "all15": {
+        "n": 15,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 2,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 1,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 1,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": null,
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:1",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "adapter_path": null,
+        "agent_id": "hf_npu/Qwen2.5-7B-Base-Code-s18"
+      }
+    },
+    "qwen25_7b_sft_v5_code_norepair.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 9,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.8667,
+        "avg_score": 0.6136,
+        "avg_gap_feasible_pct": 103.89,
+        "frozen_viol": 1,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 7,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.8182,
+        "avg_score": 0.5072,
+        "avg_gap_feasible_pct": 145.95,
+        "frozen_viol": 1,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "254980d985e05382835566fb15204d410ea9e2edec10a99e09af5d4528c38ed6",
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_code_norepair_sft",
+        "agent_id": "hf_npu/Qwen2.5-7B-SFT-v5-Code-NoRepair"
+      }
+    },
+    "qwen25_7b_sft_v5_code_repair.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 9,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.8667,
+        "avg_score": 0.6249,
+        "avg_gap_feasible_pct": 59.74,
+        "frozen_viol": 0,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 7,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.8182,
+        "avg_score": 0.5227,
+        "avg_gap_feasible_pct": 82.17,
+        "frozen_viol": 0,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "8590a5ba1e31688aebc8e20ffe603f02c7c01926e7e21f4b551c921e3a38ca06",
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_code_repair_sft",
+        "agent_id": "hf_npu/Qwen2.5-7B-SFT-v5-Code-WithRepair"
+      }
+    },
+    "qwen25_7b_dpo_v5_code_repair.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 9,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.8667,
+        "avg_score": 0.5653,
+        "avg_gap_feasible_pct": 73.12,
+        "frozen_viol": 0,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 7,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.8182,
+        "avg_score": 0.4414,
+        "avg_gap_feasible_pct": 101.5,
+        "frozen_viol": 0,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "temperature": 0.0,
+        "repetition_penalty": 1.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "seed": 42,
+        "model_path": "/workspace/resched_npu_v5/models/Qwen2.5-7B-Instruct",
+        "sft_adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_code_repair_sft",
+        "dpo_adapter_path": "/workspace/resched_npu_v5/adapters/qwen25_7b_code_repair_dpo",
+        "adapter_sha256": "a21f22621cd954df56d88ba5d0ac47b17bbdaeea7a26e3d6a1f7209b70087329",
+        "agent_id": "hf_npu/Qwen2.5-7B-DPO-v5-Code-WithRepair"
+      }
+    },
+    "qwen3_8b_base_code_s18.json": {
+      "all15": {
+        "n": 15,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 0,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 0,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": null,
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen3-8B",
+        "adapter_path": null,
+        "agent_id": "hf_npu/Qwen3-8B-Base-Code-s18"
+      }
+    },
+    "qwen3_8b_sft_v5_canary2.json": {
+      "all15": {
+        "n": 2,
+        "pass": 1,
+        "partial": 1,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9107,
+        "avg_gap_feasible_pct": 8.22,
+        "frozen_viol": 0,
+        "clean_fa": "0/2"
+      },
+      "val4": {
+        "n": 1,
+        "pass": 0,
+        "partial": 1,
+        "pass_rate": 0.0,
+        "feasible_rate": 1.0,
+        "avg_score": 0.8214,
+        "avg_gap_feasible_pct": 16.43,
+        "frozen_viol": 0,
+        "clean_fa": "0/1"
+      },
+      "test11": {
+        "n": 1,
+        "pass": 1,
+        "partial": 0,
+        "pass_rate": 1.0,
+        "feasible_rate": 1.0,
+        "avg_score": 1.0,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_fa": "0/1"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "14d84746e962ec816e64f5c099b1b93d89a80d44be3e3c0eca4c47ab1913f39d",
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen3-8B",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/qwen3_8b_code_sft",
+        "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Canary2"
+      }
+    },
+    "qwen3_8b_sft_v5_code.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 6,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.6667,
+        "avg_score": 0.5023,
+        "avg_gap_feasible_pct": 47.97,
+        "frozen_viol": 0,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 4,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.5455,
+        "avg_score": 0.3555,
+        "avg_gap_feasible_pct": 73.77,
+        "frozen_viol": 0,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "14d84746e962ec816e64f5c099b1b93d89a80d44be3e3c0eca4c47ab1913f39d",
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Qwen3-8B",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/qwen3_8b_code_sft",
+        "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Code"
+      }
+    },
+    "qwen3_8b_dpo_v5_code.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 5,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.6,
+        "avg_score": 0.4567,
+        "avg_gap_feasible_pct": 49.38,
+        "frozen_viol": 0,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 3,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.4545,
+        "avg_score": 0.2934,
+        "avg_gap_feasible_pct": 81.47,
+        "frozen_viol": 0,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "temperature": 0.0,
+        "repetition_penalty": 1.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "stop_ids": [
+          151645,
+          151643
+        ],
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "seed": 42,
+        "model_path": "/workspace/resched_npu_v5/models/Qwen3-8B",
+        "sft_adapter_path": "/workspace/resched_npu_v5/adapters/qwen3_8b_code_sft",
+        "dpo_adapter_path": "/workspace/resched_npu_v5/adapters/qwen3_8b_code_dpo",
+        "adapter_sha256": "a349d8b6b258b6a87bc0ea0cf9e17284ad799e9f2fdaf1d23c4fe9d9f770228b",
+        "agent_id": "hf_npu/Qwen3-8B-DPO-v5-Code"
+      }
+    },
+    "llama31_8b_base_code_s18.json": {
+      "all15": {
+        "n": 15,
+        "pass": 0,
+        "partial": 1,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0667,
+        "avg_score": 0.05,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_fa": "0/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 0,
+        "partial": 0,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0,
+        "avg_score": 0.0,
+        "avg_gap_feasible_pct": null,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 0,
+        "partial": 1,
+        "pass_rate": 0.0,
+        "feasible_rate": 0.0909,
+        "avg_score": 0.0682,
+        "avg_gap_feasible_pct": 0.0,
+        "frozen_viol": 0,
+        "clean_fa": "0/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          128009,
+          128001,
+          128008
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": null,
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:1",
+        "model_path": "/workspace/resched_npu_v5/models/Llama-3.1-8B-Instruct",
+        "adapter_path": null,
+        "agent_id": "hf_npu/Llama3.1-8B-Base-Code-s18"
+      }
+    },
+    "llama31_8b_sft_v5_code.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 8,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.8,
+        "avg_score": 0.5878,
+        "avg_gap_feasible_pct": 51.62,
+        "frozen_viol": 1,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.8846,
+        "avg_gap_feasible_pct": 14.08,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 6,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.7273,
+        "avg_score": 0.4798,
+        "avg_gap_feasible_pct": 70.39,
+        "frozen_viol": 1,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "stop_ids": [
+          128009,
+          128001,
+          128008
+        ],
+        "repetition_penalty": 1.0,
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "adapter_sha256": "14df609472c426401d0dea05858a6076ba63a791d27fc9af9a5dd8dac972ca45",
+        "temperature": 0.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "seed": 42,
+        "device": "npu:0",
+        "model_path": "/workspace/resched_npu_v5/models/Llama-3.1-8B-Instruct",
+        "adapter_path": "/workspace/resched_npu_v5/adapters/llama31_8b_code_sft",
+        "agent_id": "hf_npu/Llama3.1-8B-SFT-v5-Code"
+      }
+    },
+    "llama31_8b_dpo_v5_code.json": {
+      "all15": {
+        "n": 15,
+        "pass": 4,
+        "partial": 7,
+        "pass_rate": 0.2667,
+        "feasible_rate": 0.7333,
+        "avg_score": 0.5257,
+        "avg_gap_feasible_pct": 113.02,
+        "frozen_viol": 1,
+        "clean_fa": "1/15"
+      },
+      "val4": {
+        "n": 4,
+        "pass": 2,
+        "partial": 2,
+        "pass_rate": 0.5,
+        "feasible_rate": 1.0,
+        "avg_score": 0.9061,
+        "avg_gap_feasible_pct": 9.26,
+        "frozen_viol": 0,
+        "clean_fa": "0/4"
+      },
+      "test11": {
+        "n": 11,
+        "pass": 2,
+        "partial": 5,
+        "pass_rate": 0.1818,
+        "feasible_rate": 0.6364,
+        "avg_score": 0.3874,
+        "avg_gap_feasible_pct": 172.31,
+        "frozen_viol": 1,
+        "clean_fa": "1/11"
+      },
+      "eval_config": {
+        "max_steps": 18,
+        "max_new_tokens": 3072,
+        "max_ctx": 24576,
+        "temperature": 0.0,
+        "repetition_penalty": 1.0,
+        "allow_python": true,
+        "enable_thinking": false,
+        "stop_ids": [
+          128009,
+          128001,
+          128008
+        ],
+        "dtype": "bfloat16",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "seed": 42,
+        "model_path": "/workspace/resched_npu_v5/models/Llama-3.1-8B-Instruct",
+        "sft_adapter_path": "/workspace/resched_npu_v5/adapters/llama31_8b_code_sft",
+        "dpo_adapter_path": "/workspace/resched_npu_v5/adapters/llama31_8b_code_dpo",
+        "adapter_sha256": "5ce784e55710a57ac9360818dcad33c5f62192532efef2b4fd63f940903d47e4",
+        "agent_id": "hf_npu/Llama3.1-8B-DPO-v5-Code"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "a": "qwen25_7b_base_zerocode_s18.json",
+      "b": "qwen25_7b_sft_v5_zerocode.json",
+      "wins": 3,
+      "losses": 0,
+      "mcnemar_p": 0.25,
+      "avg_score_delta": 0.1085
+    },
+    {
+      "a": "qwen25_7b_sft_v5_zerocode.json",
+      "b": "qwen25_7b_dpo_v5_zerocode.json",
+      "wins": 0,
+      "losses": 1,
+      "mcnemar_p": 1.0,
+      "avg_score_delta": -0.0667
+    },
+    {
+      "a": "qwen25_7b_base_code_s18.json",
+      "b": "qwen25_7b_sft_v5_code_norepair.json",
+      "wins": 4,
+      "losses": 0,
+      "mcnemar_p": 0.125,
+      "avg_score_delta": 0.6136
+    },
+    {
+      "a": "qwen25_7b_sft_v5_code_norepair.json",
+      "b": "qwen25_7b_sft_v5_code_repair.json",
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_p": 1.0,
+      "avg_score_delta": 0.0113
+    },
+    {
+      "a": "qwen25_7b_sft_v5_code_repair.json",
+      "b": "qwen25_7b_dpo_v5_code_repair.json",
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_p": 1.0,
+      "avg_score_delta": -0.0596
+    },
+    {
+      "a": "qwen3_8b_base_code_s18.json",
+      "b": "qwen3_8b_sft_v5_code.json",
+      "wins": 4,
+      "losses": 0,
+      "mcnemar_p": 0.125,
+      "avg_score_delta": 0.5023
+    },
+    {
+      "a": "qwen3_8b_sft_v5_code.json",
+      "b": "qwen3_8b_dpo_v5_code.json",
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_p": 1.0,
+      "avg_score_delta": -0.0456
+    },
+    {
+      "a": "llama31_8b_base_code_s18.json",
+      "b": "llama31_8b_sft_v5_code.json",
+      "wins": 4,
+      "losses": 0,
+      "mcnemar_p": 0.125,
+      "avg_score_delta": 0.5378
+    },
+    {
+      "a": "llama31_8b_sft_v5_code.json",
+      "b": "llama31_8b_dpo_v5_code.json",
+      "wins": 0,
+      "losses": 0,
+      "mcnemar_p": 1.0,
+      "avg_score_delta": -0.062
+    }
+  ]
+}

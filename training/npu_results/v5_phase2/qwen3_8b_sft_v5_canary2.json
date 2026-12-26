@@ -1,0 +1,117 @@
+{
+  "benchmark": "ReschedBench",
+  "num_models": 1,
+  "num_episodes": 2,
+  "overall_failure_attribution": {
+    "none": 1,
+    "material_missing": 0,
+    "env_or_verifier_fault": 0,
+    "agent_execution_error": 1
+  },
+  "rankings": [
+    {
+      "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Canary2",
+      "backend_name": "hf_npu",
+      "model_name": "Qwen3-8B-SFT-v5-Canary2",
+      "num_tasks": 2,
+      "pass_count": 1,
+      "partial_count": 1,
+      "fail_count": 0,
+      "pass_rate": 0.5,
+      "partial_rate": 0.5,
+      "fail_rate": 0.0,
+      "avg_score": 0.9107,
+      "feasible_count": 2,
+      "feasible_rate": 1.0,
+      "avg_optimality_gap_pct": 8.2155,
+      "avg_steps": 13.0,
+      "avg_turns": 13.0,
+      "avg_elapsed_ms": 190439.38,
+      "avg_tokens_est": 58821.0,
+      "frozen_prefix_violation_count": 0,
+      "frozen_prefix_violation_rate": 0.0,
+      "clean_control_count": 1,
+      "clean_control_false_alarm_count": 0,
+      "clean_control_false_alarm_rate": 0.0,
+      "format_error_total": 0,
+      "step_limit_exceeded_count": 0,
+      "loop_detected_count": 0,
+      "sandbox_escape_attempt_total": 0,
+      "failure_attribution": {
+        "none": 1,
+        "material_missing": 0,
+        "env_or_verifier_fault": 0,
+        "agent_execution_error": 1
+      },
+      "failure_subreasons": {
+        "passed": 1,
+        "suboptimal_schedule_gap": 1
+      },
+      "rank": 1
+    }
+  ],
+  "per_task": [
+    {
+      "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Canary2",
+      "task_id": "v03_la06_export_rush_order",
+      "verdict": "PARTIAL",
+      "score": 0.8214,
+      "objective_value": 2388,
+      "optimal_objective": 2051,
+      "optimality_gap_pct": 16.431,
+      "num_steps": 13,
+      "total_elapsed_ms": 192933.959,
+      "total_tokens_est": 57625,
+      "frozen_prefix_violated": false,
+      "is_clean_control": false,
+      "clean_control_false_alarm": false,
+      "termination_reason": "finished",
+      "step_limit_exceeded": false,
+      "failure_category": "agent_execution_error",
+      "failure_subreason": "suboptimal_schedule_gap"
+    },
+    {
+      "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Canary2",
+      "task_id": "v03_ft10_clean_no_conflict",
+      "verdict": "PASS",
+      "score": 1.0,
+      "objective_value": 0,
+      "optimal_objective": 0,
+      "optimality_gap_pct": 0.0,
+      "num_steps": 13,
+      "total_elapsed_ms": 187944.797,
+      "total_tokens_est": 60017,
+      "frozen_prefix_violated": false,
+      "is_clean_control": true,
+      "clean_control_false_alarm": false,
+      "termination_reason": "finished",
+      "step_limit_exceeded": false,
+      "failure_category": "none",
+      "failure_subreason": "passed"
+    }
+  ],
+  "eval_config": {
+    "max_steps": 18,
+    "max_new_tokens": 3072,
+    "max_ctx": 24576,
+    "stop_ids": [
+      151645,
+      151643
+    ],
+    "repetition_penalty": 1.0,
+    "dtype": "bfloat16",
+    "splits": [
+      "val",
+      "test"
+    ],
+    "adapter_sha256": "14d84746e962ec816e64f5c099b1b93d89a80d44be3e3c0eca4c47ab1913f39d",
+    "temperature": 0.0,
+    "allow_python": true,
+    "enable_thinking": false,
+    "seed": 42,
+    "device": "npu:0",
+    "model_path": "/workspace/resched_npu_v5/models/Qwen3-8B",
+    "adapter_path": "/workspace/resched_npu_v5/adapters/qwen3_8b_code_sft",
+    "agent_id": "hf_npu/Qwen3-8B-SFT-v5-Canary2"
+  }
+}

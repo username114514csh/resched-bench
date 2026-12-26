@@ -63,9 +63,38 @@ def main(argv: list[str] | None = None) -> None:
     p_exp.add_argument("--heldout", nargs="*", default=["la01"])
     p_exp.add_argument("--out-dir", default="demo_outputs")
 
+    p_explore = sub.add_parser("explore", help="Build replay-verified train-only SFT and DPO datasets")
+    p_explore.add_argument("--tasks-root", default="tasks_v03")
+    p_explore.add_argument("--manifest", type=Path, help="Defaults to the unified 18-factory split")
+    p_explore.add_argument("--out-dir", required=True)
+    p_explore.add_argument("--mode", choices=["code", "zerocode"], default="code")
+    p_explore.add_argument("--strategies", nargs="+", help="Space- or comma-separated strategy names")
+    p_explore.add_argument("--self-repair-ratio", type=float, default=0.25)
+    p_explore.add_argument("--no-self-repair", action="store_true")
+    p_explore.add_argument("--max-tasks", type=int)
+    p_explore.add_argument("--workers", type=int, default=1)
+    p_explore.add_argument("--seed", type=int, default=42)
+    p_explore.add_argument("--strict-train-only", action="store_true", help="Also require manifest task IDs")
+
     args = parser.parse_args(argv)
 
-    if args.cmd == "generate-mvp":
+    if args.cmd == "explore":
+        from .explorer import DEFAULT_MANIFEST, explore, load_train_only_task_dirs
+
+        manifest = args.manifest or DEFAULT_MANIFEST
+        names = [s.strip() for group in args.strategies for s in group.split(",")] if args.strategies else None
+        try:
+            tasks = load_train_only_task_dirs(manifest, args.tasks_root, strict_train_only=args.strict_train_only)
+            stats = explore(
+                tasks, args.out_dir, manifest_path=manifest, allow_python=args.mode == "code",
+                strategies=names, include_self_repair=not args.no_self_repair,
+                self_repair_ratio=args.self_repair_ratio, max_tasks=args.max_tasks,
+                workers=args.workers, seed=args.seed, strict_train_only=args.strict_train_only,
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            p_explore.error(str(exc))
+        print(json.dumps(stats, indent=2))
+    elif args.cmd == "generate-mvp":
         created = generate_mvp_suite(args.orlib_dir, args.out_dir)
         for p in created:
             print(f"GENERATED: {p}")

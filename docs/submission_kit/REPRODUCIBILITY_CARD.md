@@ -92,13 +92,8 @@ python scripts/run_llm_benchmark.py --backend heuristic --tasks-root tasks_v03 -
 # Rebuild offline zero-CDN interactive workbench (studio/static_studio.html; held-out splits redacted)
 python studio/build_static_studio.py
 
-# Full 6-suite verification (238 tests across core, analysis, training, eval_kit, expert_pack, verl_env)
-pytest tests/ -v
-pytest analysis/test_analysis.py -v
-pytest training/tests/test_training_pipeline.py -v
-pytest eval_kit/test_eval_kit.py -v
-pytest expert_pack/test_expert_pack.py -v
-pytest verl_env/test_verl_env.py -v
+# Full six-suite verification, including the explorer and Qwen3 template tests
+pytest tests/ analysis/ training/ eval_kit/ expert_pack/ verl_env/ -v
 ```
 
 Verified references:
@@ -109,7 +104,7 @@ Verified references:
 - `demo_outputs/master_cross_vendor_leaderboard.md` (**`378` cross-vendor episodes = `186` Code-Sandbox + `192` Pure-LLM Zero-Code**):
   - **Code-Sandbox (`186` eps)**: `v0.3` (`114` eps, **6** models evaluated: `Neon-H`/`Neon-XH`/`Helium-XH`/`Claude Opus 5.6` [`12/24` partial]/`GPT-6.3-Astra` [`6/24` partial] `1.0000`, `Helium-H` `0.9998`); `Hard v0.4` (`72` eps, all **6** models `12/12`): `Gemini-4-Neon-High 100.0% (0.9993)` -> `Claude Opus 5.6 50.0% (0.8631)`, all `mk03` `3067–3175` strictly above exact `J*=3057`.
   - **Pure-LLM Zero-Code (`192` eps, `allow_python=False`)**: `v0.3` (`120` eps, `5` models × `24`: `GPT-6.3-Astra 95.8% 0.9862` -> `Helium-XH 70.8% 0.8512`) + `Hard v0.4` (`72` eps, all **6** models `12/12`: `Claude Opus 5.6 12/12 0.9987`, `Neon-XH 12/12 0.9871`, `Neon-H 12/12 0.9746`, `GPT-6.3-Astra 11/12 0.9550`, `Helium-H 7/12 0.7596`, `Helium-XH 6/12 0.7773`); **`29/29` (`100%`)** non-PASS errors = `constraint/planning` (`0` `perception/parsing`, `0` `tool/format`); `Gemini-Helium` shows persistent `High > XHigh` Overthinking Inversion across all 3 regimes while `Gemini-4-Neon` scales positively with `XHigh` under Zero-Code.
-- Full test matrix: `tests/` (`148`), `analysis/` (`9`), `training/` (`17`), `eval_kit/` (`7`), `expert_pack/` (`41`), `verl_env/` (`16`) -> **`238 / 238` passed**.
+- The six suites collect 285 tests. On Windows hosts where Git Bash cannot start, `-k "not test_shell_scripts_portable_and_valid_syntax"` explicitly excludes the two shell syntax cases (283 passed, 2 deselected). `-k "not bash"` alone selects both cases.
 
 ---
 
@@ -220,7 +215,7 @@ python3 training/eval_gain_report.py \
   --n-bootstrap 10000 --seed 42
 ```
 
-### Verified Ascend A3 Training & NVIDIA A10 CUDA Parity Results (`270` Unseen-15 Track-Stage Episodes = `225` NPU + `45` CUDA)
+### Phase 1 · Verified Ascend A3 Training & NVIDIA A10 CUDA Parity Results (`225` Distinct Unseen-15 Episodes = `180` NPU + `45` CUDA)
 
 | Track | Model | Unseen-15 (`Val 2 + Test 6`) | Strict Test-11 (`Test 6`) | McNemar `p` (U15 / T11 vs Base) | Verified Adapter SHA-256 (agg / `safetensors`) |
 | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -236,12 +231,54 @@ python3 training/eval_gain_report.py \
 **Reproducibility & Methodological Notes**:
 - **Teacher-template distillation & `DPO == SFT`**: `v2`/`v3`/`v4` distill a canonical pure-stdlib workflow (`v4`: `6` unique assistant-flow templates incl. self-correction), matching the zero-LLM Direct Teacher Template `v4` ceiling (`15/15, 0.9921, gap 0.52%`, `mk03=3063`). At greedy `temperature=0`, `v3`/`v4`/`qwen3b` DPO tie SFT identically (`0/15` diffs); only `v2` shows `+13.33 pp` DPO lift (with a `mk03_triple_cascade` trade-off), and `v4` DPO used `lora_r=16` (`161.5 MB`) to fit `64 GB` HBM.
 - **Iterative progression & eval step budget**: `v2 -> v3 -> v4` is an iterative teacher-template & data-scale progression (not an isolated causal ablation); Ascend A3 `Base` ran `max_steps=10` vs `12` for SFT/DPO (NVIDIA A10 CUDA parity aligned all three stages to `max_steps=12`), and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
-- **`Qwen3-8B` diagnostic**: Reported strictly as an incomplete diagnostic run (`Base 0/15`, `SFT 0/2` early-halted with `assistant_only_loss` disabled during empty-`<think>` alignment); hybrid-thinking models require token-exact train/eval chat-template verification.
+- The Phase 1 `Qwen3-8B` SFT diagnostic stopped at 0/2. Phase 2 used a matched non-thinking template and assistant-only loss.
 - **Completed NVIDIA A10 CUDA Parity Verification (`training/cuda_parity_results/`)**: Ascend A3-trained `Qwen2.5-7B-v4` LoRA weights (`sft_lora 1e94680382a3`, `dpo_lora 8854ebb2e03f`) were verified offline on `NVIDIA A10` (`torch 2.13.0+cu130`, `CUDA 13.0`, `seed=42`, `max_new_tokens=3072`, unified `max_steps=12`, zero `torch_npu`). Both `SFT-v4-CUDA` and `DPO-v4-CUDA` achieved **`15/15` (`0.9921`, `0.52%` gap, `mk03=3063`) with `0/15` task diffs and `0.0000` score/gap drift** versus Ascend A3 (`parity_audit_ascend_vs_cuda.json`), lifting `Base-CUDA 0/15 (0.0500)` (`McNemar p<0.0001`; `Test-11 11/11 [0.9899]`, `p=0.0010`) and independently confirming greedy `DPO == SFT` on CUDA. Untrained `Base-CUDA` differs from `Base-NPU` (`1/15, 0.1581, max_steps=10`) on 2 non-converged tasks (`v04_mk02_fjsp_clean_decoy`, `v03_orb01_order_scope_change`).
 
 ---
 
-## 8. Validate This Submission Kit
+## 8. Phase 2 · Train-10 generation and held-out verification
+
+The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **800 distinct live graded episodes** including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
+
+A small public-pack run exercises all four strategies in [explorer.py](../../resched_bench/explorer.py).
+
+```bash
+resched-bench explore --tasks-root tasks_v03 --strict-train-only --mode code --max-tasks 1 --seed 42 --out-dir training/dryrun_out/explore
+python -c "from pathlib import Path; from scripts.compile_master_leaderboard import build_phase2; p = build_phase2(Path.cwd()); print(p['full_run_episodes'], p['canary_episodes'], p['num_episodes'])"
+```
+
+The second command checks local per-task JSONs against [split metrics](../../training/npu_results/v5_phase2/phase2_summary_metrics.json) and should print `195 2 197`. Rebuilding all four axes also requires the external blind evaluation archive with `graded_summary.json` and graded workspaces. With `ARCHIVE` set to that directory, run `python scripts/compile_master_leaderboard.py --scratch-dir "$ARCHIVE"`.
+
+For the [full v5 builds](../../training/npu_results/v5_phase2/data_v5_build_summary.json), the training pool included additional synthetic Train-10 tasks outside the repository. Both code arms used the same 100 tasks, strategies and seed 42. Disable self-repair in one arm and request 0.25 in the other (realized 71/240). Zero-Code used 110 tasks (75/263 repairs). All builds report replay 1.0 and zero validation or test overlap.
+
+- Train with bf16, LoRA rank 16 and alpha 32, `assistant_only_loss=True` for SFT. Use `max_steps=18`, `max_new_tokens=3072`, `max_ctx=24576`, `temperature=0`, `repetition_penalty=1.0` and `seed=42` for all evaluations.
+- Check the template with [Qwen3 parity tests](../../training/tests/test_qwen3_template_parity.py). The external Qwen3 traces show 0 visible `<think>` leaks and 0 context truncations over 45 full-run episodes. Only Base and SFT retained explicit generation counters.
+- Verify 4/15 PASS after Diverse-Code SFT for Qwen2.5-7B-Instruct, Qwen3-8B and Meta Llama-3.1-8B-Instruct. Qwen2.5 self-repair raises the mean 0.6136 → 0.6249 at fixed PASS. With Python disabled, Qwen2.5 goes 0/15 → 3/15 → 2/15.
+- Compare off-policy Tree-DPO against SFT separately on Val-4 and Test-11. Llama improves 0.8846 → 0.9061 on validation. All four Test-11 means decline by 0.0621–0.0924. The All-15 declines are 0.0456–0.0667. Keep future [on-policy pairs](../../training/build_onpolicy_pairs.py) confined to training factories.
+
+### Reproduce stacked Phase 2 DPO evaluation
+
+[`training/npu_local_eval.py`](../../training/npu_local_eval.py) accepts a single `--adapter`. Each DPO run requires its matching SFT checkpoint first. For Qwen2.5-7B Code, use the SFT checkpoint **with repair**. Applying `dpo_lora` directly to the original base skips the SFT weights.
+
+For an in-memory evaluation, load the original model as `base` in bf16 and set `sft` and `dpo` to the matching `sft_lora` and `dpo_lora` directories. Merge in this order and use `model` for inference.
+
+```python
+from peft import PeftModel
+
+merged_sft = PeftModel.from_pretrained(base, sft).merge_and_unload()
+model = PeftModel.from_pretrained(merged_sft, dpo).merge_and_unload()
+model.eval()
+```
+
+For CLI evaluation, save `merged_sft` and its tokenizer in `merged_sft/` **before** loading DPO. The [SFT trainer](../../training/run_lora_sft_dpo.py) can also save both with `--merged-out merged_sft`. From the repository root, run the following with the matching adapter in `dpo_lora/`. The evaluator merges that adapter into the saved SFT model. Add `--no-python` for Zero-Code.
+
+```bash
+python training/npu_local_eval.py --model merged_sft --adapter dpo_lora \
+  --label DPO --splits val,test --max-steps 18 --max-new-tokens 3072 \
+  --max-ctx 24576 --temperature 0 --seed 42 --out training/dryrun_out/dpo.json
+```
+
+## 9. Validate This Submission Kit
 
 ```bash
 python docs/submission_kit/validate_kit.py
