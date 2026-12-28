@@ -1,0 +1,21 @@
+{
+  "onpolicy_pass_rate": 0.34375,
+  "grpo_reward_mean": 0.3703125,
+  "grpo_reward_std": 0.45601181710976524,
+  "num_rft_rows": 11,
+  "num_onpolicy_pass": 44,
+  "num_onpolicy_hard_neg": 84,
+  "num_pairs": 68,
+  "num_onpolicy_chosen_pairs": 0,
+  "num_ref_chosen_pairs": 68,
+  "failure_mode_breakdown": {
+    "hard_constraint_violation": 23,
+    "frozen_prefix_violation": 51,
+    "json_format_error": 8,
+    "loop_detected": 2
+  },
+  "leakage_check_passed": true,
+  "skipped": {
+    "unmatched_negative": 16
+  }
+}

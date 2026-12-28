@@ -24,6 +24,7 @@ from resched_bench.agent_runner import (
     build_leaderboard,
     parse_action_json,
 )
+from training.build_onpolicy_pairs import TrainSplit
 from training.device_utils import detect_device, set_deterministic_seed
 from training.run_lora_sft_dpo import _encode, _render_chat
 
@@ -238,6 +239,40 @@ def _resolve_task_dirs(manifest_path: Path, splits: Sequence[str], task_ids: Opt
     return [index[t] for t in wanted]
 
 
+def _explicit_task_dirs(path: Path) -> List[Path]:
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("--task-dirs-file must contain a non-empty JSON list")
+    dirs = []
+    for entry in entries:
+        raw = (entry.get("task_dir") or entry.get("path")) if isinstance(entry, dict) else entry
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError(f"Invalid task directory entry: {entry!r}")
+        directory = Path(raw)
+        if not directory.is_absolute() and not directory.exists():
+            directory = path.parent / directory
+        if not (directory / "public_workspace").is_dir():
+            raise ValueError(f"Missing task directory or public_workspace: {directory}")
+        dirs.append(directory)
+    return dirs
+
+
+def _train_identities(task_dirs):
+    split = TrainSplit()
+    identities = {}
+    for directory in task_dirs:
+        spec_path = directory / "private_eval" / "task_spec.json"
+        try:
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            identities[directory] = split.validate_identity(
+                spec["task_id"], spec["factory_id"], spec["instance"]["source_sha256"],
+                require_train_source=False,
+            )
+        except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"Cannot verify Train-10 identity for {directory}") from exc
+    return identities
+
+
 def _adapter_sha256(adapter_path):
     if not adapter_path:
         return None
@@ -258,6 +293,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--manifest", default=str(REPO_ROOT / "training" / "unified_18factory_split_manifest.json"))
     parser.add_argument("--splits", default="val,test", help="Comma-separated splits from manifest (default: val,test).")
     parser.add_argument("--task-ids", default=None, help="Optional comma-separated subset of task IDs.")
+    parser.add_argument("--task-dirs-file", type=Path, help="JSON list of task paths instead of manifest selection.")
+    parser.add_argument("--train-only", action="store_true", help="Verify all task identities against Train-10 before loading weights.")
+    parser.add_argument("--num-rollouts", type=int, default=1, help="Rollouts per task (default: 1).")
     parser.add_argument("--device", default="auto", choices=["auto", "cuda", "npu", "cpu"])
     parser.add_argument("--device-index", type=int, default=0)
     parser.add_argument("--max-steps", type=int, default=12)
@@ -271,6 +309,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--save-trajectories", default=None, help="Optional output path for full episode trajectories JSON.")
     parser.add_argument("--dry-run-template", action="store_true", help="Print a sample chat and stop IDs without weights.")
     args = parser.parse_args(argv)
+    if args.num_rollouts < 1:
+        parser.error("--num-rollouts must be positive")
     if args.dry_run_template:
         tok = _load_tokenizer(args.model, args.adapter)
         sample = [
@@ -285,10 +325,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.label or not args.out:
         parser.error("--label and --out are required for evaluation")
 
-    set_deterministic_seed(args.seed, deterministic=True)
     splits = [s.strip() for s in args.splits.split(",") if s.strip()]
     tids = [t.strip() for t in args.task_ids.split(",") if t.strip()] if args.task_ids else None
-    task_dirs = _resolve_task_dirs(Path(args.manifest), splits, tids)
+    if args.task_dirs_file:
+        task_dirs = _explicit_task_dirs(args.task_dirs_file)
+        splits = ["train"] if args.train_only else []
+    else:
+        task_dirs = _resolve_task_dirs(Path(args.manifest), splits, tids)
+    identities = _train_identities(task_dirs) if args.train_only else {}
+    if args.num_rollouts == 1 or args.temperature <= 0:
+        set_deterministic_seed(args.seed, deterministic=True)
     print(f"[{args.label}] Loading {args.model} (adapter={args.adapter}) on {args.device}:{args.device_index} for {len(task_dirs)} tasks...", flush=True)
 
     t0 = time.perf_counter()
@@ -307,18 +353,29 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     runner = AgentRunner(allow_python=not args.no_python, python_timeout_s=15.0)
     episodes: List[Dict[str, Any]] = []
-    for idx, td in enumerate(task_dirs, start=1):
+    trials = ((td, k) for td in task_dirs for k in range(args.num_rollouts))
+    for idx, (td, k) in enumerate(trials, start=1):
         ts = time.perf_counter()
+        rollout_seed = args.seed + k * 1000
+        if args.num_rollouts > 1 and args.temperature > 0:
+            set_deterministic_seed(rollout_seed, deterministic=True)
         # The runner may return a material error before its backend reset hook.
         if args.save_trajectories:
             backend.reset_episode()
         ep = runner.run_episode(td, backend, max_steps=args.max_steps)
+        if args.num_rollouts > 1:
+            ep.update(rollout_idx=k, rollout_seed=rollout_seed)
+        if args.train_only:
+            identity = identities[td]
+            if any(ep.get(key, value) != value for key, value in identity.items()):
+                raise ValueError(f"Episode identity conflicts with Train-10 task spec for {td}")
+            ep.update(identity)
         if args.save_trajectories:
             ep["messages"] = backend.episode_messages
             ep["generation_usage"] = backend.generation_usage
         episodes.append(ep)
         print(
-            f"[{args.label}] ({idx}/{len(task_dirs)}) {td.name}: {ep.get('verdict')} "
+            f"[{args.label}] ({idx}/{len(task_dirs) * args.num_rollouts}) {td.name}: {ep.get('verdict')} "
             f"score={ep.get('score')} gap={ep.get('optimality_gap_pct')} steps={ep.get('num_steps')} "
             f"froz={ep.get('frozen_prefix_violated')} cleanFA={ep.get('clean_control_false_alarm')} "
             f"t={time.perf_counter() - ts:.1f}s",
@@ -344,6 +401,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "adapter_path": args.adapter,
         "agent_id": backend.agent_id,
     }
+    if args.num_rollouts > 1 or args.train_only or args.task_dirs_file:
+        lb_dict["eval_config"].update(num_rollouts=args.num_rollouts, train_only=args.train_only)
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(lb_dict, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

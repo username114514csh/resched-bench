@@ -104,7 +104,7 @@ Verified references:
 - `demo_outputs/master_cross_vendor_leaderboard.md` (**`378` cross-vendor episodes = `186` Code-Sandbox + `192` Pure-LLM Zero-Code**):
   - **Code-Sandbox (`186` eps)**: `v0.3` (`114` eps, **6** models evaluated: `Neon-H`/`Neon-XH`/`Helium-XH`/`Claude Opus 5.6` [`12/24` partial]/`GPT-6.3-Astra` [`6/24` partial] `1.0000`, `Helium-H` `0.9998`); `Hard v0.4` (`72` eps, all **6** models `12/12`): `Gemini-4-Neon-High 100.0% (0.9993)` -> `Claude Opus 5.6 50.0% (0.8631)`, all `mk03` `3067–3175` strictly above exact `J*=3057`.
   - **Pure-LLM Zero-Code (`192` eps, `allow_python=False`)**: `v0.3` (`120` eps, `5` models × `24`: `GPT-6.3-Astra 95.8% 0.9862` -> `Helium-XH 70.8% 0.8512`) + `Hard v0.4` (`72` eps, all **6** models `12/12`: `Claude Opus 5.6 12/12 0.9987`, `Neon-XH 12/12 0.9871`, `Neon-H 12/12 0.9746`, `GPT-6.3-Astra 11/12 0.9550`, `Helium-H 7/12 0.7596`, `Helium-XH 6/12 0.7773`); **`29/29` (`100%`)** non-PASS errors = `constraint/planning` (`0` `perception/parsing`, `0` `tool/format`); `Gemini-Helium` shows persistent `High > XHigh` Overthinking Inversion across all 3 regimes while `Gemini-4-Neon` scales positively with `XHigh` under Zero-Code.
-- The six suites collect 285 tests. On Windows hosts where Git Bash cannot start, `-k "not test_shell_scripts_portable_and_valid_syntax"` explicitly excludes the two shell syntax cases (283 passed, 2 deselected). `-k "not bash"` alone selects both cases.
+- The six suites collect 331 tests. On Windows hosts where Git Bash cannot start, `-k "not (run_hidevlab_train or run_cuda_eval)"` (or `-k "not test_shell_scripts_portable_and_valid_syntax"`) explicitly excludes the two shell syntax cases (**329 passed, 2 deselected**). `-k "not bash"` alone selects both cases.
 
 ---
 
@@ -238,7 +238,7 @@ python3 training/eval_gain_report.py \
 
 ## 8. Phase 2 · Train-10 generation and held-out verification
 
-The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **800 distinct live graded episodes** including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
+The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **1,310 distinct live graded episodes** including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
 
 A small public-pack run exercises all four strategies in [explorer.py](../../resched_bench/explorer.py).
 
@@ -254,7 +254,7 @@ For the [full v5 builds](../../training/npu_results/v5_phase2/data_v5_build_summ
 - Train with bf16, LoRA rank 16 and alpha 32, `assistant_only_loss=True` for SFT. Use `max_steps=18`, `max_new_tokens=3072`, `max_ctx=24576`, `temperature=0`, `repetition_penalty=1.0` and `seed=42` for all evaluations.
 - Check the template with [Qwen3 parity tests](../../training/tests/test_qwen3_template_parity.py). The external Qwen3 traces show 0 visible `<think>` leaks and 0 context truncations over 45 full-run episodes. Only Base and SFT retained explicit generation counters.
 - Verify 4/15 PASS after Diverse-Code SFT for Qwen2.5-7B-Instruct, Qwen3-8B and Meta Llama-3.1-8B-Instruct. Qwen2.5 self-repair raises the mean 0.6136 → 0.6249 at fixed PASS. With Python disabled, Qwen2.5 goes 0/15 → 3/15 → 2/15.
-- Compare off-policy Tree-DPO against SFT separately on Val-4 and Test-11. Llama improves 0.8846 → 0.9061 on validation. All four Test-11 means decline by 0.0621–0.0924. The All-15 declines are 0.0456–0.0667. Keep future [on-policy pairs](../../training/build_onpolicy_pairs.py) confined to training factories.
+- Compare off-policy Tree-DPO against SFT separately on Val-4 and Test-11. Llama improves 0.8846 → 0.9061 on validation. All four Test-11 means decline by 0.0621–0.0924. The All-15 declines are 0.0456–0.0667. Keep [on-policy pairs](../../training/build_onpolicy_pairs.py) confined to training factories.
 
 ### Reproduce stacked Phase 2 DPO evaluation
 
@@ -278,7 +278,29 @@ python training/npu_local_eval.py --model merged_sft --adapter dpo_lora \
   --max-ctx 24576 --temperature 0 --seed 42 --out training/dryrun_out/dpo.json
 ```
 
-## 9. Validate This Submission Kit
+## 9. Rebuild the leaderboard and verify Phases 3–4b and v9
+
+Point `BLIND_EVAL_ARCHIVE` at the external archive containing `graded_summary.json` and the blind evaluation folders. From the repository root run
+
+```bash
+python scripts/compile_master_leaderboard.py --scratch-dir "$BLIND_EVAL_ARCHIVE"
+```
+
+Expect **1,310** unique `(source_track, agent_id, task_id)` tuples. Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
+
+Use `rankings[0]` for Unseen-15 and group `per_task` by the [split manifest](../../training/unified_18factory_split_manifest.json) for Val-4 and Test-11. Match `eval_config.adapter_sha256` to each checkpoint. Both Qwen2.5 winners have distinct hashes and used 28 (`top1`) and 39 (`nondom`) pairs. All winners had zero failures, frozen violations and clean false alarms.
+
+| v8_r32 on-policy DPO | Unseen-15 PASS | Mean score | Mean gap | Val-4 PASS (mean) | Test-11 PASS (mean) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-7B-Instruct · `top1` and `nondom` | 13/15 (86.7%) | 0.9531 | 3.83% | 4/4 (0.9687) | 9/11 (0.9474) |
+| Llama-3.1-8B-Instruct · `nondom` | 13/15 (86.7%) | 0.9514 | 3.83% | 4/4 (0.9687) | 9/11 (0.9451) |
+| Qwen3-8B · `nondom` | 12/15 (80.0%) | 0.9483 | 4.65% | 3/4 (0.9507) | 9/11 (0.9474) |
+
+The [v6 comparison](../../training/npu_results/v6_phase3/README_PHASE3.md) started from the same Qwen2.5-7B SFT checkpoint. Off-policy DPO with 623 pairs scored 10/15 (0.7848; mean gap excludes 2 FAILs without a valid schedule). On-policy GRPO-DPO with 26 pairs scored 12/15 (0.8848), a gain of 2 PASS and 0.1000 (exact McNemar `2/0, p=0.5`, single seed `n=15`; note unequal pair counts: 623 vs 26 pairs at 1 epoch, `lr=5e-6`, ~24× pair passes).
+
+Against each matching v8_r32 SFT run (all DPO runs: `lr=5e-6`, `beta=0.1`, `epochs=1.0`, `rpo_alpha=0.5`, LoRA `r=32/α=64`, seed 42; note `run_lora_sft_dpo.py` CLI defaults are `1.5` epochs / `2e-5`), on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes (`2/0, p=0.5`), **+2 PASS** for Llama `nondom` (`2/0, p=0.5`; chosen split `9` on-policy / `13` reference), **+1 PASS** for Llama `top1` (`1/0, p=1.0`) and **+3 PASS** for Qwen3 `top1` (`3/0, p=0.25`). Qwen3 `nondom` tied SFT. Single-seed `n=15` gains are directional, not statistically significant at `p<0.05`. As in Phase 1, Phases 3–4b iteratively inspected Unseen-15 diagnostics when designing subsequent Train-10 recipes (no Val/Test tasks ever entered training or rollouts). The [v9 four-module ablation](../../training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
+
+## 10. Validate This Submission Kit
 
 ```bash
 python docs/submission_kit/validate_kit.py

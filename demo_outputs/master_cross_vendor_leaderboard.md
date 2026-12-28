@@ -1,8 +1,8 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-26T22:45:08Z` | Schema: `v1.1` | Compiler: pure Python stdlib
-> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (`v2`, `v3`, `v4`, `qwen3b`, `qwen3b_v4`, `qwen3_8b`, `v5_phase2`)**.
-> **800 distinct live graded episodes** = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** Ascend A3.
+> Generated (UTC): `2026-12-28T14:44:16Z` | Schema: `v1.2` | Compiler: pure Python stdlib
+> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**.
+> **1310 distinct live graded episodes** = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
 > Phase 1 counts 12 distinct Ascend A3 runs. The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).
 
 ---
@@ -319,3 +319,65 @@
 | [Qwen3-8B-SFT-v5-Canary2](../training/npu_results/v5_phase2/qwen3_8b_sft_v5_canary2.json) | 1/2 (0.9107) | 100.0% | 0/1 (0.8214) | 1/1 (1.0000) | 0 | 0/1 |
 
 All three Diverse-Code SFT models reached 4/15 PASS. Off-policy Tree-DPO matched or improved Val-4 scores but reduced Test-11 scores in all four comparisons. See the [Phase 2 report](../training/npu_results/v5_phase2/README_PHASE2.md) for the repair ablation, McNemar tests and Qwen3 telemetry.
+
+### Phase 3 · v6 · Off-Policy DPO and On-Policy GRPO-DPO
+
+**165 Ascend A3 episodes**. Split columns show PASS and mean score. Each run links to its evaluation JSON.
+
+| Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Llama-3.1-8B-SFT-v6-Code](../training/npu_results/v6_phase3/llama31_8b_sft_v6_code.json) | 6/15 (40.0%) | 0.7716 | 21.84% | 1 | 0.0% | 0.0% | 0/4 (0.8181) | 6/11 (0.7547) | — |
+| [Llama-3.1-8B-OnPolicyDPO-v6-Code](../training/npu_results/v6_phase3/llama31_8b_dpo_v6_code.json) | 7/15 (46.7%) | 0.8001 | 32.34% | 0 | 0.0% | 0.0% | 2/4 (0.9054) | 5/11 (0.7618) | 8 |
+| [Qwen2.5-7B-SFT-v6-Code](../training/npu_results/v6_phase3/qwen25_7b_sft_v6_code.json) | 11/15 (73.3%) | 0.8553 | 22.83% | 0 | 0.0% | 0.0% | 4/4 (0.9319) | 7/11 (0.8274) | — |
+| [Qwen2.5-7B-OffPolicyDPO-v6-Code](../training/npu_results/v6_phase3/qwen25_7b_offpolicy_dpo_v6_code.json) | 10/15 (66.7%) | 0.7848 | 9.52% | 2 | 0.0% | 0.0% | 4/4 (0.9319) | 6/11 (0.7313) | 623 |
+| [Qwen2.5-7B-OnPolicyDPO-v6-Code](../training/npu_results/v6_phase3/qwen25_7b_dpo_v6_code.json) | 12/15 (80.0%) | 0.8848 | 15.69% | 0 | 0.0% | 0.0% | 4/4 (0.9319) | 8/11 (0.8677) | 26 |
+| [Qwen2.5-7B-SFT-v6-ZeroCode](../training/npu_results/v6_phase3/qwen25_7b_sft_v6_zerocode.json) | 1/15 (6.7%) | 0.0667 | 0.00% | 14 | 46.7% | 0.0% | 0/4 (0.0000) | 1/11 (0.0909) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v6-ZeroCode](../training/npu_results/v6_phase3/qwen25_7b_dpo_v6_zerocode.json) | 1/15 (6.7%) | 0.0667 | 0.00% | 14 | 40.0% | 0.0% | 0/4 (0.0000) | 1/11 (0.0909) | 68 |
+| [Qwen2.5-7B-SFT-v6-ZeroCode-ep15](../training/npu_results/v6_phase3/qwen25_7b_sft_v6_zerocode_ep15.json) | 1/15 (6.7%) | 0.0667 | 0.00% | 14 | 26.7% | 50.0% | 0/4 (0.0000) | 1/11 (0.0909) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v6-ZeroCode-ep15](../training/npu_results/v6_phase3/qwen25_7b_dpo_v6_zerocode_ep15.json) | 1/15 (6.7%) | 0.0667 | 0.00% | 14 | 33.3% | 0.0% | 0/4 (0.0000) | 1/11 (0.0909) | 25 |
+| [Qwen3-8B-SFT-v6-Code](../training/npu_results/v6_phase3/qwen3_8b_sft_v6_code.json) | 7/15 (46.7%) | 0.6584 | 24.92% | 3 | 0.0% | 0.0% | 3/4 (0.9140) | 4/11 (0.5655) | — |
+| [Qwen3-8B-OnPolicyDPO-v6-Code](../training/npu_results/v6_phase3/qwen3_8b_dpo_v6_code.json) | 7/15 (46.7%) | 0.6805 | 27.71% | 2 | 0.0% | 0.0% | 2/4 (0.8515) | 5/11 (0.6183) | 5 |
+
+### Phase 4 · v7 · Reward-filtered training
+
+**90 Ascend A3 episodes**. Split columns show PASS and mean score. Each run links to its evaluation JSON.
+
+| Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Llama-3.1-8B-SFT-v7-Code](../training/npu_results/v7_phase4/llama31_8b_sft_v7_code.json) | 9/15 (60.0%) | 0.7889 | 15.10% | 1 | 0.0% | 0.0% | 2/4 (0.8553) | 7/11 (0.7648) | — |
+| [Llama-3.1-8B-OnPolicyDPO-v7-Code](../training/npu_results/v7_phase4/llama31_8b_dpo_v7_code.json) | 8/15 (53.3%) | 0.7795 | 15.58% | 1 | 0.0% | 0.0% | 1/4 (0.5880) | 7/11 (0.8492) | 20 |
+| [Qwen2.5-7B-SFT-v7-Code](../training/npu_results/v7_phase4/qwen25_7b_sft_v7_code.json) | 8/15 (53.3%) | 0.8644 | 18.10% | 0 | 0.0% | 0.0% | 2/4 (0.8814) | 6/11 (0.8583) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v7-Code](../training/npu_results/v7_phase4/qwen25_7b_dpo_v7_code.json) | 9/15 (60.0%) | 0.8261 | 15.96% | 1 | 0.0% | 0.0% | 3/4 (0.9260) | 6/11 (0.7897) | 28 |
+| [Qwen3-8B-SFT-v7-Code](../training/npu_results/v7_phase4/qwen3_8b_sft_v7_code.json) | 8/15 (53.3%) | 0.7265 | 6.72% | 3 | 0.0% | 0.0% | 1/4 (0.8394) | 7/11 (0.6855) | — |
+| [Qwen3-8B-OnPolicyDPO-v7-Code](../training/npu_results/v7_phase4/qwen3_8b_dpo_v7_code.json) | 9/15 (60.0%) | 0.8210 | 17.24% | 1 | 0.0% | 0.0% | 1/4 (0.8394) | 8/11 (0.8143) | 16 |
+
+### Phase 4b · v8 and v8_r32 · Three-module solver
+
+**240 Ascend A3 episodes**. Split columns show PASS and mean score. Each run links to its evaluation JSON.
+
+| Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Llama-3.1-8B-SFT-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/llama31_8b_sft_v8_nondom_r32_code.json) | 11/15 (73.3%) | 0.8809 | 4.83% | 1 | 0.0% | 0.0% | 3/4 (0.9240) | 8/11 (0.8652) | — |
+| [Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/llama31_8b_dpo_v8_nondom_r32_code.json) | 13/15 (86.7%) | 0.9514 | 3.83% | 0 | 0.0% | 0.0% | 4/4 (0.9687) | 9/11 (0.9451) | 22 |
+| [Llama-3.1-8B-SFT-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/llama31_8b_sft_v8_top1_r32_code.json) | 11/15 (73.3%) | 0.8257 | 3.97% | 2 | 0.0% | 0.0% | 2/4 (0.5000) | 9/11 (0.9441) | — |
+| [Llama-3.1-8B-OnPolicyDPO-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/llama31_8b_dpo_v8_top1_r32_code.json) | 12/15 (80.0%) | 0.8924 | 3.68% | 1 | 0.0% | 0.0% | 3/4 (0.7500) | 9/11 (0.9441) | 20 |
+| [Qwen2.5-7B-SFT-v8-NonDom-Code](../training/npu_results/v8_phase4b/qwen25_7b_sft_v8_nondom_code.json) | 11/15 (73.3%) | 0.8698 | 3.83% | 1 | 0.0% | 0.0% | 4/4 (0.9687) | 7/11 (0.8338) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v8-NonDom-Code](../training/npu_results/v8_phase4b/qwen25_7b_dpo_v8_nondom_code.json) | 12/15 (80.0%) | 0.8810 | 3.10% | 1 | 0.0% | 0.0% | 4/4 (0.9687) | 8/11 (0.8491) | 25 |
+| [Qwen2.5-7B-SFT-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/qwen25_7b_sft_v8_nondom_r32_code.json) | 11/15 (73.3%) | 0.8995 | 15.08% | 0 | 0.0% | 0.0% | 4/4 (0.9687) | 7/11 (0.8743) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/qwen25_7b_dpo_v8_nondom_r32_code.json) | 13/15 (86.7%) | 0.9531 | 3.83% | 0 | 0.0% | 0.0% | 4/4 (0.9687) | 9/11 (0.9474) | 39 |
+| [Qwen2.5-7B-SFT-v8-Top1-Code](../training/npu_results/v8_phase4b/qwen25_7b_sft_v8_top1_code.json) | 12/15 (80.0%) | 0.8853 | 4.38% | 1 | 0.0% | 0.0% | 4/4 (0.9687) | 8/11 (0.8550) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v8-Top1-Code](../training/npu_results/v8_phase4b/qwen25_7b_dpo_v8_top1_code.json) | 12/15 (80.0%) | 0.8852 | 4.40% | 1 | 0.0% | 0.0% | 4/4 (0.9687) | 8/11 (0.8548) | 20 |
+| [Qwen2.5-7B-SFT-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/qwen25_7b_sft_v8_top1_r32_code.json) | 11/15 (73.3%) | 0.8726 | 25.95% | 0 | 0.0% | 0.0% | 4/4 (0.9687) | 7/11 (0.8377) | — |
+| [Qwen2.5-7B-OnPolicyDPO-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/qwen25_7b_dpo_v8_top1_r32_code.json) | 13/15 (86.7%) | 0.9531 | 3.83% | 0 | 0.0% | 0.0% | 4/4 (0.9687) | 9/11 (0.9474) | 28 |
+| [Qwen3-8B-SFT-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/qwen3_8b_sft_v8_nondom_r32_code.json) | 12/15 (80.0%) | 0.9483 | 4.65% | 0 | 0.0% | 0.0% | 3/4 (0.9507) | 9/11 (0.9474) | — |
+| [Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-Code](../training/npu_results/v8_phase4b/qwen3_8b_dpo_v8_nondom_r32_code.json) | 12/15 (80.0%) | 0.9483 | 4.65% | 0 | 0.0% | 0.0% | 3/4 (0.9507) | 9/11 (0.9474) | 13 |
+| [Qwen3-8B-SFT-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/qwen3_8b_sft_v8_top1_r32_code.json) | 5/15 (33.3%) | 0.5633 | 19.70% | 5 | 0.0% | 0.0% | 0/4 (0.4061) | 5/11 (0.6205) | — |
+| [Qwen3-8B-OnPolicyDPO-v8-Top1-r32-Code](../training/npu_results/v8_phase4b/qwen3_8b_dpo_v8_top1_r32_code.json) | 8/15 (53.3%) | 0.7340 | 6.82% | 3 | 0.0% | 0.0% | 1/4 (0.6561) | 7/11 (0.7623) | 17 |
+
+### v9 · Four-module negative ablation
+
+**15 Ascend A3 episodes**. Split columns show PASS and mean score. Each run links to its evaluation JSON.
+
+| Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen2.5-7B-SFT-v9-Code](../training/npu_results/v9_ablation/qwen25_7b_sft_v9_code.json) | 7/15 (46.7%) | 0.7682 | 26.64% | 1 | 6.7% | 0.0% | 1/4 (0.8436) | 6/11 (0.7407) | — |

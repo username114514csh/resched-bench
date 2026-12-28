@@ -74,7 +74,7 @@ Each task pairs an unmodified public Job-Shop (OR-Library JSP) or Flexible Job-S
 - **Proven optimal & exact audit**: `31 / 31` standard tasks (`tasks/` + `tasks_v03/`) have solver status `OPTIMAL`; `12` expert-hard tasks (`expert_pack/tasks_hard/`) remain frozen untouched with `11/12 OPTIMAL` + `1/12 FEASIBLE` (`v04_mk03_fjsp_triple_cascade`, `7.67s` `det_time=1.35` frozen ref `J=3178`, `9.82%` MIP gap), while a read-only `10.72s` CP-SAT audit (`seed=2027`, 1 worker) proved the exact optimum **`J* = 3057` (`OPTIMAL`, `0.0%` gap; `-121` / `-3.81%` tighter than the frozen ref)**.
 - **Clean-room audited & hardened**: `0` hard public/private leaks, `31 / 31` deterministic reset matches, unified 18-factory strict source-factory group split (`10` train / `2` val / `6` test; `leakage_check_passed=True`), continuous monotonic P0-4 scoring, strict P0-5 `change_log.json` validation, and held-out redaction in both static and Gradio Studio.
 
-> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **800 distinct live graded episodes** across 43 benchmark tasks. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
+> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **1,310 distinct live graded episodes** across 43 benchmark tasks. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). Phases 3, 4 and 4b added 165, 90 and 240 episodes respectively, followed by 15 in v9. The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
 
 ---
 
@@ -254,6 +254,20 @@ Full 4-axis results live in [master_cross_vendor_leaderboard.md](../../demo_outp
 On the same 15 tasks (Val-4 plus Test-11) with `max_steps=18`, Diverse-Code SFT raised PASS from 0/15 to 4/15 for Qwen2.5-7B-Instruct, template-fixed Qwen3-8B and Meta Llama-3.1-8B-Instruct. The respective means were 0.6249, 0.5023 and 0.5878. Qwen2.5 self-repair raised the mean from 0.6136 to 0.6249, with frozen violations falling from 1 to 0. Zero-Code Qwen2.5 achieved 0/15 → 3/15 → 2/15 across Base, SFT and DPO.
 
 Off-policy Tree-DPO matched or improved Val-4 (Llama 0.8846 → 0.9061), yet each Test-11 mean fell by 0.0621–0.0924. Each code model falsely flagged one of two clean controls at SFT and DPO. See the [paired comparisons and full results](../../training/npu_results/v5_phase2/README_PHASE2.md).
+
+### Axis 4 · Phases 3–4b and v9
+
+The [Phase 4b training sets](../../training/npu_results/v8_phase4b/README_PHASE4B.md) cover the same 110 Train-10 tasks. `top1` selects one solution per task and `nondom` retains 204 examples. All eight rollout summaries passed leakage checks. The winning checkpoints had zero failures, frozen violations and clean false alarms on the 15 held-out tasks.
+
+| v8_r32 on-policy DPO | Unseen-15 PASS | Mean score | Mean gap | Val-4 PASS (mean) | Test-11 PASS (mean) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-7B-Instruct · `top1` and `nondom` | 13/15 (86.7%) | 0.9531 | 3.83% | 4/4 (0.9687) | 9/11 (0.9474) |
+| Llama-3.1-8B-Instruct · `nondom` | 13/15 (86.7%) | 0.9514 | 3.83% | 4/4 (0.9687) | 9/11 (0.9451) |
+| Qwen3-8B · `nondom` | 12/15 (80.0%) | 0.9483 | 4.65% | 3/4 (0.9507) | 9/11 (0.9474) |
+
+The [v6 comparison](../../training/npu_results/v6_phase3/README_PHASE3.md) started from the same Qwen2.5-7B SFT checkpoint. Off-policy DPO with 623 pairs scored 10/15 (0.7848). On-policy GRPO-DPO with 26 pairs scored 12/15 (0.8848), a gain of 2 PASS and 0.1000.
+
+Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes, **+2 PASS** for Llama `nondom`, **+1 PASS** for Llama `top1` and **+3 PASS** for Qwen3 `top1`. Qwen3 `nondom` tied SFT. The [v9 four-module ablation](../../training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
 
 ## Provenance & SHA-256 Summary
 

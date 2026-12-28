@@ -4,11 +4,25 @@
 
 ReschedBench turns traceable public Job-Shop (OR-Library JSP) and Flexible Job-Shop (Brandimarte FJSP) benchmarks (`18 / 18` SHA-256-verified factories) and explicitly labeled disruption scenarios (machine breakdown, material delay, rush order, compound cascade, order scope change, and clean no-conflict advisory controls) into **bit-for-bit resettable, snapshot-forkable, deterministically replayable, and OR-Tools CP-SAT-verified** long-horizon agent tasks (**`43` total tasks**: `7` legacy `tasks/` + `24` coupled `tasks_v03/` + `12` high-headroom `expert_pack/tasks_hard/`).
 
-## Phase 2 results
+## Final Ascend A3 results
 
-The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **800 distinct live graded episodes**. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 Ascend A3 episodes across 13 full runs and a two-task canary.
+The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **1,310 distinct live graded episodes**. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). The remaining A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9.
 
-The new [four-strategy explorer](resched_bench/explorer.py) (`resched-bench explore`) generated training examples from ten factories. On the same 15 held-out tasks from eight other factories, all three Diverse-Code models went from **0/15 to 4/15 PASS** with `max_steps=18`. Their scores and failure modes differed.
+All three [Phase 4b winners](training/npu_results/v8_phase4b/README_PHASE4B.md) passed the same nine test tasks with **zero failures, frozen-prefix violations or clean false alarms** across Unseen-15. Qwen3's additional PARTIAL was a machine breakdown on a validation factory.
+
+| v8_r32 on-policy DPO | Unseen-15 PASS | Mean score | Mean gap | Val-4 PASS (mean) | Test-11 PASS (mean) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-7B-Instruct · `top1` and `nondom` | 13/15 (86.7%) | 0.9531 | 3.83% | 4/4 (0.9687) | 9/11 (0.9474) |
+| Llama-3.1-8B-Instruct · `nondom` | 13/15 (86.7%) | 0.9514 | 3.83% | 4/4 (0.9687) | 9/11 (0.9451) |
+| Qwen3-8B · `nondom` | 12/15 (80.0%) | 0.9483 | 4.65% | 3/4 (0.9507) | 9/11 (0.9474) |
+
+The [v6 comparison](training/npu_results/v6_phase3/README_PHASE3.md) started from the same Qwen2.5-7B SFT checkpoint. Off-policy DPO with 623 pairs scored 10/15 (0.7848). On-policy GRPO-DPO with 26 pairs scored 12/15 (0.8848), a gain of 2 PASS and 0.1000.
+
+Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes, **+2 PASS** for Llama `nondom`, **+1 PASS** for Llama `top1` and **+3 PASS** for Qwen3 `top1`. Qwen3 `nondom` tied SFT. The [v9 four-module ablation](training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
+
+### Phase 2 controls
+
+The [four-strategy explorer](resched_bench/explorer.py) (`resched-bench explore`) generated training examples from ten factories. On the same 15 held-out tasks from eight other factories, all three Diverse-Code models went from **0/15 to 4/15 PASS** with `max_steps=18`. Their scores and failure modes differed.
 
 | Model | Base → SFT mean | SFT feasible (PASS + PARTIAL) | SFT frozen violations | Test-11 mean, SFT → Tree-DPO |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,7 +33,7 @@ The new [four-strategy explorer](resched_bench/explorer.py) (`resched-bench expl
 - **Qwen3 template fix.** Across 45 full-run episodes, the traces show zero visible `<think>` leaks and zero context truncations. DPO evidence comes from saved traces and prompt lengths.
 - **Self-repair.** Changing only the Qwen2.5 repair examples (0 to 71 of 240) raised the mean from 0.6136 to 0.6249 and eliminated one frozen-prefix violation. PASS stayed at 4/15.
 - **Zero-Code.** With `allow_python=False`, Qwen2.5 went from 0/15 (0.0915) to 3/15 (0.2000) after SFT and 2/15 (0.1333) after DPO.
-- **Off-policy Tree-DPO.** Val-4 scores held steady or improved, including Llama's 0.8846 → 0.9061. All four Test-11 means fell by 0.0621–0.0924. The [Phase 2 report](training/npu_results/v5_phase2/README_PHASE2.md) gives paired tests, telemetry limits and the 9.27 card-hour ledger. [On-policy RFT](training/build_onpolicy_pairs.py) and [GRPO](verl_env/) are follow-up experiments.
+- **Off-policy Tree-DPO.** Val-4 scores held steady or improved, including Llama's 0.8846 → 0.9061. All four Test-11 means fell by 0.0621–0.0924. The [Phase 2 report](training/npu_results/v5_phase2/README_PHASE2.md) gives paired tests, telemetry limits and the 9.27 card-hour ledger.
 
 ## Key Properties
 

@@ -1,6 +1,6 @@
 {
   "benchmark": "ReschedBench",
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "episode_totals": {
     "cross_vendor": 378,
     "phase1_ascend_a3": 180,
@@ -8,9 +8,13 @@
     "phase1_npu_cuda": 225,
     "phase1": 603,
     "phase2_ascend_a3": 197,
-    "total": 800
+    "phase3_ascend_a3": 165,
+    "phase4_ascend_a3": 90,
+    "phase4b_ascend_a3": 240,
+    "v9_ablation": 15,
+    "total": 1310
   },
-  "generated_at_utc": "2026-12-26T22:45:08Z",
+  "generated_at_utc": "2026-12-28T14:44:16Z",
   "sources": {
     "heuristic_zoo": "analysis/outputs/heuristic_zoo_leaderboard.json",
     "hard_headroom": "expert_pack/outputs/hard_headroom_report.json",
@@ -2152,7 +2156,7 @@
         "adapters": {
           "sft": {
             "source_file": "sft_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs/sft_lora",
+            "adapter_dir": "sft_lora",
             "file_count": 7,
             "total_bytes": 334451506,
             "aggregate_sha256": "13f522829865ed62cbb3f2a05cf668f90bccc8b2ad416912dd31c7d0fa2e2d32",
@@ -2162,7 +2166,7 @@
           },
           "dpo": {
             "source_file": "dpo_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs/dpo_lora",
+            "adapter_dir": "dpo_lora",
             "file_count": 7,
             "total_bytes": 334451674,
             "aggregate_sha256": "bc96c830c37e76c71e458682f78c0249e553a5a871e15a3a706ee34d78a09327",
@@ -2560,7 +2564,7 @@
         "adapters": {
           "sft": {
             "source_file": "sft_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_v3/sft_lora",
+            "adapter_dir": "sft_lora",
             "file_count": 7,
             "total_bytes": 334451506,
             "aggregate_sha256": "f8f59f2e68df145a187765cecd3d5897f6dfd1fb6e98e6b5ff51ee1655d22cc5",
@@ -2570,7 +2574,7 @@
           },
           "dpo": {
             "source_file": "dpo_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_v3/dpo_lora",
+            "adapter_dir": "dpo_lora",
             "file_count": 7,
             "total_bytes": 334451683,
             "aggregate_sha256": "5ad2bb285e09df3cdd2e0ac38c80443606a0e9664e999841f976019b28ab73a8",
@@ -2967,7 +2971,7 @@
         "adapters": {
           "sft": {
             "source_file": "sft_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_v4/sft_lora",
+            "adapter_dir": "sft_lora",
             "file_count": 7,
             "total_bytes": 334451506,
             "aggregate_sha256": "1e94680382a30bb9a86fe4c5261275396ae33e0cac52de573c0e64583ebdd58e",
@@ -2977,7 +2981,7 @@
           },
           "dpo": {
             "source_file": "dpo_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_v4/dpo_lora",
+            "adapter_dir": "dpo_lora",
             "file_count": 7,
             "total_bytes": 172970707,
             "aggregate_sha256": "8854ebb2e03f8cb2faa91a8ad11cbc7fb225363c769e71ce5e7a5131b2335b5f",
@@ -3374,7 +3378,7 @@
         "adapters": {
           "sft": {
             "source_file": "sft_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_3b_v3/sft_lora",
+            "adapter_dir": "sft_lora",
             "file_count": 7,
             "total_bytes": 250973610,
             "aggregate_sha256": "ff3b25206acbfc0424544562a16111ee60ecd27a362b66bb2589a85fe6d69e62",
@@ -3384,7 +3388,7 @@
           },
           "dpo": {
             "source_file": "dpo_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_3b_v3/dpo_lora",
+            "adapter_dir": "dpo_lora",
             "file_count": 7,
             "total_bytes": 250973796,
             "aggregate_sha256": "cffa2b9c5074d81f81fc0fb25c82eec14d5305bebcb08ef67e1aaff246dd0744",
@@ -3783,7 +3787,7 @@
         "adapters": {
           "sft": {
             "source_file": "sft_adapter_sha256.json",
-            "adapter_dir": "/workspace/resched_npu/outputs_3b_v4/sft_lora",
+            "adapter_dir": "sft_lora",
             "file_count": 7,
             "total_bytes": 250973610,
             "aggregate_sha256": "c3dbb8164985bb855d39275df266ecbed820521a493f1cc42b4e9fa9c5449a99",
@@ -7307,6 +7311,842 @@
           "test11_avg_score_delta": -0.0924
         }
       ]
+    },
+    "v6_phase3": {
+      "num_episodes": 165,
+      "models": {
+        "llama31_8b_dpo_v6_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-OnPolicyDPO-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 7,
+          "pass_rate": 0.4667,
+          "partial_count": 8,
+          "fail_count": 0,
+          "avg_score": 0.8001,
+          "avg_optimality_gap_pct": 32.3405,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "983391dd0eadc939bb2666be26bb93a6e48a32c9b9aedf54968647ef4deec341",
+          "dpo_num_records": 8,
+          "val4": {
+            "n": 4,
+            "pass": 2,
+            "avg_score": 0.9054
+          },
+          "test11": {
+            "n": 11,
+            "pass": 5,
+            "avg_score": 0.7618
+          }
+        },
+        "llama31_8b_sft_v6_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-SFT-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 6,
+          "pass_rate": 0.4,
+          "partial_count": 8,
+          "fail_count": 1,
+          "avg_score": 0.7716,
+          "avg_optimality_gap_pct": 21.8376,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "d40a7c7fc7aaea8565bafb2b8541dac89592e63090ed5d8695445b06ab46fd73",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.8181
+          },
+          "test11": {
+            "n": 11,
+            "pass": 6,
+            "avg_score": 0.7547
+          }
+        },
+        "qwen25_7b_dpo_v6_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 3,
+          "fail_count": 0,
+          "avg_score": 0.8848,
+          "avg_optimality_gap_pct": 15.6867,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "bde9cc3aa8f1936ff66576bc25dc3147c449ec6aa45914852c9b59526e237473",
+          "dpo_num_records": 26,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9319
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.8677
+          }
+        },
+        "qwen25_7b_dpo_v6_zerocode.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v6-ZeroCode",
+          "num_tasks": 15,
+          "pass_count": 1,
+          "pass_rate": 0.0667,
+          "partial_count": 0,
+          "fail_count": 14,
+          "avg_score": 0.0667,
+          "avg_optimality_gap_pct": 0.0,
+          "frozen_prefix_violation_rate": 0.4,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "a7cb779d19f19f3653f1b81126342334de0f14aa35c25f9c0b34ec2213f18ce8",
+          "dpo_num_records": 68,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.0
+          },
+          "test11": {
+            "n": 11,
+            "pass": 1,
+            "avg_score": 0.0909
+          }
+        },
+        "qwen25_7b_dpo_v6_zerocode_ep15.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v6-ZeroCode-ep15",
+          "num_tasks": 15,
+          "pass_count": 1,
+          "pass_rate": 0.0667,
+          "partial_count": 0,
+          "fail_count": 14,
+          "avg_score": 0.0667,
+          "avg_optimality_gap_pct": 0.0,
+          "frozen_prefix_violation_rate": 0.3333,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "d3ed1c95a4f1ce80ea3a5d7c92b38cfad6da344b02998410a3a381b675b9c74a",
+          "dpo_num_records": 25,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.0
+          },
+          "test11": {
+            "n": 11,
+            "pass": 1,
+            "avg_score": 0.0909
+          }
+        },
+        "qwen25_7b_offpolicy_dpo_v6_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OffPolicyDPO-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 10,
+          "pass_rate": 0.6667,
+          "partial_count": 3,
+          "fail_count": 2,
+          "avg_score": 0.7848,
+          "avg_optimality_gap_pct": 9.5249,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "9ebaa80905f8e6f217274b89cb3568568ce00bf90105ead0633a5fe442cd0ba1",
+          "dpo_num_records": 623,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9319
+          },
+          "test11": {
+            "n": 11,
+            "pass": 6,
+            "avg_score": 0.7313
+          }
+        },
+        "qwen25_7b_sft_v6_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 4,
+          "fail_count": 0,
+          "avg_score": 0.8553,
+          "avg_optimality_gap_pct": 22.8264,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "8c17827578d4b94a624f2d19a56a01406cd7c5917f072dc0d7702d4f9d4aed8c",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9319
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.8274
+          }
+        },
+        "qwen25_7b_sft_v6_zerocode.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v6-ZeroCode",
+          "num_tasks": 15,
+          "pass_count": 1,
+          "pass_rate": 0.0667,
+          "partial_count": 0,
+          "fail_count": 14,
+          "avg_score": 0.0667,
+          "avg_optimality_gap_pct": 0.0,
+          "frozen_prefix_violation_rate": 0.4667,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "e358ff6326f37771031fb80b8089568659e153c079073ff63f48e36a3f706ee3",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.0
+          },
+          "test11": {
+            "n": 11,
+            "pass": 1,
+            "avg_score": 0.0909
+          }
+        },
+        "qwen25_7b_sft_v6_zerocode_ep15.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v6-ZeroCode-ep15",
+          "num_tasks": 15,
+          "pass_count": 1,
+          "pass_rate": 0.0667,
+          "partial_count": 0,
+          "fail_count": 14,
+          "avg_score": 0.0667,
+          "avg_optimality_gap_pct": 0.0,
+          "frozen_prefix_violation_rate": 0.2667,
+          "clean_control_false_alarm_rate": 0.5,
+          "adapter_sha256": "576318f127b5aaea1bf25f1531ec3e3c3f79df54f2ca5538e7084f9fb9d8d690",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.0
+          },
+          "test11": {
+            "n": 11,
+            "pass": 1,
+            "avg_score": 0.0909
+          }
+        },
+        "qwen3_8b_dpo_v6_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-OnPolicyDPO-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 7,
+          "pass_rate": 0.4667,
+          "partial_count": 6,
+          "fail_count": 2,
+          "avg_score": 0.6805,
+          "avg_optimality_gap_pct": 27.7096,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "e100ca97f38021fb253fd2d9ae0369c4c214b70e68d6672eba0b34d608dbf822",
+          "dpo_num_records": 5,
+          "val4": {
+            "n": 4,
+            "pass": 2,
+            "avg_score": 0.8515
+          },
+          "test11": {
+            "n": 11,
+            "pass": 5,
+            "avg_score": 0.6183
+          }
+        },
+        "qwen3_8b_sft_v6_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-SFT-v6-Code",
+          "num_tasks": 15,
+          "pass_count": 7,
+          "pass_rate": 0.4667,
+          "partial_count": 5,
+          "fail_count": 3,
+          "avg_score": 0.6584,
+          "avg_optimality_gap_pct": 24.917,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "99c5a3d465f4fe0e7a52c477297e7f7888c72c3a229dd8a2af73b168f95cce12",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.914
+          },
+          "test11": {
+            "n": 11,
+            "pass": 4,
+            "avg_score": 0.5655
+          }
+        }
+      }
+    },
+    "v7_phase4": {
+      "num_episodes": 90,
+      "models": {
+        "llama31_8b_dpo_v7_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-OnPolicyDPO-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 8,
+          "pass_rate": 0.5333,
+          "partial_count": 6,
+          "fail_count": 1,
+          "avg_score": 0.7795,
+          "avg_optimality_gap_pct": 15.5762,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "f8c9da749b0d27659a5d56c06099e5eabf78ef7d061217aa2d665ef3ce1c0bdf",
+          "dpo_num_records": 20,
+          "val4": {
+            "n": 4,
+            "pass": 1,
+            "avg_score": 0.588
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.8492
+          }
+        },
+        "llama31_8b_sft_v7_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-SFT-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 9,
+          "pass_rate": 0.6,
+          "partial_count": 5,
+          "fail_count": 1,
+          "avg_score": 0.7889,
+          "avg_optimality_gap_pct": 15.0998,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "542008dc4c06f68d893058fe17992e9daafea468c1426f23e50a7fa495ae53ab",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 2,
+            "avg_score": 0.8553
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.7648
+          }
+        },
+        "qwen25_7b_dpo_v7_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 9,
+          "pass_rate": 0.6,
+          "partial_count": 5,
+          "fail_count": 1,
+          "avg_score": 0.8261,
+          "avg_optimality_gap_pct": 15.9595,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "891e995356c9f7366ccc5b21eef54e56b51f671949193af048b65cf6e842ec55",
+          "dpo_num_records": 28,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.926
+          },
+          "test11": {
+            "n": 11,
+            "pass": 6,
+            "avg_score": 0.7897
+          }
+        },
+        "qwen25_7b_sft_v7_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 8,
+          "pass_rate": 0.5333,
+          "partial_count": 7,
+          "fail_count": 0,
+          "avg_score": 0.8644,
+          "avg_optimality_gap_pct": 18.0997,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "f1d28ddf6d0f6c23855450e7141af262581d2c617b2248d011b5a19e410dcbc1",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 2,
+            "avg_score": 0.8814
+          },
+          "test11": {
+            "n": 11,
+            "pass": 6,
+            "avg_score": 0.8583
+          }
+        },
+        "qwen3_8b_dpo_v7_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-OnPolicyDPO-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 9,
+          "pass_rate": 0.6,
+          "partial_count": 5,
+          "fail_count": 1,
+          "avg_score": 0.821,
+          "avg_optimality_gap_pct": 17.2361,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "ad5237ef5cbe28e042b572a246c343bd744facd776b6922a88d11c21f8d83188",
+          "dpo_num_records": 16,
+          "val4": {
+            "n": 4,
+            "pass": 1,
+            "avg_score": 0.8394
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.8143
+          }
+        },
+        "qwen3_8b_sft_v7_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-SFT-v7-Code",
+          "num_tasks": 15,
+          "pass_count": 8,
+          "pass_rate": 0.5333,
+          "partial_count": 4,
+          "fail_count": 3,
+          "avg_score": 0.7265,
+          "avg_optimality_gap_pct": 6.7227,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "66d850ed85304fe1c632073af2bf8534fc40b0fd101024cd2462569442b1d9eb",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 1,
+            "avg_score": 0.8394
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.6855
+          }
+        }
+      }
+    },
+    "v8_phase4b": {
+      "num_episodes": 240,
+      "models": {
+        "llama31_8b_dpo_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 13,
+          "pass_rate": 0.8667,
+          "partial_count": 2,
+          "fail_count": 0,
+          "avg_score": 0.9514,
+          "avg_optimality_gap_pct": 3.8291,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "688da8afd8bfbede3b1a3d082dc1a86008f2cb02057a02706c3e315c2c1d9c41",
+          "dpo_num_records": 22,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9451
+          }
+        },
+        "llama31_8b_dpo_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 2,
+          "fail_count": 1,
+          "avg_score": 0.8924,
+          "avg_optimality_gap_pct": 3.6835,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "993d9c471b7b568817d607b0ad0fdfa240459b11a09e42f7054350283396b255",
+          "dpo_num_records": 20,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.75
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9441
+          }
+        },
+        "llama31_8b_sft_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-SFT-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 3,
+          "fail_count": 1,
+          "avg_score": 0.8809,
+          "avg_optimality_gap_pct": 4.826,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "21b4e4ef886687e7b8ee9e648021f98f2758a87eec11d083c00a705358db5e9c",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.924
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.8652
+          }
+        },
+        "llama31_8b_sft_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Llama-3.1-8B-SFT-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 2,
+          "fail_count": 2,
+          "avg_score": 0.8257,
+          "avg_optimality_gap_pct": 3.9668,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "cbceceec85e88a9d3a6b9a41ca303f63c42f0e3a812b71cd421bf99abaa9fc42",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 2,
+            "avg_score": 0.5
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9441
+          }
+        },
+        "qwen25_7b_dpo_v8_nondom_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 2,
+          "fail_count": 1,
+          "avg_score": 0.881,
+          "avg_optimality_gap_pct": 3.0985,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "a98294b6d026d17f823ef58088a2751c531bdc26cc7412cd3a9400dcb021b5f0",
+          "dpo_num_records": 25,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.8491
+          }
+        },
+        "qwen25_7b_dpo_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 13,
+          "pass_rate": 0.8667,
+          "partial_count": 2,
+          "fail_count": 0,
+          "avg_score": 0.9531,
+          "avg_optimality_gap_pct": 3.8338,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "40762829c14b7e4c34e73176d5fd77f17d9c5b02dab36472b6e662a4fe34156a",
+          "dpo_num_records": 39,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9474
+          }
+        },
+        "qwen25_7b_dpo_v8_top1_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-Top1-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 2,
+          "fail_count": 1,
+          "avg_score": 0.8852,
+          "avg_optimality_gap_pct": 4.4043,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "57eda8a805629703869a034a22466d9eadbd23bde78a1adc7b2e9af83ac9e909",
+          "dpo_num_records": 20,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.8548
+          }
+        },
+        "qwen25_7b_dpo_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 13,
+          "pass_rate": 0.8667,
+          "partial_count": 2,
+          "fail_count": 0,
+          "avg_score": 0.9531,
+          "avg_optimality_gap_pct": 3.8338,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "68b13e1d144e567511fdae613acc732bcee2bde97080b4356c6243e9cdc07116",
+          "dpo_num_records": 28,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9474
+          }
+        },
+        "qwen25_7b_sft_v8_nondom_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v8-NonDom-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 3,
+          "fail_count": 1,
+          "avg_score": 0.8698,
+          "avg_optimality_gap_pct": 3.8338,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "bc21264fe7168dbc4958104092ccb0484e2fe6f41066431af44519b92db280bc",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.8338
+          }
+        },
+        "qwen25_7b_sft_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 4,
+          "fail_count": 0,
+          "avg_score": 0.8995,
+          "avg_optimality_gap_pct": 15.0801,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "9b00e37e60b7f24a951b16147d3d35a4143ee923f4a9035a0f5ce4d7dd87b436",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.8743
+          }
+        },
+        "qwen25_7b_sft_v8_top1_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v8-Top1-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 2,
+          "fail_count": 1,
+          "avg_score": 0.8853,
+          "avg_optimality_gap_pct": 4.3818,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "562ce206ba04d0d0d30b674a57b1fae5772c20be025729fa23518bd7cc518cfb",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 8,
+            "avg_score": 0.855
+          }
+        },
+        "qwen25_7b_sft_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 11,
+          "pass_rate": 0.7333,
+          "partial_count": 4,
+          "fail_count": 0,
+          "avg_score": 0.8726,
+          "avg_optimality_gap_pct": 25.9475,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "8aaf52570c63fd82598d9d6dc4c981ecabf19c7733307c71ca484203540aa908",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 4,
+            "avg_score": 0.9687
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.8377
+          }
+        },
+        "qwen3_8b_dpo_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 3,
+          "fail_count": 0,
+          "avg_score": 0.9483,
+          "avg_optimality_gap_pct": 4.6501,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "c09c9d139240cc6a4704b3dc3d25d792da228bcb61b2caa54412b6af239841a3",
+          "dpo_num_records": 13,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.9507
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9474
+          }
+        },
+        "qwen3_8b_dpo_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-OnPolicyDPO-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 8,
+          "pass_rate": 0.5333,
+          "partial_count": 4,
+          "fail_count": 3,
+          "avg_score": 0.734,
+          "avg_optimality_gap_pct": 6.8152,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "4064bb636d641d8346a6783ad9db12aa431fcc60080f83b39d3f8d3947b8932b",
+          "dpo_num_records": 17,
+          "val4": {
+            "n": 4,
+            "pass": 1,
+            "avg_score": 0.6561
+          },
+          "test11": {
+            "n": 11,
+            "pass": 7,
+            "avg_score": 0.7623
+          }
+        },
+        "qwen3_8b_sft_v8_nondom_r32_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-SFT-v8-NonDom-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 12,
+          "pass_rate": 0.8,
+          "partial_count": 3,
+          "fail_count": 0,
+          "avg_score": 0.9483,
+          "avg_optimality_gap_pct": 4.6501,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "2d4ffdd5e8b21257ee65c5a9a61be15c44e29c62fd460de484beb774ddc8b5bf",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 3,
+            "avg_score": 0.9507
+          },
+          "test11": {
+            "n": 11,
+            "pass": 9,
+            "avg_score": 0.9474
+          }
+        },
+        "qwen3_8b_sft_v8_top1_r32_code.json": {
+          "agent_id": "hf_npu/Qwen3-8B-SFT-v8-Top1-r32-Code",
+          "num_tasks": 15,
+          "pass_count": 5,
+          "pass_rate": 0.3333,
+          "partial_count": 5,
+          "fail_count": 5,
+          "avg_score": 0.5633,
+          "avg_optimality_gap_pct": 19.7034,
+          "frozen_prefix_violation_rate": 0.0,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "6972b308240473450779e68bddf83295bd53a711dc8d07e8f5330512b91341eb",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 0,
+            "avg_score": 0.4061
+          },
+          "test11": {
+            "n": 11,
+            "pass": 5,
+            "avg_score": 0.6205
+          }
+        }
+      }
+    },
+    "v9_ablation": {
+      "num_episodes": 15,
+      "models": {
+        "qwen25_7b_sft_v9_code.json": {
+          "agent_id": "hf_npu/Qwen2.5-7B-SFT-v9-Code",
+          "num_tasks": 15,
+          "pass_count": 7,
+          "pass_rate": 0.4667,
+          "partial_count": 7,
+          "fail_count": 1,
+          "avg_score": 0.7682,
+          "avg_optimality_gap_pct": 26.6392,
+          "frozen_prefix_violation_rate": 0.0667,
+          "clean_control_false_alarm_rate": 0.0,
+          "adapter_sha256": "f5c3c089f84810fa8a3682cc863479e69cd42911aec642c3153cc1dd8268340a",
+          "dpo_num_records": null,
+          "val4": {
+            "n": 4,
+            "pass": 1,
+            "avg_score": 0.8436
+          },
+          "test11": {
+            "n": 11,
+            "pass": 6,
+            "avg_score": 0.7407
+          }
+        }
+      }
     }
   }
 }

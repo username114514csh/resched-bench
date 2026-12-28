@@ -4,6 +4,7 @@ import ast
 from contextlib import nullcontext
 import importlib.util
 import json
+import math
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -17,6 +18,7 @@ if str(TRAINING.parent) not in sys.path:
 
 from training import build_onpolicy_pairs as builder
 from training import run_lora_sft_dpo as train
+from verl_env.grpo_reward import GRPORewardShaper, compute_grpo_group_rewards
 
 # AgentRunner imports YAML for workspace loading. These tests only use its JSON parser.
 with nullcontext() if importlib.util.find_spec("yaml") else patch.dict(sys.modules, {"yaml": SimpleNamespace()}):
@@ -311,8 +313,90 @@ def test_leaderboard_config_and_trajectory_roundtrip(tmp_path, monkeypatch, cust
     }
     assert load_leaderboard_run("mock", out)["by_task"][TASK]["verdict"] == "PASS"
     episodes = json.loads(saved.read_text(encoding="utf-8"))
+    assert len(episodes) == 1 and {"rollout_idx", "rollout_seed"}.isdisjoint(episodes[0])
     assert episodes[0]["generation_usage"][0]["had_think_block"] is False
     assert builder.build_onpolicy_pairs(episodes)[0][0]["messages"] == MESSAGES
+
+
+def source_sha(factory):
+    manifest = json.loads(builder.DEFAULT_MANIFEST.read_text(encoding="utf-8"))
+    return next(t["source_sha256"] for split in ("train", "val", "test")
+                for t in manifest[f"{split}_tasks"] if t["factory_id"] == factory)
+
+
+def task_dir(root, tid, factory="la01", source=None):
+    directory = root / tid
+    (directory / "public_workspace").mkdir(parents=True)
+    (directory / "private_eval").mkdir()
+    spec = {"task_id": tid, "factory_id": factory,
+            "instance": {"source_sha256": source or source_sha(factory)}}
+    (directory / "private_eval" / "task_spec.json").write_text(json.dumps(spec), encoding="utf-8")
+    return directory
+
+
+def test_best_of_k_explicit_train_dirs_roundtrip(tmp_path, monkeypatch):
+    first = task_dir(tmp_path, "tr_s2_la01_a")
+    second = task_dir(tmp_path, "tr_v3_fjsp_la01_b")
+    paths = tmp_path / "tasks.json"
+    paths.write_text(json.dumps([str(first), {"task_dir": str(second)}]), encoding="utf-8")
+    out, saved = tmp_path / "leaderboard.json", tmp_path / "rollouts.json"
+    agent = backend(Tokenizer())
+    agent.device, agent.backend_name, agent.model_name = "cpu", "hf_cpu", "mock"
+    seeds, runs = [], []
+
+    def run_episode(self, directory, backend, max_steps):
+        runs.append((directory, seeds[-1]))
+        assert not backend.generation_usage
+        backend.generation_usage.append({"sample_seed": seeds[-1]})
+        action = FINISH if seeds[-1] == 17 else ACTION
+        ep = episode("PASS" if action == FINISH else "FAIL", action, task_id=directory.name,
+                     agent_id=backend.agent_id, total_elapsed_ms=10, termination_reason="finished")
+        backend.episode_messages = ep.pop("messages")
+        return ep
+
+    monkeypatch.setattr(local, "set_deterministic_seed", lambda seed, deterministic: seeds.append(seed))
+    monkeypatch.setattr(local.AgentRunner, "run_episode", run_episode)
+    with patch.object(local, "LocalTransformersBackend", return_value=agent) as loader:
+        assert local.main(["--model", "mock", "--label", "mock", "--out", str(out),
+                           "--save-trajectories", str(saved), "--manifest", "unused.json",
+                           "--task-dirs-file", str(paths), "--train-only", "--num-rollouts", "3",
+                           "--seed", "17", "--temperature", "0.7"]) == 0
+        loader.assert_called_once()
+    assert seeds == [17, 1017, 2017] * 2
+    assert runs == [(path, seed) for path in (first, second) for seed in seeds[:3]]
+    config = json.loads(out.read_text(encoding="utf-8"))["eval_config"]
+    assert config["num_rollouts"] == 3 and config["train_only"] is True
+    rows = json.loads(saved.read_text(encoding="utf-8"))
+    assert [r["rollout_idx"] for r in rows] == [0, 1, 2] * 2
+    assert [r["rollout_seed"] for r in rows] == seeds
+    assert [r["generation_usage"][0]["sample_seed"] for r in rows] == seeds
+    assert all(r["factory_id"] == "la01" and r["source_sha256"] == source_sha("la01") for r in rows)
+    with pytest.raises(ValueError, match="leakage"):
+        builder.build_onpolicy_pairs(rows)
+    assert builder.main(["--rollouts", str(saved), "--allow-synthetic-train", "--out-dir", str(tmp_path)]) == 0
+    rft = (tmp_path / "sft_rft.jsonl").read_bytes()
+    assert rft == (tmp_path / "sft_train.jsonl").read_bytes()
+    assert [json.loads(line)["task_id"] for line in rft.splitlines()] == [first.name, second.name]
+    assert len((tmp_path / "dpo_train.jsonl").read_bytes().splitlines()) == 2
+
+
+@pytest.mark.parametrize("factory,source", [("la06", "la06"), ("ft10", "ft10"), ("la01", "ft10")])
+def test_train_only_checks_every_spec_before_loading(tmp_path, factory, source):
+    allowed = task_dir(tmp_path, "tr_s2_la01_safe")
+    forbidden = task_dir(tmp_path, "disguised", factory, source_sha(source))
+    paths = tmp_path / "tasks.json"
+    paths.write_text(json.dumps([str(allowed), {"path": str(forbidden)}]), encoding="utf-8")
+    with patch.object(local, "LocalTransformersBackend") as loader, pytest.raises(ValueError, match="leakage"):
+        local.main(["--model", "mock", "--label", "mock", "--out", str(tmp_path / "out.json"),
+                    "--task-dirs-file", str(paths), "--train-only"])
+    loader.assert_not_called()
+
+
+def test_explicit_dirs_require_public_workspace(tmp_path):
+    paths = tmp_path / "tasks.json"
+    paths.write_text(json.dumps([{"path": str(tmp_path)}]), encoding="utf-8")
+    with pytest.raises(ValueError, match="public_workspace"):
+        local._explicit_task_dirs(paths)
 
 
 def preference():
@@ -433,13 +517,15 @@ def episode(verdict, action, **extra):
 def test_train_only_verified_pairs_and_dedup():
     good = episode("PASS", FINISH)
     bad = episode("FAIL", ACTION, failure_attribution={"sub_reason": "bad_schema"})
-    slow = episode("PASS", "slow", num_steps=4)
+    slow = episode("PASS", "slow", num_steps=4, optimality_gap_pct=8)
     partial = episode("PARTIAL", "partial", score=.5)
     other = episode("FAIL", "unmatched", workspace_init_hash="other")
     incomplete = episode("PASS", "truncated", termination_reason="max_steps_exceeded")
     sft, pairs, stats = builder.build_onpolicy_pairs([slow, bad, good, bad, partial, other, incomplete])
     assert stats["leakage_check_passed"] is True
-    assert stats["num_onpolicy_pass"] == len(sft) == 2
+    assert stats["num_onpolicy_pass"] == 2
+    assert stats["num_rft_rows"] == len(sft) == 1
+    assert sft[0]["messages"] == good["messages"]
     assert stats["num_pairs"] == len(pairs) == 3
     assert stats["num_onpolicy_hard_neg"] == 4
     assert stats["failure_mode_breakdown"]["bad_schema"] == 1
@@ -477,10 +563,122 @@ def test_reference_anchor_and_cli(tmp_path):
     assert (tmp_path / "sft_train.jsonl").read_text() == ""
     pair = json.loads((tmp_path / "dpo_train.jsonl").read_text())
     assert pair["chosen_source"] == "reference" and pair["rejected_verdict"] == "FAIL"
-    assert json.loads((tmp_path / "summary.json").read_text())["num_pairs"] == 1
+    assert pair["grpo_advantage_chosen"] == pair["grpo_advantage_rejected"] == 0.0
+    stats = json.loads((tmp_path / "summary.json").read_text())
+    assert stats["num_pairs"] == stats["num_ref_chosen_pairs"] == 1
+    assert stats["num_onpolicy_chosen_pairs"] == stats["num_rft_rows"] == 0
+    assert stats["grpo_reward_mean"] == stats["grpo_reward_std"] == 0
+    other = episode("FAIL", ACTION, workspace_init_hash="different")
+    assert not builder.build_onpolicy_pairs([other], reference_sft=[anchor])[1]
     del anchor["metadata"]
     with pytest.warns(UserWarning, match="workspace_init_hash"):
         assert not builder.build_onpolicy_pairs([episode("FAIL", ACTION)], reference_sft=[anchor])[1]
+
+
+@pytest.mark.parametrize("tid,factory,source", [
+    ("tr_s2_disguised", "la06", "la01"), ("tr_s2_disguised", "ft10", "la01"),
+    ("tr_s2_disguised", "unknown", "la01"), ("tr_s2_disguised", "la01", "la06"),
+    ("tr_s2_disguised", "la01", "ft10"), ("tr_s2_disguised", "la01", "la02"),
+    ("tr_s2_LA06_fake", "la01", "la01"), ("tr-v3-ft10-fake", "la01", "la01"),
+    ("v03_ft10_clean_no_conflict", "la01", "la01"),
+])
+def test_synthetic_guard_cannot_be_relaxed_by_manifest(tmp_path, tid, factory, source):
+    identity = {"task_id": tid, "factory_id": factory, "source_sha256": source_sha(source).upper()}
+    path = tmp_path / "rollouts.json"
+    path.write_text(json.dumps([identity]), encoding="utf-8")
+    custom = tmp_path / "custom.json"
+    custom.write_text(json.dumps({"train_tasks": [], "test_tasks": [], "val_tasks": []}), encoding="utf-8")
+    with pytest.raises(ValueError, match="leakage"):
+        builder.main(["--rollouts", str(path), "--allow-synthetic-train", "--manifest", str(custom),
+                      "--out-dir", str(tmp_path)])
+    with pytest.raises(ValueError, match="leakage"):
+        builder.build_onpolicy_pairs([], manifest={"train_tasks": [identity]}, allow_synthetic_train=True)
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_grpo_rewards_and_pair_limits(tmp_path):
+    def report(gap):
+        return {"verdict": "PASS" if gap <= 10 else "PARTIAL", "optimality_gap_pct": gap,
+                "change_log_valid": True, "objective_value": 100 + gap, "checks": [
+                    {"name": "schema_parse", "is_hard": True, "passed": True},
+                    {"name": "disruption_constraints", "is_hard": True, "passed": True},
+                ]}
+
+    gaps = [4, 4, 5, 10, 10.01, 20, 25, 50]
+    rows = [
+        episode(report(gap)["verdict"], json.dumps({"tool": "read_file", "args": {"path": str(i)}}),
+                verification=report(gap), score=gap / 100, num_steps=6 if i == 0 else 3)
+        for i, gap in enumerate(gaps)
+    ]
+    shaper = GRPORewardShaper()
+    expected = compute_grpo_group_rewards([shaper.score_report(report(g)) for g in gaps])
+    reference = episode("PASS", FINISH, verification=report(0))
+    sft, pairs, stats = builder.build_onpolicy_pairs(rows, reference_sft=[reference])
+    assert len(sft) == 1 and sft[0]["messages"] == rows[1]["messages"]
+    assert sft[0]["grpo_advantage"] == pytest.approx(expected["advantages"][1])
+    assert stats["num_pairs"] == len(pairs) == 4
+    assert all(pair["chosen_source"] == "onpolicy" and pair["reward_margin"] >= 0.05 for pair in pairs)
+    rollouts = tmp_path / "rollouts.json"
+    rollouts.write_text(json.dumps(rows), encoding="utf-8")
+    assert builder.main(["--rollouts", str(rollouts), "--out-dir", str(tmp_path), "--single-turn-fork",
+                         "--max-pairs-per-task", "6", "--min-reward-margin", "0.001"]) == 0
+    pairs = [json.loads(line) for line in (tmp_path / "dpo_train.jsonl").read_bytes().splitlines()]
+    assert len(pairs) == 6
+    for pair, i in zip(pairs, reversed(range(2, len(rows)))):
+        assert pair["chosen"] == rows[1]["messages"][-1:] and pair["rejected"] == rows[i]["messages"][-1:]
+        assert pair["grpo_reward_chosen"] > pair["grpo_reward_rejected"]
+        assert pair["reward_margin"] == pytest.approx(expected["rewards"][1] - expected["rewards"][i])
+        assert pair["grpo_advantage_chosen"] == pytest.approx(expected["advantages"][1])
+        assert pair["grpo_advantage_rejected"] == pytest.approx(expected["advantages"][i])
+    assert 0 < pairs[-3]["reward_margin"] - pairs[-2]["reward_margin"] < 0.001
+    stats = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert stats["leakage_check_passed"] is True and stats["onpolicy_pass_rate"] == 0.5
+    assert stats["grpo_reward_mean"] == pytest.approx(expected["mean_reward"])
+    assert stats["grpo_reward_std"] == pytest.approx(expected["std_reward"])
+    assert stats["num_rft_rows"] == 1 and stats["num_onpolicy_pass"] == 4
+    assert stats["num_onpolicy_hard_neg"] == stats["num_pairs"] == stats["num_onpolicy_chosen_pairs"] == 6
+    assert stats["num_ref_chosen_pairs"] == 0
+    assert stats["failure_mode_breakdown"] == {"suboptimal_pass": 2, "PARTIAL": 4}
+    assert not builder.build_onpolicy_pairs(rows, min_reward_margin=1)[1]
+    assert len(builder.build_onpolicy_pairs(rows, max_pairs_per_task=1)[1]) == 1
+
+
+def test_grpo_normalizes_within_workspace_and_counts_repeated_samples():
+    good = episode("PASS", FINISH)
+    bad = episode("FAIL", ACTION)
+    other = episode("PASS", FINISH, workspace_init_hash="other")
+    sft, pairs, stats = builder.build_onpolicy_pairs([good, bad, bad, other, other], min_reward_margin=0)
+    assert len(pairs) == 1
+    assert pairs[0]["grpo_advantage_chosen"] == pytest.approx(math.sqrt(2))
+    assert pairs[0]["grpo_advantage_rejected"] == pytest.approx(-1 / math.sqrt(2))
+    assert len(sft) == 1
+    assert builder.build_onpolicy_pairs([other, other])[0][0]["grpo_advantage"] == 0
+    assert stats["onpolicy_pass_rate"] == 3 / 5
+    json.dumps([sft, pairs, stats], allow_nan=False)
+
+
+def test_duplicate_forks_keep_largest_margin_before_pair_cap():
+    best = episode("PASS", FINISH)
+    bad = episode("FAIL", ACTION)
+    near = episode("PARTIAL", ACTION.replace("inspect", "look"), optimality_gap_pct=15)
+    other = episode("FAIL", '{"tool":"check_schema","args":{}}')
+    _, pairs, stats = builder.build_onpolicy_pairs(
+        [best, near, bad, other], single_turn_fork=True, max_pairs_per_task=2
+    )
+    assert [p["rejected"] for p in pairs] == [bad["messages"][-1:], other["messages"][-1:]]
+    assert stats["skipped"]["duplicate_fork"] == 1
+
+
+def test_reference_uses_policy_opening_and_never_contributes_to_grpo_group():
+    reference = episode("PASS", FINISH, messages=[{"role": "user", "content": f"Task ID: {TASK}."},
+                                                  *MESSAGES[2:]])
+    negative = episode("FAIL", ACTION)
+    partial = episode("PARTIAL", '{"tool":"check_schema"}', optimality_gap_pct=20)
+    sft, pairs, stats = builder.build_onpolicy_pairs([negative, partial], reference_sft=[reference])
+    assert not sft and stats["num_ref_chosen_pairs"] == 2
+    assert all(p["prompt"] == HISTORY for p in pairs)
+    assert [p["grpo_advantage_rejected"] for p in pairs] == pytest.approx([-1, 1])
+    assert stats["grpo_reward_mean"] == pytest.approx(pairs[1]["grpo_reward_rejected"] / 2)
 
 
 def test_legacy_steps_and_verifier_consistency():

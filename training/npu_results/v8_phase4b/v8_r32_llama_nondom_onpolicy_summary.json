@@ -1,0 +1,20 @@
+{
+  "onpolicy_pass_rate": 0.5416666666666666,
+  "grpo_reward_mean": 0.7160430839916506,
+  "grpo_reward_std": 0.36960207734369777,
+  "num_rft_rows": 11,
+  "num_onpolicy_pass": 26,
+  "num_onpolicy_hard_neg": 22,
+  "num_pairs": 22,
+  "num_onpolicy_chosen_pairs": 9,
+  "num_ref_chosen_pairs": 13,
+  "failure_mode_breakdown": {
+    "suboptimal_schedule_gap": 10,
+    "hard_constraint_violation": 10,
+    "suboptimal_pass": 2
+  },
+  "leakage_check_passed": true,
+  "skipped": {
+    "duplicate": 2
+  }
+}

@@ -80,17 +80,21 @@ def load_problem(read):
             options[j, int(i)] = {m: int(d)}
     ready = {k: max(t, release[k[0]], frozen.get((k[0], k[1]-1), ("", 0, 0))[2])
              for k in options}
+    def delay(k, eta):
+        if k in ready:
+            ready[k] = max(ready[k], int(eta))
+
     for r in rows("inventory_lots.csv"):
-        if key(r) in ready:
-            ready[key(r)] = max(ready[key(r)], int(r["eta_time"]))
+        delay(key(r), r["eta_time"])
+    log = read("maintenance_log.json")
     blocks = [(r["machine_id"], r["window_start"], r["window_end"])
-              for r in json.loads(read("maintenance_log.json") or "{}").get("entries", [])
+              for r in json.loads(log or "{}").get("entries", [])
               if r["status"] == "CONFIRMED"]
-    if not read("maintenance_log.json"):
+    if not log:
         for m, a, b in re.findall(r"(?:machine|mentioned): (\w+)\n.*?window: \[(\d+), (\d+)", note):
             blocks.append((m, int(a), int(b)))
         for j, i, a in re.findall(r"operation: (\w+) / op_idx = (\d+)\n.*?t >= (\d+)", note):
-            ready[j, int(i)] = int(a)
+            delay((j, int(i)), a)
     cutoff = {j: slots.get(s, (10**9, 0)) for j, s in slot.items()}
     return SimpleNamespace(base=base, frozen=frozen, ops=options, ready=ready, due=due,
                            weight=weight, cutoff=cutoff, cancelled=cancelled, t=t,
@@ -116,12 +120,13 @@ def audit(p):
     issues = list((p.ops.keys() | p.frozen.keys()) ^ p.base.keys())
     for k in p.ops.keys() & p.base.keys():
         m, a, b = p.base[k]
-        if a < p.ready[k] or any(m == n and a < y and b > x for n, x, y in p.blocks):
+        if (p.ops[k].get(m) != b-a or a < p.ready[k]
+                or any(m == n and a < y and b > x for n, x, y in p.blocks)):
             issues.append(k)
     return sorted(issues)
 
 
-def decode(p, order, pull=(), route=None):
+def decode(p, order, pull=(), route=None, rank=None):
     busy, plan = {}, p.frozen.copy()
     for m, a, b in sorted(p.blocks):
         busy.setdefault(m, []).append((a, b))
@@ -133,12 +138,17 @@ def decode(p, order, pull=(), route=None):
             if route and k in route and m != route[k]:
                 continue
             a = start if k in pull else max(start, target)
-            for x, y in busy.setdefault(m, []):
+            windows = busy.setdefault(m, [])
+            # Bound the gap scan even for the single greedy fallback decode.
+            if len(windows) > 200:
+                windows[:] = [(0, max(y for _, y in windows))]
+            for x, y in windows:
                 if a + d <= x:
                     break
                 a = max(a, y)
-            choices.append((a + d, m != old, m, a))
-        b, _, m, a = min(choices)
+            score = rank(k, m, a, a+d) if rank else a+d
+            choices.append((score, a+d, m != old, m, a))
+        _, b, _, m, a = min(choices)
         plan[k] = m, a, b
         busy[m].append((a, b))
         busy[m].sort()
@@ -147,6 +157,30 @@ def decode(p, order, pull=(), route=None):
 
 def baseline_order(p):
     return sorted(sorted(p.ops), key=lambda k: p.base[k][1] if k in p.base else p.ready[k])
+
+
+def dispatch_budget(p):
+    # Each machine choice triggers two full decodes per dispatch.
+    return len(p.blocks) + sum(map(len, p.ops.values())) <= 200
+
+
+def dispatch(p, order, route, pull):
+    # Commit one choice at a time, estimating downstream cost by gap insertion.
+    if not dispatch_budget(p):
+        return decode(p, order, pull, route)
+    best = p.frozen
+    route = route.copy()
+    for k in order:
+        low = float("inf")
+        for m in p.ops[k]:
+            route[k] = m
+            for early in (pull, pull ^ {k}):
+                plan = decode(p, order, early, route)
+                value = cost(p, plan)
+                if value < low:
+                    low, machine, flags, best = value, m, early, plan
+        route[k], pull = machine, flags
+    return best
 
 
 def schedule_csv(plan):
@@ -174,18 +208,52 @@ def fast_noop_audit(p):
 
 
 def greedy_dispatch_repair(p):
+    conflicts = set(audit(p))
+    if not conflicts:
+        return p.base, "Verified zero baseline conflicts; keeping baseline schedule unchanged."
     order = baseline_order(p)
     best = decode(p, order)
-    rule = "baseline right shift"
+    if not dispatch_budget(p):
+        return best, "Work limit reached. Use baseline-order gap insertion."
+    rule = "baseline order"
+    stable = {k: p.base[k][0] for k in order if k not in conflicts}
+    flexible = any(len(p.ops[k]) > 1 for k in order)
     remaining = {k: sum(min(p.ops[h].values()) for h in order if h[0] == k[0] and h >= k)
                  for k in order}
-    for name in ("EDD", "WSPT", "critical ratio", "cutoff"):
+
+    def rank(k, m, a, b):
+        # Completion includes waiting for a machine gap. Protect tight downstream slots.
+        j = k[0]
+        cutoff, _ = p.cutoff[j]
+        finish = b + remaining.get((j, k[1]+1), 0)
+        old, target, _ = p.base.get(k, (m, a, b))
+        shift = p.rate * abs(a-target) + p.fixed * (m != old or a != target)
+        return b + shift + penalty(p, j, finish) + p.weight[j] * max(0, finish-cutoff)
+
+    def candidates(sequence):
+        for pull in ((), conflicts, p.ops):
+            for route, routing in ((None, None), (None, rank), (stable, rank)):
+                yield decode(p, sequence, pull, route, routing)
+        if flexible:
+            for route in (stable, {}):
+                for early in (set(), set(order)):
+                    yield dispatch(p, sequence, route, early)
+
+    for name in ("baseline", "EDD", "WSPT", "critical ratio", "cutoff", "cutoff WSPT", "vessel EDD"):
         def priority(k):
             j = k[0]
+            if name == "baseline":
+                return order.index(k)
             if name == "EDD":
                 return p.due[j]
+            if name == "vessel EDD":
+                return min(p.due[j], p.cutoff[j][0])
             if name == "WSPT":
-                return min(p.ops[k].values()) / p.weight[j]
+                return min(p.ops[k].values()) / max(1, p.weight[j])
+            if name == "cutoff WSPT":
+                cutoff, fee = p.cutoff[j]
+                slack = cutoff - p.ready[k] - remaining[k]
+                return remaining[k] / (max(1, p.weight[j]) + fee / max(1, slack))
             if name == "critical ratio":
                 return (p.due[j] - p.ready[k]) / remaining[k]
             return p.cutoff[j][0] - remaining[k], -p.cutoff[j][1]
@@ -196,109 +264,157 @@ def greedy_dispatch_repair(p):
             k = min(ready, key=priority)
             queue.remove(k)
             sequence.append(k)
-        for pull in ((), p.ops):
-            candidate = decode(p, sequence, pull)
-            if cost(p, candidate) < cost(p, best):
-                best, rule = candidate, name
+        candidate = min(candidates(sequence), key=lambda plan: cost(p, plan))
+        if cost(p, candidate) < cost(p, best):
+            best, rule = candidate, name
     return best, f"Compared priority rules with gap insertion. Select {rule}, J={cost(p, best)}."
 
 
-def defer(p, order):
-    """Use a delayed job's waiting time to advance another job on its upstream machine."""
-    for j, i in audit(p):
-        prev = (j, i-1)
-        if prev not in order or prev not in p.base:
-            continue
-        m = p.base[prev][0]
-        peers = [k for k in order if k in p.base and p.base[k][0] == m and k != prev]
-        for h in peers:
-            target = {k: max(p.ready[k], p.base[k][1] if k in p.base else 0) for k in order}
-            tail = [k for k in order if k[0] == h[0] and k >= h]
-            for k in tail:
-                target[k] = target[h]
-            target[prev] = target[h] + 1
-            yield sorted(order, key=target.get), peers + tail, None
+def search_context(p, keys):
+    tails = [j for j, i in keys if (j, i+1) not in p.ops]
+    blocks = {}
+    for m, a, b in sorted(p.blocks):
+        if b > p.t:
+            blocks.setdefault(m, []).append((a, b))
+    data = {k: (p.ready[k], p.base.get(k, ("", 0, 0)), k[0], p.ops[k]) for k in keys}
+    return p, data, blocks, tails
+
+
+def urgent(p, keys):
+    latest = {}
+    for j, i in reversed(keys):
+        latest[j,i] = latest.get((j,i+1), p.cutoff[j][0]) - min(p.ops[j,i].values())
+    return sorted(keys, key=latest.get)
+
+
+def evaluate(context, bias, scale, order, pull, routes):
+    p, data, blocks, tails = context
+    free, ends, plan = {}, {}, {}
+    total = discount = 0
+    for k in order:
+        ready, (old, target, _), j, opts = data[k]
+        start = max(ready, ends.get(j, 0))
+        if target > start and k not in pull:
+            start = target
+        soon = math.inf
+        fixed = routes.get(k)
+        for m in (fixed,) if fixed else opts:
+            a = max(start, free.get(m, 0))
+            d = opts[m]
+            for x, y in blocks.get(m, ()):
+                if a < y and a+d > x:
+                    a = y
+            c = a+d + (m != old)*bias
+            if c < soon:
+                soon, chosen, end = c, m, a+d
+        free[chosen] = ends[j] = end
+        plan[k] = chosen, end
+    free, starts = {}, {}
+    for j in tails:
+        end = ends[j]
+        total += penalty(p, j, end)
+        cutoff, fee = p.cutoff[j]
+        if end > cutoff:
+            discount += fee * scale / (scale + end - cutoff)
+        starts[j] = max(end, min(cutoff, p.due[j]))
+    for k in reversed(order):
+        m, end = plan[k]
+        _, (old, target, _), j, opts = data[k]
+        d = opts[m]
+        a = end-d
+        if a < target:
+            b = min(target+d, starts[j], free.get(m, math.inf))
+            if m in blocks:
+                for x, y in reversed(blocks[m]):
+                    if b > x and b-d < y:
+                        b = x
+            a = b-d
+        free[m] = starts[j] = a
+        plan[k] = m, a, a+d
+        if old and (a != target or old != m):
+            total += p.fixed + p.rate * abs(a-target)
+    return total, discount, plan
 
 
 def iterative_bottleneck_ls(p):
+    if not audit(p):
+        return p.base, "Verified zero baseline conflicts; keeping baseline schedule unchanged."
     order = baseline_order(p)
-    best = decode(p, order)
-    history = []
-    for _ in range(12):
-        if not order or not cost(p, best):
-            break
-        end = {k[0]: best[k][2] for k in sorted(order)}
-        pressure = Counter()
-        for k in order:
-            m, a, b = best[k]
-            delay = max(0, a - p.base.get(k, best[k])[1])
-            pressure[m] += delay + penalty(p, k[0], end[k[0]]) * (b - a)
-        peak = max(pressure, key=pressure.get)
-        history.append(peak)
-        peers = [k for k in order if best[k][0] == peak]
-        winner, ranking = best, order
-        routes = {k: best[k][0] for k in order}
-
-        def neighbors():
-            yield from defer(p, order)
-            for k in peers:
-                chain = [h for h in order if h[0] == k[0]]
-                others = [h for h in order if h not in chain]
-                yield chain + others, chain, routes
-                for m in p.ops[k]:
-                    if m != routes[k]:
-                        yield order, chain, {**routes, k: m}
-                for h in peers:
-                    if h[0] == k[0]:
-                        continue
-                    swap = order.copy()
-                    i, j = order.index(k), order.index(h)
-                    swap[i], swap[j] = h, k
-                    yield swap, chain, routes
-                    # Defer the blocker until the urgent operation has a slot.
-                    trial = order.copy()
-                    trial.remove(h)
-                    trial.insert(trial.index(k) + 1, h)
-                    yield trial, chain, routes
-
-        for trial, pull, route in neighbors():
-            # Restore precedence within each job without changing job priorities.
-            queues = {j: iter(sorted(k for k in trial if k[0] == j)) for j in end}
-            seq = [next(queues[k[0]]) for k in trial]
-            candidate = decode(p, seq, pull, route)
-            if cost(p, candidate) < cost(p, winner):
-                winner, ranking = candidate, seq
-        if winner is best:
-            break
-        best, order = winner, ranking
-    if order and cost(p, best):
-        best = polish(p, best, order)
-    return best, f"Bottleneck descent on {history}, J={cost(p, best)}."
+    if not order:
+        return p.frozen, "Remove cancelled operations outside the frozen prefix."
+    fixed = {k: p.base[k][0] for k in order if k in p.base and p.base[k][0] in p.ops[k]}
+    base = order, set(order), fixed
+    if any(len(v) > 1 for v in p.ops.values()):
+        auto = order, set(), {}
+        seeds = [base, auto, (order, set(order), {}), auto]
+        # New jobs have no baseline slot. Use shorter runs with more frequent restarts.
+        runs, cap = (10, 4400) if p.ops.keys() - p.base.keys() else (12, 5400)
+        plans = [polish(p, seeds, runs, cap, 290000, .35, .18, 100, (60, 25, 110), 3),
+                 polish(p, seeds, 5, 4400, 145000, .35, .18, 50, (100, 50, 25))]
+        best = min(plans, key=lambda plan: cost(p, plan))
+    else:
+        seeds = [base, (urgent(p, order), set(order), fixed)]
+        best = polish(p, seeds, 9, 6500, 320000, 0, .18, 120, (300, 700, 180))
+    return best, f"Compared shifts and routes, J={cost(p, best)}."
 
 
-def polish(p, best, order):
-    """Anneal insertion priorities and start targets around the best sequence."""
+def polish(p, seeds, runs, cap, budget, reroute, shift, scale, temps, fade=4):
     rng = random.Random(0)
-    pull = {k for k in order if k in p.base and best[k][1] < p.base[k][1]}
-    score = low = cost(p, best)
-    for i in range(6400):
-        trial, early = order.copy(), pull.copy()
-        k = rng.choice(order)
-        if rng.random() < .4:
-            early.symmetric_difference_update([k])
-        else:
-            trial.remove(k)
-            a = trial.index((k[0], k[1]-1))+1 if (k[0], k[1]-1) in trial else 0
-            b = trial.index((k[0], k[1]+1)) if (k[0], k[1]+1) in trial else len(trial)
-            trial.insert(rng.randint(a, b), k)
-        plan = decode(p, trial, early)
-        value = cost(p, plan)
-        temp = max(5, low * .025) * .02 ** (i / 6400)
-        if value <= score or rng.random() < math.exp((score-value)/temp):
-            order, pull, score = trial, early, value
+    keys = seeds[0][0]
+    flex = [k for k in keys if len(p.ops[k]) > 1]
+    context = search_context(p, keys)
+    low = math.inf
+    steps = min(cap, budget // len(keys))
+    for run in range(runs):
+        bias = (0, 5, 20)[run % 3] if flex else 0
+        # Reheat the best state twice before starting again from a fresh seed.
+        index = (run if flex else run+1) % len(seeds)
+        order, pull, routes = incumbent if run % 3 else seeds[index]
+        score, soft, plan = evaluate(context, bias, scale, order, pull, routes)
+        if score < low:
+            low, best, incumbent = score, plan, (order, pull, routes)
+        for i in range(steps):
+            trial, early, route = order, pull, routes
+            u = rng.random()
+            k = rng.choice(keys)
+            j, h = k
+            if flex and u < reroute:
+                k = rng.choice(flex)
+                route = routes.copy()
+                route[k] = rng.choice([m for m in [None, *p.ops[k]] if m != routes.get(k)])
+            elif (u > 1-shift if flex else .1 <= u < shift):
+                early = pull ^ {k}
+            elif (u > .7 if flex else u < .1):
+                trial = [x for x in order if x[0] != j]
+                a = rng.randint(0, len(trial))
+                trial[a:a] = [x for x in order if x[0] == j]
+            elif flex:
+                trial = order.copy()
+                trial.remove(k)
+                a = trial.index((j,h-1))+1 if (j,h-1) in p.ops else 0
+                b = trial.index((j,h+1)) if (j,h+1) in p.ops else len(trial)
+                trial.insert(rng.randint(a, b), k)
+            else:
+                peers = [x for x in order if plan[x][0] == plan[k][0] and x[0] != j]
+                if not peers:
+                    continue
+                x = min(peers, key=lambda x: abs(plan[x][1]-plan[k][1])) if u > .62 else rng.choice(peers)
+                # Move the job's entire intervening segment to preserve precedence.
+                a, b = sorted((order.index(k), order.index(x)))
+                trial = order.copy()
+                trial[a:b+1] = sorted(order[a:b+1], key=lambda x: x[0] == j, reverse=k == order[b])
+            value, rebate, next_plan = evaluate(context, bias, scale, trial, early, route)
             if value < low:
-                best, low = plan, value
-    return best
+                low, best, incumbent = value, next_plan, (trial, early, route)
+            f = i / steps
+            delta = value - score - (rebate - soft) * (1 - f**fade)
+            temp = temps[run % len(temps)] * .01 ** f
+            if delta <= 0 or rng.random() < math.exp(-delta/temp):
+                order, pull, routes = trial, early, route
+                score, soft, plan = value, rebate, next_plan
+                if not flex and rng.random() < .35:
+                    order = sorted(order, key=lambda x: plan[x][1])
+    return p.frozen | best
 
 
 def propagate(lo, hi, edges, dur):
@@ -318,16 +434,33 @@ def propagate(lo, hi, edges, dur):
 
 
 def cp_sat_exact(p):
-    """Best-first integer branch and bound over routes, machine orders and starts."""
+    # Best-first integer branch and bound over routes, machine orders and starts.
+    if not audit(p):
+        return p.base, "Verified zero baseline conflicts; keeping baseline schedule unchanged."
     keys = baseline_order(p)
-    best = decode(p, keys)
+
+    def machines(k):
+        old = p.base.get(k, (None,))[0]
+        return sorted(p.ops[k], key=lambda m: (m != old, p.ops[k][m]))
+
+    choices = {k: machines(k) for k in keys}
+    # Seed the upper bound with baseline routes and repairs local to conflicts.
+    fixed = {k: options[0] for k, options in choices.items()}
+    conflicts = set(audit(p))
+    stable = {k: m for k, m in fixed.items() if k not in conflicts}
+    plans = [decode(p, keys, pull, route) for route in (None, fixed, stable) for pull in ((), conflicts)]
+    if any(len(v) > 1 for v in choices.values()):
+        edd = sorted(keys, key=lambda k: min(p.due[k[0]], p.cutoff[k[0]][0]))
+        plans.extend(dispatch(p, order, route, pull) for order in (keys, edd)
+                     for route in (fixed, {}) for pull in (set(), set(keys)))
+    best = min(plans, key=lambda plan: cost(p, plan))
     upper = cost(p, best)
     horizon = max([p.t, *p.ready.values()] + [b for _, _, b in p.blocks + list(p.base.values())])
     horizon += sum(max(o.values()) for o in p.ops.values())
     arcs = [((j, i-1), (j, i)) for j, i in keys if (j, i-1) in p.ops]
     tails = [k for k in keys if (k[0], k[1]+1) not in p.ops]
     nodes, serial = 0, count()
-    for route in product(*(p.ops[k] for k in keys)):
+    for route in product(*choices.values()):
         if not upper:
             break
         machine = dict(zip(keys, route))
@@ -397,7 +530,22 @@ STRATEGIES = {fn.__name__: fn for fn in (
 
 
 def _source(*functions):
-    return "\n".join(inspect.getsource(f) for f in functions)
+    # Use two-space indentation to leave room for JSON action framing.
+    source = "\n".join(inspect.getsource(f) for f in functions)
+    source = re.sub(r"^ *#.*\n", "", source, flags=re.M)
+    return re.sub(r"^ +", lambda m: " " * (len(m[0]) // 2), source, flags=re.M)
+
+
+MAX_WRITE_MESSAGE_CHARS = 3800
+SCRIPT_REASONS = {
+    "inputs.py": "Merge constraints and audit the baseline.",
+    "planning.py": "Price and record schedule changes.",
+    "search.py": "Build the scheduling rule.",
+}
+
+
+def _action_json(thought, tool, args):
+    return json.dumps(dict(thought=thought, tool=tool, args=args), ensure_ascii=False)
 
 
 @lru_cache(maxsize=None)
@@ -406,38 +554,45 @@ def strategy_scripts(strategy: str) -> tuple[tuple[str, str], ...]:
     if strategy not in STRATEGIES:
         raise ValueError(f"Unknown strategy: {strategy}")
     inputs = ("import csv, io, json, re\nfrom types import SimpleNamespace\nfrom pathlib import Path\n\n"
-              + _source(load_problem) + '''
+              + _source(load_problem, audit) + '''
 def read(path):
     return Path(path).read_text(encoding="utf8") if Path(path).exists() else ""
 
 p = load_problem(read)
 ''')
-    helpers = [cost, penalty, audit]
-    if strategy != "fast_noop_audit":
-        helpers.extend([decode, baseline_order])
+    helpers = [cost, penalty]
+    if strategy in ("cp_sat_exact", "greedy_dispatch_repair"):
+        helpers.extend([decode, baseline_order, dispatch_budget, dispatch])
     if strategy == "cp_sat_exact":
         helpers.extend([overlap, propagate])
     if strategy == "iterative_bottleneck_ls":
-        helpers.append(polish)
-    common = "import csv, io, json\n"
-    if strategy == "iterative_bottleneck_ls":
-        common += "import math, random\n"
-    common += "\n" + _source(*helpers, schedule_csv, change_log)
+        helpers.extend([baseline_order, search_context, urgent, evaluate])
+    common = ("import csv, io, json, math\n" if strategy == "iterative_bottleneck_ls"
+              else "import csv, io, json\n")
+    common += "from inputs import audit\n" + _source(*helpers, schedule_csv, change_log)
     imports = {"cp_sat_exact": "from heapq import heappop, heappush\nfrom itertools import count, product\n",
-               "iterative_bottleneck_ls": "from collections import Counter\n"}
-    names = ", ".join(fn.__name__ for fn in helpers)
+               "iterative_bottleneck_ls": "import math, random\n"}
+    names = ", ".join(fn.__name__ for fn in [audit, *helpers])
     search = (imports.get(strategy, "") + f"from planning import {names}\n\n"
-              + (_source(defer) if strategy == "iterative_bottleneck_ls" else "")
+              + (_source(polish) if strategy == "iterative_bottleneck_ls" else "")
               + _source(STRATEGIES[strategy]))
     scripts = (("inputs.py", inputs), ("planning.py", common), ("search.py", search))
     for path, code in scripts:
         ast.parse(code, path)
-        if len(code) > 3800:
-            raise ValueError(f"{strategy}: {path} exceeds the script budget ({len(code)})")
+        size = len(_action_json(SCRIPT_REASONS[path], "write_file", dict(path=path, content=code)))
+        if size > MAX_WRITE_MESSAGE_CHARS:
+            raise ValueError(f"{strategy}: {path} exceeds the message budget ({size})")
     return scripts
 
 
+class _OversizedWrite(ValueError):
+    pass
+
+
 def _step(client, tool, thought, **args):
+    if (not client.allow_python and tool == "write_file"
+            and len(_action_json(thought, tool, args)) > MAX_WRITE_MESSAGE_CHARS):
+        raise _OversizedWrite(args["path"])
     result = client.execute(tool, args, thought=thought)
     if not result.ok:
         raise RuntimeError(f"{tool} failed: {result.error} {result.observation}")
@@ -455,16 +610,50 @@ def _inspect(client):
 
 def _prepare(client, strategy):
     if client.allow_python:
-        def write(script, reason):
-            path, code = script
-            _step(client, "write_file", reason, path=path, content=code)
+        for path, code in strategy_scripts(strategy):
+            _step(client, "write_file", SCRIPT_REASONS[path], path=path, content=code)
+            if path == "planning.py":
+                _step(client, "run_python", "Locate baseline conflicts and count immutable operations.",
+                      code="from inputs import p\nfrom planning import audit\nprint(len(p.frozen), audit(p))")
 
-        inputs, planning, search = strategy_scripts(strategy)
-        write(inputs, "Merge notice amendments, live material releases and confirmed downtime.")
-        write(planning, "Calculate timing penalties and the exact schedule diff.")
-        _step(client, "run_python", "Locate baseline conflicts and count immutable operations.",
-              code="from inputs import p\nfrom planning import audit\nprint(len(p.frozen), audit(p))")
-        write(search, "Build the scheduling rule using the workspace constraints.")
+
+def _schedule_summary(p, plan):
+    """Keep counts exact and truncate only between complete keys or placements."""
+    def label(key):
+        return f"({key[0]},{key[1]})"
+
+    def placement(row):
+        return f"{row[0]} [{row[1]},{row[2]}]" if row else "none"
+
+    counts, edits = Counter(), []
+    for key in sorted(p.base.keys() | plan.keys()):
+        old, new = p.base.get(key), plan.get(key)
+        if old != new:
+            kind = "added" if not old else "cancelled" if not new else "moved"
+            counts[kind] += 1
+            edits.append(f"{label(key)}: {placement(old)} -> {placement(new)}")
+    limit, ellipsis = 1200, " ..."
+    prefix = f"Frozen: {len(p.frozen)}. Baseline conflicts: "
+    totals = f" Changes: {counts['moved']} moved, {counts['added']} added, {counts['cancelled']} cancelled."
+    # Reserve room for the first concrete change even on a large disruption.
+    space = limit - len(prefix) - len(totals) - len(ellipsis)
+    if edits:
+        space -= min(len(edits[0]) + 1, space // 2)
+    conflicts = ""
+    for key in audit(p):
+        item = (", " if conflicts else "") + label(key)
+        if len(conflicts) + len(item) + len(ellipsis) > space:
+            conflicts += ellipsis
+            break
+        conflicts += item
+    else:
+        conflicts = (conflicts or "none") + "."
+    summary = prefix + conflicts + totals
+    for edit in edits:
+        if len(summary) + len(edit) + 1 > limit - len(ellipsis):
+            return summary + ellipsis
+        summary += " " + edit
+    return summary
 
 
 def _plan(client, strategy, data, edit=None, plan=None):
@@ -484,12 +673,7 @@ print(summary)""")
     if edit:
         key, placement = edit
         plan = plan | {key: placement}
-    thought = {
-        "cp_sat_exact": f"Preserve starts before t={p.t} and check routing, machine availability and due dates.",
-        "greedy_dispatch_repair": "Fit the remaining operations into machine gaps after their release times.",
-        "iterative_bottleneck_ls": "Check machine queues and job precedence against the baseline and notice.",
-        "fast_noop_audit": fast_noop_audit(p)[1],
-    }[strategy]
+    thought = _schedule_summary(p, plan)
     _step(client, "write_file", thought, path="revised_schedule.csv", content=schedule_csv(plan))
     return change_log(p.base, plan)
 
@@ -501,14 +685,19 @@ def _submit(client, log, repair=False):
         if check.ok or check.observation["issues"] != ["missing change_log.json"]:
             raise RuntimeError(f"Unexpected repair observation: {check.observation}")
         reason = "The schema check found a missing change_log.json. Write the exact diff and recheck."
-    if log is None:
+    if client.allow_python:
+        # Only the changelog mismatch fork supplies a modified log in code mode.
+        edit = "log['changes'] = log['changes'][:-1]\nlog['status'] = 'rescheduled'\n" if log is not None else ""
         _step(client, "run_python", reason, code="""from inputs import p, Path, read
+import json
 from planning import csv, io, change_log
 rows = csv.DictReader(io.StringIO(read('revised_schedule.csv')))
 plan = {(r['job_id'], int(r['op_idx'])): (r['machine_id'], int(r['start']), int(r['end']))
         for r in rows}
-Path('change_log.json').write_bytes(change_log(p.base, plan).encode())""")
+log = json.loads(change_log(p.base, plan))
+""" + edit + """Path('change_log.json').write_bytes(json.dumps(log).encode())""")
     else:
+        log = json.dumps(json.loads(log), separators=(",", ":"))
         _step(client, "write_file", reason, path="change_log.json", content=log)
     _step(client, "check_schema", "Validate the schedule and change log.")
     _step(client, "finish", "Submit both files for independent verification.", answer="Schedule and log submitted.")
@@ -518,26 +707,57 @@ Path('change_log.json').write_bytes(change_log(p.base, plan).encode())""")
     return record
 
 
+def _source_sha256(entry):
+    value = entry.get("source_sha256")
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Missing or empty source_sha256")
+    return value.strip().lower()
+
+
+def _train_pair(split, task, factory, source):
+    """Validate manifest entries and workspace identities against the same Train-10 sources."""
+    sha = _source_sha256(source)
+    pair = factory, sha
+    if (not isinstance(task, str) or not task.strip() or task.lower() in split.heldout_ids
+            or split.banned.intersection(re.split("[^a-z0-9]+", task.lower()))
+            or not isinstance(factory, str) or factory not in split.train or source.get("factory_id") != factory
+            or sha in split.heldout_sources or pair not in split.sources or split.identities.get(task, pair) != pair):
+        raise ValueError(f"Invalid train factory or source_sha256 for {task}")
+    return pair
+
+
 def _split(manifest_path, allowed_factories=None, forbidden_factories=()):
     canonical = json.loads(DEFAULT_MANIFEST.read_text(encoding="utf8"))
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf8"))
     train = set(manifest["train_factories"]) & set(canonical["train_factories"])
-    if allowed_factories is not None:
-        train.intersection_update(allowed_factories)
     val = set(manifest.get("val_factories", ())) | set(canonical["val_factories"])
     test = set(manifest.get("test_factories", ())) | set(canonical["test_factories"])
-    banned = val | test | set(forbidden_factories) | set(manifest.get("heldout_factories", ()))
-    train -= banned
-    known = {e["task_id"]: e["factory_id"] for e in manifest.get("train_tasks", ())}
-    protected = [entry for m in (canonical, manifest) for group in ("val_tasks", "test_tasks")
+    banned = val | test | set(canonical.get("heldout_factories", ())) | set(manifest.get("heldout_factories", ()))
+    protected = [entry for m in (canonical, manifest) for group in ("val_tasks", "test_tasks", "heldout_tasks")
                  for entry in m.get(group, ())]
-    return SimpleNamespace(train=train, val=val, test=test, banned=banned, known=known,
-                           heldout_ids={e["task_id"] for e in protected},
-                           heldout_sources={e["source_sha256"] for e in protected if e.get("source_sha256")})
+    banned.update(e["factory_id"] for e in protected if "factory_id" in e)
+    official = {e["task_id"]: (e["factory_id"], _source_sha256(e)) for e in canonical["train_tasks"]}
+    split = SimpleNamespace(train=train - banned, val=val, test=test, banned=banned, known={},
+                            sources=set(official.values()), identities=official,
+                            heldout_ids={e["task_id"].lower() for e in protected},
+                            heldout_sources={_source_sha256(e) for e in protected})
+    for entry in manifest.get("train_tasks", ()):
+        task = entry["task_id"]
+        pair = _train_pair(split, task, entry["factory_id"], entry)
+        if task in split.known:
+            raise ValueError(f"Duplicate train task {task}")
+        split.known[task] = pair
+    split.identities.update(split.known)
+    # Runtime filters select a subset of an already validated manifest.
+    if allowed_factories is not None:
+        split.train.intersection_update(allowed_factories)
+    split.banned.update(forbidden_factories)
+    split.train -= split.banned
+    return split
 
 
 def _check_name(path, split):
-    if path.name in split.heldout_ids or set(path.name.lower().split("_")) & split.banned:
+    if path.name.lower() in split.heldout_ids or set(re.split("[^a-z0-9]+", path.name.lower())) & split.banned:
         raise ValueError(f"Forbidden factory in {path.name}")
 
 
@@ -547,11 +767,9 @@ def _identity(path, split):
     _check_name(path.resolve(), split)
     spec = json.loads((path / "private_eval/task_spec.json").read_text(encoding="utf8"))
     task, factory = spec["task_id"], spec["factory_id"]
-    if (factory not in split.train or spec["instance"]["factory_id"] != factory
-            or task in split.heldout_ids or spec["instance"].get("source_sha256") in split.heldout_sources
-            or split.known.get(task, factory) != factory):
-        raise ValueError(f"Invalid train factory {factory!r} for {task}")
-    return dict(task_id=task, factory_id=factory, scenario=spec["disruption"]["scenario"])
+    _, sha = _train_pair(split, task, factory, spec["instance"])
+    return dict(task_id=task, factory_id=factory, scenario=spec["disruption"]["scenario"],
+                source_sha256=sha)
 
 
 def load_train_only_task_dirs(manifest_path=DEFAULT_MANIFEST, tasks_root="tasks_v03", *,
@@ -567,7 +785,7 @@ def load_train_only_task_dirs(manifest_path=DEFAULT_MANIFEST, tasks_root="tasks_
         candidates = []
         for child in sorted(root.iterdir()):
             if child.name in split.known:
-                if split.known[child.name] in split.train:
+                if split.known[child.name][0] in split.train:
                     candidates.append(child)
             elif not strict_train_only and set(child.name.split("_")) & split.train:
                 _check_name(child, split)
@@ -591,7 +809,8 @@ def _sandbox(path, allow_python):
     root = Path(tempfile.gettempdir()) / ("resched_" + uuid.uuid4().hex)
     root.mkdir(mode=0o777 if os.name == "nt" else 0o700)
     try:
-        with closing(ReschedSandboxClient(path, work_root=root, allow_python=allow_python)) as client:
+        with closing(ReschedSandboxClient(path, work_root=root, allow_python=allow_python,
+                                          python_timeout_s=15.0)) as client:
             yield client
     finally:
         shutil.rmtree(root)
@@ -621,13 +840,15 @@ def _messages(client, record):
             'Respond with strict JSON: {"thought": "...", "tool": "...", "args": {...}}.')),
     ]
     for step in record["steps"]:
-        action = {"thought": step["thought"], **step["action"]}
+        action = _action_json(step["thought"], **step["action"])
+        if step["action"]["tool"] == "write_file" and len(action) > MAX_WRITE_MESSAGE_CHARS:
+            raise ValueError(f"Write exceeds the message budget ({len(action)})")
         obs = step["observation"]
         if not isinstance(obs, str):
             obs = json.dumps(obs, ensure_ascii=False)
         if not step["ok"]:
             obs = f"ERROR({step['code']}): {step['error'] or obs}"
-        messages.append(dict(role="assistant", content=json.dumps(action, ensure_ascii=False)))
+        messages.append(dict(role="assistant", content=action))
         messages.append(dict(role="tool", content=obs))
     return messages
 
@@ -655,7 +876,7 @@ def _export_fork(client, identity, strategy, chosen, other, bad, fork, fork_type
     initial = chosen["workspace_init_hash"]
     prefix = 2 + 2 * fork["step_count"]
     if (chosen["verdict"] == "FAIL"
-            or (fork_type != "exact_vs_suboptimal" and (not chosen["success"] or bad["success"]))
+            or (fork_type != "better_strategy_vs_suboptimal" and (not chosen["success"] or bad["success"]))
             or chosen["score"] <= bad["score"] or initial != bad["workspace_init_hash"]
             or initial != fork["sha256"] or messages[:prefix] != negative[:prefix]):
         raise RuntimeError("Invalid preference fork")
@@ -739,6 +960,16 @@ def _run_task(path, identity, strategies, allow_python, ratio, seed):
     rng = random.Random(f"{seed}/{identity['task_id']}")
     branches, records, repaired = {}, {}, {}
     rows, pairs = [], []
+    skipped = 0
+
+    @contextmanager
+    def branch():
+        nonlocal skipped
+        try:
+            yield
+        except _OversizedWrite:
+            skipped += 1
+
     with _sandbox(path, allow_python) as client:
         data = _inspect(client)
         fork = client.snapshot()
@@ -746,13 +977,13 @@ def _run_task(path, identity, strategies, allow_python, ratio, seed):
             client.restore(fork)
             _prepare(client, strategy)
             before = client.snapshot() if allow_python else fork
-            log = _plan(client, strategy, data)
-            schedule = client.snapshot()
-            branches[strategy] = before, schedule, log
-            records[strategy] = _submit(client, log)
+            with branch():
+                log = _plan(client, strategy, data)
+                branches[strategy] = before, client.snapshot(), log
+                records[strategy] = _submit(client, log)
 
         # Sample only verified passes, with seeded rounding of fractional counts.
-        passed = [name for name in strategies if records[name]["success"]]
+        passed = [name for name, record in records.items() if record["success"]]
         count_to_repair = math.floor(len(passed) * ratio + rng.random())
         repairs = set(rng.sample(passed, count_to_repair))
 
@@ -769,8 +1000,10 @@ def _run_task(path, identity, strategies, allow_python, ratio, seed):
 
         for strategy in passed:
             repair = strategy in repairs
-            rows.append(_export_sft(client, identity, strategy, submission(strategy, repair), repair))
+            with branch():
+                rows.append(_export_sft(client, identity, strategy, submission(strategy, repair), repair))
 
+        @branch()
         def pair(strategy, other, kind, bad=None):
             # Match schema checks on both sides so repair itself cannot identify the winner.
             repair = strategy in repairs
@@ -779,13 +1012,16 @@ def _run_task(path, identity, strategies, allow_python, ratio, seed):
                 bad = submission(other, repair)
             pairs.append(_export_fork(client, identity, strategy, chosen, other, bad, fork, kind))
 
-        exact = records.get("cp_sat_exact")
-        if exact and exact["verdict"] != "FAIL" and exact["verification"]["change_log_valid"]:
-            for other, record in records.items():
-                if (other in ("greedy_dispatch_repair", "iterative_bottleneck_ls")
-                        and record["verdict"] != "FAIL" and record["verification"]["change_log_valid"]
-                        and exact["score"] > record["score"]):
-                    pair("cp_sat_exact", other, "exact_vs_suboptimal")
+        feasible = [name for name, record in records.items()
+                    if name != "fast_noop_audit" and record["verdict"] in ("PASS", "PARTIAL")
+                    and record["verification"]["change_log_valid"]]
+        # Compare all feasible solvers, including limit-stopped searches. A tie
+        # provides no verified preference, regardless of the search method.
+        feasible.sort(key=lambda name: (records[name]["verdict"] == "PASS", records[name]["score"]),
+                      reverse=True)
+        for better, worse in combinations(feasible, 2):
+            if records[better]["score"] > records[worse]["score"]:
+                pair(better, worse, "better_strategy_vs_suboptimal")
 
         if passed:
             # Rotate the source plans independently of the repair draw.
@@ -795,14 +1031,15 @@ def _run_task(path, identity, strategies, allow_python, ratio, seed):
             for i, kind in enumerate(kinds):
                 strategy = passed[i % len(passed)]
                 before, schedule, _ = branches[strategy]
-                bad = _near_miss(client, data, strategy, before, schedule, kind, repair=strategy in repairs)
-                if bad:
-                    other = "near_miss_single_overlap" if kind == "overlap" else f"near_miss_{kind}"
-                    pair(strategy, other, f"pass_vs_{kind}", bad)
+                with branch():
+                    bad = _near_miss(client, data, strategy, before, schedule, kind, repair=strategy in repairs)
+                    if bad:
+                        other = "near_miss_single_overlap" if kind == "overlap" else f"near_miss_{kind}"
+                        pair(strategy, other, f"pass_vs_{kind}", bad)
             noop = records.get("fast_noop_audit")
             if noop and not noop["success"]:
                 pair(passed[0], "fast_noop_audit", "pass_vs_noop")
-        return rows, pairs, {name: record["verdict"] for name, record in records.items()}
+        return rows, pairs, {name: record["verdict"] for name, record in records.items()}, skipped
 
 
 @lru_cache(maxsize=128)
@@ -900,11 +1137,13 @@ def explore(task_dirs, out_dir: Path | str, *, manifest_path=DEFAULT_MANIFEST, a
         return _run_task(*task, names, allow_python, self_repair_ratio if include_self_repair else 0, seed)
 
     sft, dpo = [], []
+    skipped = 0
     outcomes = {name: Counter() for name in names}
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for rows, pairs, verdicts in pool.map(run, tasks):
+        for rows, pairs, verdicts, count_skipped in pool.map(run, tasks):
             sft.extend(rows)
             dpo.extend(pairs)
+            skipped += count_skipped
             for name, verdict in verdicts.items():
                 outcomes[name][verdict] += 1
     dpo = _cap_noops(dpo)
@@ -914,7 +1153,7 @@ def explore(task_dirs, out_dir: Path | str, *, manifest_path=DEFAULT_MANIFEST, a
     for pair in dpo:
         turns = (len(pair["prompt"]) - 2 + max(len(pair["chosen"]), len(pair["rejected"]))) // 2
         max_turns = max(max_turns, turns)
-    stats = dict(**metrics, dpo_pair_count=len(dpo), strategy_verdict_counts=outcomes,
+    stats = dict(**metrics, dpo_pair_count=len(dpo), strategy_verdict_counts=outcomes, oversized_write_skips=skipped,
                  fork_type_counts=dict(Counter(p["fork_type"] for p in dpo)), max_steps_recommended=max_turns + 4,
                  task_ids=[info["task_id"] for _, info in tasks], strategies=list(names), seed=seed,
                  leakage_check_passed=factories <= split.train and not factories & split.banned,

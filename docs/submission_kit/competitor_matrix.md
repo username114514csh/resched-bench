@@ -1,6 +1,20 @@
 # ModelScope AIHT 2027 Track 8.1 — Objective Competitor Differentiation Matrix
 
-> **Honesty & Verification Rule**: Every entry for `ReschedBench` cites verified local, cross-vendor, Ascend A3, or NVIDIA A10 CUDA artifacts on disk (**800 distinct live graded episodes** = 603 in Phase 1 + 197 in Phase 2; open upstream PR item explicitly disclosed below—zero fabricated peer numbers). Entries for public peer teams reflect **only publicly visible topic positioning** noted during early-screening reconnaissance (2026-12-24). Where a peer project's code or internal benchmarks are **not publicly verifiable**, the cell explicitly states `Unverified publicly` rather than guessing `No` or `0`.
+> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) covers **1,310 distinct live graded episodes** (603 + 197 + 165 + 90 + 240 + 15). Peer entries reflect public project descriptions observed on 2026-12-24. `Unverified publicly` indicates missing evidence.
+
+## ReschedBench results on held-out factories
+
+The [Phase 4b evaluation](../../training/npu_results/v8_phase4b/README_PHASE4B.md) compares three families on the same 15 tasks. All winning checkpoints recorded zero failures, frozen violations and clean false alarms. The table reports ReschedBench runs only.
+
+| v8_r32 on-policy DPO | Unseen-15 PASS | Mean score | Mean gap | Val-4 PASS (mean) | Test-11 PASS (mean) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-7B-Instruct · `top1` and `nondom` | 13/15 (86.7%) | 0.9531 | 3.83% | 4/4 (0.9687) | 9/11 (0.9474) |
+| Llama-3.1-8B-Instruct · `nondom` | 13/15 (86.7%) | 0.9514 | 3.83% | 4/4 (0.9687) | 9/11 (0.9451) |
+| Qwen3-8B · `nondom` | 12/15 (80.0%) | 0.9483 | 4.65% | 3/4 (0.9507) | 9/11 (0.9474) |
+
+The [v6 comparison](../../training/npu_results/v6_phase3/README_PHASE3.md) started from the same Qwen2.5-7B SFT checkpoint. Off-policy DPO with 623 pairs scored 10/15 (0.7848). On-policy GRPO-DPO with 26 pairs scored 12/15 (0.8848), a gain of 2 PASS and 0.1000.
+
+Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes, **+2 PASS** for Llama `nondom`, **+1 PASS** for Llama `top1` and **+3 PASS** for Qwen3 `top1`. Qwen3 `nondom` tied SFT. The [v9 four-module ablation](../../training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
 
 ## Side-by-Side Comparison
 
@@ -26,7 +40,7 @@ The following comparisons use different training data and evaluation budgets.
    - On `v3`, `v4`, and `qwen3b`, greedy `temperature=0` evaluation produces **`0/15` per-task diffs between DPO and SFT** (zero marginal gain once `assistant_only_loss` SFT saturates greedy decoding). By contrast, `v2` demonstrates genuine `+13.33 pp` DPO lift (`10/15 -> 12/15`, fixing `v03_la06_export_rush_order` and `v04_mk02_fjsp_clean_decoy`) alongside a regression trade-off on `v04_mk03_fjsp_triple_cascade` (`PARTIAL 3943 -> FAIL`). Note also that `v4` DPO used `lora_r=16` (`161.5 MB` `adapter_model.safetensors`, vs `r=32` `323.0 MB` for `v4` SFT and `v2`/`v3` DPO) to fit comfortably within `64 GB` Ascend HBM.
    - `v2 -> v3 -> v4` is an **iterative teacher-template & data-scale progression** (not an isolated single-factor causal ablation): `Base` ran `max_steps=10` vs `12` for SFT/DPO, and `v4` was engineered after inspecting `v3` Unseen-15 results (strictly zero Train/Val/Test factory overlap and zero Val/Test files read, though Unseen-15 served as a reused dev-eval suite; Strict Test-11 is reported separately).
 3. **Phase 2 controls and limits.** The Phase 1 Qwen3 diagnostic stopped at 0/2. With the template fix, 45 full-run episodes showed 0 visible `<think>` leaks. In a single-factor Qwen2.5 ablation, adding self-repair to 71/240 examples lifted the mean 0.6136 → 0.6249 and reduced frozen violations 1 → 0 at unchanged 4/15 PASS. Zero-Code went 0/15 → 3/15 → 2/15 across Base, SFT and DPO.
-   - Off-policy Tree-DPO tied the Qwen code models on Val-4 and improved Llama from 0.8846 to 0.9061. It lowered all four Test-11 means by 0.0621–0.0924. The repeated false alarm on `v04_mk02_fjsp_clean_decoy` suggests testing [on-policy data](../../training/build_onpolicy_pairs.py) against synthetic negatives.
+   - Off-policy Tree-DPO tied the Qwen code models on Val-4 and improved Llama from 0.8846 to 0.9061. It lowered all four Test-11 means by 0.0621–0.0924. The repeated false alarm on `v04_mk02_fjsp_clean_decoy` motivated the v6 comparison with [on-policy pairs](../../training/build_onpolicy_pairs.py).
 4. **Upstream PR maintainer review in progress (PR submitted; NVIDIA A10 CUDA parity completed)**:
    - Cross-hardware parity on `NVIDIA A10` (`torch 2.13.0+cu130`, `CUDA 13.0`, unified `max_steps=12`, zero `torch_npu`) is **completed and verified** (`training/cuda_parity_results/`, `45` episodes): `Base-CUDA 0/15 (0.0500)` → `SFT/DPO 15/15 (0.9921, gap 0.52%, p<0.0001; Test-11 11/11 0.9899, p=0.0010)`, **`0/15` task diffs and `0.0000` score drift** vs Ascend A3 `v4`.
    - `integrations/opendcai/dataflow_agent_fix.patch` passes `git apply --check` and `52/52` offline pytest against `OpenDCAI/DataFlow-Agent@137ded4`; live PR [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1) is submitted and awaiting maintainer review.

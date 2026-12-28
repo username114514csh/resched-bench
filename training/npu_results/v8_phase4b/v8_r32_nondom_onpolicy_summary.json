@@ -1,0 +1,25 @@
+{
+  "onpolicy_pass_rate": 0.53125,
+  "grpo_reward_mean": 0.703602431283294,
+  "grpo_reward_std": 0.3639893418856627,
+  "num_rft_rows": 24,
+  "num_onpolicy_pass": 51,
+  "num_onpolicy_hard_neg": 48,
+  "num_pairs": 39,
+  "num_onpolicy_chosen_pairs": 39,
+  "num_ref_chosen_pairs": 0,
+  "failure_mode_breakdown": {
+    "change_log_mismatch": 6,
+    "max_steps_exceeded": 10,
+    "suboptimal_schedule_gap": 20,
+    "suboptimal_pass": 6,
+    "missing_or_invalid_deliverable": 2,
+    "hard_constraint_violation": 3,
+    "loop_detected": 1
+  },
+  "leakage_check_passed": true,
+  "skipped": {
+    "duplicate": 3,
+    "duplicate_fork": 9
+  }
+}

@@ -21,6 +21,7 @@ Reads:
      cross-family diagnostic logs for ``qwen3_8b``; cleanly marks awaiting runs ``[awaiting_final_eval]``)
 
   5. ``training/npu_results/v5_phase2/`` (13 full runs and a separate Qwen3 canary)
+  6. ``training/npu_results/{v6_phase3,v7_phase4,v8_phase4b,v9_ablation}/`` (Unseen-15 evaluations)
 
 Pass --scratch-dir pointing to the external blind evaluation archive when running from the repository.
 
@@ -44,6 +45,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 DEFAULT_SCRATCH_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO_ROOT = DEFAULT_SCRATCH_DIR.parent if DEFAULT_SCRATCH_DIR.name == "scripts" else Path.cwd()
+
+# Directory, section title, expected number of distinct Unseen-15 runs.
+LATE_PHASES = (
+    ("v6_phase3", "Phase 3 · v6 · Off-Policy DPO and On-Policy GRPO-DPO", 11),
+    ("v7_phase4", "Phase 4 · v7 · Reward-filtered training", 6),
+    ("v8_phase4b", "Phase 4b · v8 and v8_r32 · Three-module solver", 16),
+    ("v9_ablation", "v9 · Four-module negative ablation", 1),
+)
 
 TRACK81_CATEGORIES: Tuple[str, str, str] = (
     "perception/parsing",
@@ -564,6 +573,7 @@ def _format_agent_entry(key: str, graded: Dict[str, Any], suite: str) -> Dict[st
         "protocol": meta["protocol"],
         "coverage": meta["coverage"],
         "n": int(graded["n"]),
+        "_task_ids": [t["task_id"] for t in graded["tasks"]],
         "pass": int(graded["pass"]),
         "partial": int(graded["partial"]),
         "fail": int(graded["fail"]),
@@ -880,7 +890,7 @@ def _ingest_single_folder_run(
                 "completed_on_disk": done,
                 "staged_on_disk": staged,
                 "expected_tasks": expected_tasks,
-                "source_dir": str(eval_dir),
+                "source_dir": rel_dir.as_posix(),
             }
     if graded and int(graded.get("n", 0)) > 0:
         return _format_agent_entry(key, graded, suite), None
@@ -896,7 +906,7 @@ def _ingest_single_folder_run(
         "completed_on_disk": 0,
         "staged_on_disk": 0,
         "expected_tasks": expected_tasks,
-        "source_dir": str(eval_dir),
+        "source_dir": rel_dir.as_posix(),
     }
 
 
@@ -1380,7 +1390,7 @@ def _load_adapter_sha256(path: Path) -> Optional[Dict[str, Any]]:
             break
     return {
         "source_file": path.name,
-        "adapter_dir": raw.get("adapter_dir"),
+        "adapter_dir": Path(raw["adapter_dir"]).name if raw.get("adapter_dir") else None,
         "file_count": raw.get("file_count"),
         "total_bytes": raw.get("total_bytes"),
         "aggregate_sha256": agg,
@@ -1877,6 +1887,8 @@ def build_axis4_npu_finetuning(repo_root: Path) -> Dict[str, Any]:
     all_reports: List[Dict[str, Any]] = []
     base_sources: Dict[Tuple[str, str], str] = {}
     known_subdirs = {spec["subdir"] for spec in NPU_TRACK_SPECS}
+    known_subdirs.update(name for name, _, _ in LATE_PHASES)
+    known_subdirs.add("v5_phase2")
 
     for spec in NPU_TRACK_SPECS:
         t_obj, t_reports = _ingest_npu_track(repo_root, npu_dir, spec, base_sources)
@@ -2101,14 +2113,19 @@ def build_cuda_parity_section(repo_root: Path) -> Optional[Dict[str, Any]]:
     }
 
 
-def build_phase2(repo_root: Path) -> Dict[str, Any]:
-    """Check the published split summaries against each independent v5 run."""
-    root = repo_root / "training/npu_results/v5_phase2"
+def _heldout_splits(repo_root: Path) -> Tuple[set[str], set[str]]:
     manifest = _load_json(repo_root / "training/unified_18factory_split_manifest.json")
     val = {r["task_id"] for r in manifest["val_tasks"]}
     test = {r["task_id"] for r in manifest["test_tasks"]}
     if len(val) != 4 or len(test) != 11 or val & test:
         raise ValueError("Expected disjoint Val-4 and Test-11")
+    return val, test
+
+
+def build_phase2(repo_root: Path) -> Dict[str, Any]:
+    """Check the published split summaries against each independent v5 run."""
+    root = repo_root / "training/npu_results/v5_phase2"
+    val, test = _heldout_splits(repo_root)
     summary = _load_json(root / "phase2_summary_metrics.json")
     runs = {}
     scores = {}
@@ -2205,6 +2222,82 @@ def render_phase2(phase: Dict[str, Any]) -> List[str]:
     return lines
 
 
+def _build_late_phase(root: Path, val: set[str], test: set[str], expected: int,
+                      episodes: set[Tuple[str, str, str]]) -> Dict[str, Any]:
+    """Count full evaluations once per agent. Rollout summaries contain training data."""
+    runs = {}
+    seen = {}
+    for path in sorted(root.glob("*.json")):
+        if path.name.endswith("_onpolicy_summary.json"):
+            continue
+        data = _load_json(path)
+        rank, = data["rankings"]
+        agent = rank["agent_id"]
+        cfg = data["eval_config"]
+        rows = data["per_task"]
+        by_id = {r["task_id"]: r for r in rows}
+        if (by_id.keys() != val | test or len(rows) != 15 or data["num_episodes"] != 15
+                or rank["num_tasks"] != 15 or cfg["agent_id"] != agent
+                or any(r["agent_id"] != agent for r in rows)
+                or any(sum(r["verdict"] == v for r in rows) != rank[v.lower() + "_count"]
+                       for v in ("PASS", "PARTIAL", "FAIL"))):
+            raise ValueError(f"Inconsistent Unseen-15 evaluation in {path.name}")
+        signature = (cfg["adapter_sha256"], rank, by_id)
+        if agent in seen:
+            if seen[agent] != signature:
+                raise ValueError(f"Conflicting evaluations for {agent} in {root.name}")
+            continue
+        seen[agent] = signature
+        episodes.update((root.name, agent, tid) for tid in by_id)
+        # Keep published means intact. Per-task scores are already rounded.
+        run = {k: rank[k] for k in (
+            "agent_id", "num_tasks", "pass_count", "pass_rate", "partial_count", "fail_count",
+            "avg_score", "avg_optimality_gap_pct", "frozen_prefix_violation_rate",
+            "clean_control_false_alarm_rate",
+        )}
+        run["adapter_sha256"] = cfg["adapter_sha256"]
+        run["dpo_num_records"] = cfg.get("dpo_num_records")
+        for key, ids in (("val4", val), ("test11", test)):
+            subset = [by_id[tid] for tid in ids]
+            run[key] = {
+                "n": len(subset), "pass": sum(r["verdict"] == "PASS" for r in subset),
+                "avg_score": round(statistics.mean(r["score"] for r in subset), 4),
+            }
+        runs[path.name] = run
+    if len(runs) != expected:
+        raise ValueError(f"{root.name} has {len(runs)} distinct runs, expected {expected}")
+    return {"num_episodes": sum(r["num_tasks"] for r in runs.values()), "models": runs}
+
+
+def _render_late_phase(folder: str, title: str, phase: Dict[str, Any]) -> List[str]:
+    lines = [
+        "", f"### {title}", "",
+        f"**{phase['num_episodes']} Ascend A3 episodes**. Split columns show PASS and mean score. "
+        "Each run links to its evaluation JSON.", "",
+        "| Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    # Group matching SFT and DPO checkpoints together, regardless of filename order.
+    def run_order(name: str) -> Tuple[str, int]:
+        agent = phase["models"][name]["agent_id"]
+        return re.sub(r"-(SFT|OffPolicyDPO|OnPolicyDPO)-", "-", agent), (
+            0 if "-SFT-" in agent else 1 if "-OffPolicyDPO-" in agent else 2
+        )
+
+    for name in sorted(phase["models"], key=run_order):
+        r = phase["models"][name]
+        label = r["agent_id"].split("/")[-1]
+        splits = " | ".join(f"{s['pass']}/{s['n']} ({s['avg_score']:.4f})" for s in (r["val4"], r["test11"]))
+        lines.append(
+            f"| [{label}](../training/npu_results/{folder}/{name}) "
+            f"| {r['pass_count']}/{r['num_tasks']} ({r['pass_rate']:.1%}) | {r['avg_score']:.4f} "
+            f"| {_fmt_gap(r['avg_optimality_gap_pct'])} | {r['fail_count']} "
+            f"| {r['frozen_prefix_violation_rate']:.1%} | {r['clean_control_false_alarm_rate']:.1%} "
+            f"| {splits} | {r['dpo_num_records'] or '—'} |"
+        )
+    return lines
+
+
 def render_markdown(master: Dict[str, Any]) -> str:
     ax1 = master["axis_1_classical_baselines"]
     ax2 = master["axis_2_code_sandbox_agents"]
@@ -2217,10 +2310,12 @@ def render_markdown(master: Dict[str, Any]) -> str:
         "# ReschedBench Master Cross-Vendor Leaderboard",
         "",
         f"> Generated (UTC): `{master['generated_at_utc']}` | Schema: `v{master['schema_version']}` | Compiler: pure Python stdlib",
-        "> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (`v2`, `v3`, `v4`, `qwen3b`, `qwen3b_v4`, `qwen3_8b`, `v5_phase2`)**.",
+        "> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**.",
         f"> **{totals['total']} distinct live graded episodes** = Phase 1 **{totals['phase1']}** "
         f"({totals['cross_vendor']} cross-vendor + {totals['phase1_ascend_a3']} Ascend A3 + "
-        f"{totals['cuda_a10']} NVIDIA A10) + Phase 2 **{totals['phase2_ascend_a3']}** Ascend A3.",
+        f"{totals['cuda_a10']} NVIDIA A10) + Phase 2 **{totals['phase2_ascend_a3']}** "
+        f"+ Phase 3 **{totals['phase3_ascend_a3']}** + Phase 4 **{totals['phase4_ascend_a3']}** "
+        f"+ Phase 4b **{totals['phase4b_ascend_a3']}** + v9 **{totals['v9_ablation']}**.",
         f"> Phase 1 counts {ax4['unseen15_eval_runs']} distinct Ascend A3 runs. "
         "The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` "
         "and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).",
@@ -2770,6 +2865,8 @@ def render_markdown(master: Dict[str, Any]) -> str:
         ])
 
     lines.extend(render_phase2(ax4["v5_phase2"]))
+    for folder, title, _ in LATE_PHASES:
+        lines.extend(_render_late_phase(folder, title, ax4[folder]))
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -2794,29 +2891,57 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
 
     phase2 = build_phase2(repo_root)
     axis4["v5_phase2"] = phase2
-    cross_vendor = sum(
-        entry["n"]
-        for group in (axis2["v03_code_sandbox"], axis2["hard_v04_code_sandbox"],
-                      axis3["entries"], axis3["hard_v04_entries"])
-        for entry in group
-    )
+    # Audit the aggregate counts against actual task identities across all live tracks.
+    episodes: set[Tuple[str, str, str]] = set()
+    cross_vendor = 0
+    for track, group in (("code", axis2["v03_code_sandbox"]), ("hard_code", axis2["hard_v04_code_sandbox"]),
+                         ("zero", axis3["entries"]), ("hard_zero", axis3["hard_v04_entries"])):
+        for entry in group:
+            ids = entry.pop("_task_ids")
+            if len(ids) != entry["n"]:
+                raise ValueError(f"Missing task identities for {entry['key']}")
+            episodes.update((track, entry["runtime_model_id"], tid) for tid in ids)
+            cross_vendor += entry["n"]
+    npu = repo_root / "training/npu_results"
+    for track, paths in (
+        ("phase1_ascend_a3", (repo_root / t["subdir"] / f"{r['stage_key']}_eval.json"
+                              for t in axis4["tracks"] for r in t["splits"]["unseen15"]["runs"]
+                              if not r.get("reused_base_from") and not r.get("is_fallback_base"))),
+        ("cuda_a10", (repo_root / "training/cuda_parity_results" / f"cuda_{stage}_eval.json"
+                      for stage in ("base", "sft", "dpo"))),
+        ("v5_phase2", (npu / "v5_phase2" / name for name in phase2["models"])),
+    ):
+        for path in paths:
+            episodes.update((track, r["agent_id"], r["task_id"]) for r in _load_json(path)["per_task"])
+    val, test = _heldout_splits(repo_root)
+    for folder, _, expected in LATE_PHASES:
+        axis4[folder] = _build_late_phase(npu / folder, val, test, expected, episodes)
     ascend = axis4["unseen15_eval_episodes"]
     ascend_runs = axis4["unseen15_eval_runs"]
     cuda = axis4.get("cuda_parity_eval_episodes", 0)
     phase1 = cross_vendor + ascend + cuda
     phase2_count = phase2["num_episodes"]
-    total = phase1 + phase2_count
-    if (ascend_runs, cross_vendor, ascend, cuda, phase1, phase2_count, total) != (12, 378, 180, 45, 603, 197, 800):
+    later = {
+        "phase3_ascend_a3": axis4["v6_phase3"]["num_episodes"],
+        "phase4_ascend_a3": axis4["v7_phase4"]["num_episodes"],
+        "phase4b_ascend_a3": axis4["v8_phase4b"]["num_episodes"],
+        "v9_ablation": axis4["v9_ablation"]["num_episodes"],
+    }
+    total = phase1 + phase2_count + sum(later.values())
+    if total != len(episodes):
+        raise ValueError(f"Counted {total} episodes but found {len(episodes)} unique (source_track, agent_id, task_id)")
+    if (ascend_runs, cross_vendor, ascend, cuda, phase1, phase2_count) != (12, 378, 180, 45, 603, 197):
         raise ValueError(
             f"Incomplete archive or unexpected episode counts: {ascend_runs=}, {cross_vendor=}, "
             f"{ascend=}, {cuda=}, {phase1=}, {phase2_count=}, {total=}"
         )
     return {
         "benchmark": "ReschedBench",
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "episode_totals": {
             "cross_vendor": cross_vendor, "phase1_ascend_a3": ascend, "cuda_a10": cuda,
-            "phase1_npu_cuda": ascend + cuda, "phase1": phase1, "phase2_ascend_a3": phase2_count, "total": total,
+            "phase1_npu_cuda": ascend + cuda, "phase1": phase1, "phase2_ascend_a3": phase2_count,
+            **later, "total": total,
         },
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": {
@@ -2890,8 +3015,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         }
     )
     totals = master["episode_totals"]
-    print(f"Wrote JSON: {out_json} ({out_json.stat().st_size} bytes)")
-    print(f"Wrote MD  : {out_md} ({out_md.stat().st_size} bytes)")
+    print(f"Wrote JSON: {out_json.name} ({out_json.stat().st_size} bytes)")
+    print(f"Wrote MD  : {out_md.name} ({out_md.stat().st_size} bytes)")
     track_summary = ", ".join(f"{t['track_id']}:{t['status']}" for t in ax4.get("tracks", []))
     print(
         f"Summary   : Axis1={len(ax1['solvers'])} solvers | "
@@ -2905,7 +3030,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"Total graded cross-vendor LLM episodes={totals['cross_vendor']} | "
         f"Phase 1 Unseen-15 NPU eval episodes={ax4.get('unseen15_eval_episodes', 0)} | "
         f"CUDA A10 parity episodes={ax4.get('cuda_parity_eval_episodes', 0)} | "
-        f"Phase 2 Ascend A3 episodes={totals['phase2_ascend_a3']} | Total live graded episodes={totals['total']} | "
+        f"Phase 2 Ascend A3 episodes={totals['phase2_ascend_a3']} | "
+        f"Phase 3={totals['phase3_ascend_a3']} | Phase 4={totals['phase4_ascend_a3']} | "
+        f"Phase 4b={totals['phase4b_ascend_a3']} | v9={totals['v9_ablation']} | "
+        f"Total live graded episodes={totals['total']} (unique source_track, agent_id, task_id) | "
         f"mk03 exact optimum J*={MK03_TRUE_OPTIMUM['exact_optimum_J']} (frozen ref={MK03_TRUE_OPTIMUM['frozen_benchmark_ref_J']})"
     )
     return 0
