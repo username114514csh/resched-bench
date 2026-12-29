@@ -22,6 +22,7 @@ Reads:
 
   5. ``training/npu_results/v5_phase2/`` (13 full runs and a separate Qwen3 canary)
   6. ``training/npu_results/{v6_phase3,v7_phase4,v8_phase4b,v9_ablation}/`` (Unseen-15 evaluations)
+  7. Optional Phase 5 OOD evaluations, CPU gate summaries and paired statistics
 
 Pass --scratch-dir pointing to the external blind evaluation archive when running from the repository.
 
@@ -1888,7 +1889,7 @@ def build_axis4_npu_finetuning(repo_root: Path) -> Dict[str, Any]:
     base_sources: Dict[Tuple[str, str], str] = {}
     known_subdirs = {spec["subdir"] for spec in NPU_TRACK_SPECS}
     known_subdirs.update(name for name, _, _ in LATE_PHASES)
-    known_subdirs.add("v5_phase2")
+    known_subdirs.update(("v5_phase2", "phase5"))
 
     for spec in NPU_TRACK_SPECS:
         t_obj, t_reports = _ingest_npu_track(repo_root, npu_dir, spec, base_sources)
@@ -2298,6 +2299,226 @@ def _render_late_phase(folder: str, title: str, phase: Dict[str, Any]) -> List[s
     return lines
 
 
+_LOCAL_PATH = re.compile(r"(?:^|[\s:='\"(])(?:[A-Za-z]:[\\/]|[/\\]|~[/\\])(?=\S)")
+
+
+def sanitize_phase5(value: Any) -> Any:
+    """Keep relative artifact references and backend/agent IDs portable."""
+    if isinstance(value, dict):
+        return {k: sanitize_phase5(v) for k, v in value.items()
+                if not k.lower().endswith("_path") and not _LOCAL_PATH.search(k)
+                and k.lower().replace("_", "") not in {
+                    "host", "hostname", "user", "username", "account", "accountid",
+                    "devenv", "devenvid", "node", "nodeid", "nodename", "path",
+                }}
+    if isinstance(value, list):
+        return [sanitize_phase5(v) for v in value]
+    if isinstance(value, str) and _LOCAL_PATH.search(value):
+        return "[redacted]"
+    return value
+
+
+def _phase5_metrics(agent: str, rows: List[dict]) -> dict:
+    n = len(rows)
+    passed, partial, failed = (sum(r["verdict"] == verdict for r in rows)
+                               for verdict in ("PASS", "PARTIAL", "FAIL"))
+    if passed + partial + failed != n:
+        raise ValueError(f"Invalid Phase 5 verdict for {agent}")
+    feasible = [r for r in rows if r["verdict"] != "FAIL"]
+    gaps = [r["optimality_gap_pct"] for r in feasible if r.get("optimality_gap_pct") is not None]
+    clean = [r for r in rows if r.get("is_clean_control")]
+    labeled = all(isinstance(r.get("is_clean_control"), bool) for r in rows)
+
+    def rate(group: List[dict], flag: str) -> Optional[float]:
+        if group and all(isinstance(r.get(flag), bool) for r in group):
+            return sum(r[flag] for r in group) / len(group)
+        return None
+
+    return {
+        "agent_id": agent, "num_tasks": n, "pass_count": passed, "partial_count": partial,
+        "fail_count": failed, "pass_rate": passed / n,
+        "avg_score": sum(r["score"] for r in feasible) / n,
+        "feasible_count": len(feasible), "gap_count": len(gaps),
+        "mean_gap_feasible_pct": statistics.fmean(gaps) if gaps else None,
+        "median_gap_feasible_pct": statistics.median(gaps) if gaps else None,
+        "frozen_prefix_violation_rate": rate(rows, "frozen_prefix_violated"),
+        "clean_control_pass": sum(r["verdict"] == "PASS" for r in clean) if labeled else None,
+        "clean_control_total": len(clean) if labeled else None,
+        "clean_control_false_alarm_rate": rate(clean, "clean_control_false_alarm") if labeled else None,
+    }
+
+
+def build_phase5(repo_root: Path, scratch_dir: Optional[Path] = None) -> dict:
+    """Only OOD verdicts are episodes. WP3 and statistical reports summarize experiments."""
+    root = repo_root / "training/npu_results/phase5"
+    episodes = set()
+    panels = {}
+    counts = {"phase5_ascend_a3": 0, "phase5_cpu_baselines": 0}
+    for panel in ("ood_a", "ood_b"):
+        groups, hardware, factories = {}, {}, {}
+        task_ids = set()
+        for path in sorted((root / panel).glob("*.json")):
+            if path.name.endswith("_summary.json"):
+                continue
+            data = sanitize_phase5(_load_json(path))
+            cfg = data.get("eval_config", {})
+            ranks = {r["agent_id"]: r for r in data.get("rankings", [])}
+            default = cfg.get("agent_id") or data.get("agent_id")
+            if not default and len(ranks) == 1:
+                default = next(iter(ranks))
+            for row in data["per_task"]:
+                agent = row.get("agent_id", default)
+                tid = row["task_id"]
+                if not agent or not tid or (default and agent != default) or (ranks and agent not in ranks):
+                    raise ValueError(f"Inconsistent Phase 5 identity in {path.name}")
+                key = (panel, agent, tid)
+                if key in episodes:
+                    raise ValueError(f"Duplicate Phase 5 episode {key}")
+                episodes.add(key)
+                task_ids.add(tid)
+                factory = row.get("factory_id")
+                if factory and factories.setdefault(tid, factory) != factory:
+                    raise ValueError(f"Inconsistent factory_id for {tid}")
+                if agent not in groups:
+                    backend = ranks.get(agent, {}).get("backend_name") or cfg.get("backend", "")
+                    label = f"{backend} {cfg.get('device', '')} {cfg.get('hardware', '')} {agent} {path.stem}"
+                    cpu = re.search(r"(?i)\b(cpu|ils|teacher|heuristic)\b", label.replace("_", " "))
+                    hardware[agent] = "phase5_cpu_baselines" if cpu else "phase5_ascend_a3"
+                    groups[agent] = []
+                groups[agent].append(row)
+        if groups:
+            sets = {aid: frozenset(r["task_id"] for r in rs) for aid, rs in groups.items()}
+            if len(set(sets.values())) > 1:
+                raise ValueError(f"Unequal task_id sets within {panel}")
+        models = {}
+        for agent, rows in groups.items():
+            models[agent] = _phase5_metrics(agent, rows)
+            counts[hardware[agent]] += len(rows)
+        counts[f"phase5_{panel}"] = sum(map(len, groups.values()))
+        panels[panel] = {"models": models, "num_tasks": len(task_ids),
+                         "num_factories": len(set(factories.values())), "num_episodes": counts[f"phase5_{panel}"]}
+    counts["phase5_total"] = len(episodes)
+    wp3 = {p.stem: sanitize_phase5(_load_json(p)) for p in sorted((root / "wp3").glob("design[12]_summary.json"))}
+    stats = {p.stem: sanitize_phase5(_load_json(p)) for p in sorted((root / "stats").glob("*.json"))}
+    return {"present": bool(episodes or wp3 or stats), "panels": panels, "wp3": wp3,
+            "stats": stats, "episode_totals": counts}
+
+
+def render_phase5(phase5_data: dict) -> List[str]:
+    if not phase5_data.get("present"):
+        return []
+    totals = phase5_data["episode_totals"]
+    lines = [
+        "", "## Phase 5 · Out-of-distribution evaluations", "",
+        f"**{totals['phase5_total']} episodes** ({totals['phase5_ood_a']} OOD-A and "
+        f"{totals['phase5_ood_b']} OOD-B). Ascend A3 accounts for {totals['phase5_ascend_a3']} "
+        f"and CPU baselines for {totals['phase5_cpu_baselines']}. "
+        "FAIL scores count as zero. Gap statistics use feasible schedules with recorded gaps.",
+    ]
+
+    def pct(value: Optional[float]) -> str:
+        return "—" if value is None else f"{value:.1%}"
+
+    for name, panel in phase5_data["panels"].items():
+        if not panel["models"]:
+            continue
+        title = name.upper().replace("_", "-")
+        factories = panel["num_factories"] or "unknown"
+        lines.extend(["", f"### {title} · {panel['num_tasks']} tasks, {factories} factories", ""])
+        if name == "ood_b":
+            lines.extend(["WP4 compares 14B vs 7B/8B. Amendment 1 adds the frozen N=39 off-policy "
+                          "replication as a secondary pipeline comparison. Outliers: `14B four-module SFT` "
+                          "includes `ood_b_mk09_compound_cascade_s60063` (J=38334, gap 25456.0%; remaining "
+                          "feasible mean 14.54%); `14B four-module DPO` includes "
+                          "`ood_b_mk08_machine_breakdown_s60040` (J=4214, gap 1514.6%; remaining mean 5.91%).", ""])
+        lines.extend([
+            "| Agent | PASS / PARTIAL / FAIL | PASS rate | Mean score | Feasible | Gaps | Mean gap | Median gap | Frozen violations | Clean PASS | Clean false alarms |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for r in panel["models"].values():
+            clean = (f"{r['clean_control_pass']}/{r['clean_control_total']}"
+                     if r["clean_control_total"] is not None else "—")
+            lines.append(
+                f"| {r['agent_id']} | {r['pass_count']} / {r['partial_count']} / {r['fail_count']} "
+                f"| {pct(r['pass_rate'])} | {r['avg_score']:.4f} | {r['feasible_count']} | {r['gap_count']} "
+                f"| {_fmt_gap(r['mean_gap_feasible_pct'])} | {_fmt_gap(r['median_gap_feasible_pct'])} "
+                f"| {pct(r['frozen_prefix_violation_rate'])} | {clean} | {pct(r['clean_control_false_alarm_rate'])} |"
+            )
+    if phase5_data["wp3"]:
+        lines.extend([
+            "", "### WP3 · H2 closed-loop CPU gate", "",
+            "Advancement required ≥15% ILS headroom and ≥6 net PASS over equal-time ILS.", "",
+            "| Design | Tasks | ILS PASS | ILS headroom | Refinement PASS | Net PASS | McNemar p |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for name, r in phase5_data["wp3"].items():
+            n = r.get("n_tasks", r.get("n", r.get("num_tasks", "—")))
+            ils = r.get("ils_pass", r.get("pass_a", "—"))
+            refined = r.get("refinement_pass", r.get("refine_pass", r.get("closed_loop_pass", r.get("pass_b", "—"))))
+            headroom = pct(1 - ils / n) if isinstance(n, int) and n and isinstance(ils, int) else "—"
+            gain = r.get("net_pass_gain", r.get("net_gain", refined - ils if isinstance(ils, int) and isinstance(refined, int) else "—"))
+            p_val = r.get("mcnemar_p_two_sided", r.get("mcnemar_p"))
+            lines.append(f"| Design {name[6]} | {n} | {ils} | {headroom} | {refined} | {gain} "
+                         f"| {_fmt_p(p_val)} |")
+        if "design2_summary" in phase5_data["wp3"]:
+            d2 = phase5_data["wp3"]["design2_summary"]
+            d2_n = d2.get("n_tasks", d2.get("n", "—"))
+            d2_ils = d2.get("ils_pass", d2.get("pass_a"))
+            d2_ref = d2.get("refinement_pass", d2.get("refine_pass", d2.get("closed_loop_pass", d2.get("pass_b"))))
+            d2_miss = d2.get("pure_ils_non_pass", d2_n - d2_ils if isinstance(d2_n, int) and isinstance(d2_ils, int) else "—")
+            d2_gain = d2.get("net_pass_gain", d2_ref - d2_ils if isinstance(d2_ref, int) and isinstance(d2_ils, int) else "—")
+            d2_pct = f"{(d2_miss / d2_n * 100):.1f}%" if isinstance(d2_miss, int) and isinstance(d2_n, int) and d2_n else "—"
+            d2_verdict = "passed" if d2.get("gate_passed") else "missed the gate, so H2 Ascend training was canceled"
+            lines.extend(["", f"Amendment 1 records a Design 2 protocol deviation ({d2_n}/60 proven OPTIMAL). "
+                          f"Headroom was **{d2_miss}/{d2_n} = {d2_pct}** and net PASS was +{d2_gain}. "
+                          f"Design 2 {d2_verdict}."])
+
+    stats = phase5_data["stats"]
+    multi = {k: v for k, v in stats.items() if "summary" in v and "seeds" in v}
+    if multi:
+        lines.extend([
+            "", "### Multi-seed results", "",
+            "Descriptive mean ± sample SD within each family. No pooled p-value across seeds or families.", "",
+            "| Panel and family | Seeds | SFT PASS | DPO PASS | ΔPASS | SFT score | DPO score | ΔScore |",
+            "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for name, report in multi.items():
+            label = name.removesuffix("_multi_seed").replace("ood_a_", "OOD-A · ").replace("ood_b_", "OOD-B · ")
+            cells = [label.replace("_", " "), ", ".join(map(str, report["seeds"]))]
+            for key in ("pass_rate_a", "pass_rate_b", "delta_pass_rate", "avg_score_a", "avg_score_b", "delta_score"):
+                metric = report["summary"][key]
+                fmt = ".1%" if "pass_rate" in key else ".4f"
+                sd = metric["sample_sd"]
+                cells.append(format(metric["mean"], fmt) + " ± " + (format(sd, fmt) if sd is not None else "—"))
+            lines.append("| " + " | ".join(cells) + " |")
+    paired = {k: v for k, v in stats.items() if "mcnemar_p" in v}
+    if paired:
+        lines.extend([
+            "", "### Paired comparisons", "",
+            "Deltas are candidate minus baseline. Intervals use a paired factory-cluster bootstrap. "
+            "**Primary H1 (`OOD-A · Qwen2.5-7B s42 SFT → DPO`) was NOT confirmed** (`p = 0.1094`, CI lower bound `0.00`). "
+            "The `N=39` rows compare pipeline bundles (on-policy single-turn fork vs static multi-turn tree-forked pairs).", "",
+            "| Comparison | n | Wins / losses | ΔPASS (pp) [95% CI] | ΔScore [95% CI] | McNemar p | Factory sign p |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for name, r in paired.items():
+            raw_name = name
+            if "panel" in r and "baseline_run" in r and "candidate_run" in r:
+                panel = r["panel"].upper().replace("_", "-")
+                name = f"{panel} · {r['baseline_run']} → {r['candidate_run']}"
+            if raw_name == "ood_a_qwen25_7b_v8_42_sft_to_dpo":
+                name += " **(Primary H1 — NOT CONFIRMED)**"
+            cells = [name, str(r["n"]), f"{r['b_wins_only']} / {r['c_losses_only']}"]
+            for key, ci_key, scale, digits in (("delta_pass_rate", "delta_pass_rate_ci95", 100, 2),
+                                                ("delta_score", "delta_avg_score_ci95", 1, 4)):
+                ci = r["bootstrap"][ci_key]
+                interval = ", ".join(_fmt_signed(x * scale, digits) for x in ci) if ci else "—"
+                cells.append(f"{_fmt_signed(r[key] * scale, digits)} [{interval}]")
+            cells.extend([_fmt_p(r["mcnemar_p"]), _fmt_p(r["factory_sign_p"])])
+            lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
 def render_markdown(master: Dict[str, Any]) -> str:
     ax1 = master["axis_1_classical_baselines"]
     ax2 = master["axis_2_code_sandbox_agents"]
@@ -2306,12 +2527,27 @@ def render_markdown(master: Dict[str, Any]) -> str:
     ax4 = master["axis_4_ascend_a3_finetuning"]
 
     totals = master["episode_totals"]
+    p5_present = bool(master.get("phase5", {}).get("present"))
+    grand_banner = (
+        f"> **{totals['grand_total']:,} graded episodes** "
+        f"({totals['total']:,} historical + {totals['phase5_total']:,} Phase 5: "
+        f"{totals['phase5_ascend_a3']:,} Ascend A3 + {totals['phase5_cpu_baselines']:,} CPU)."
+        if p5_present else
+        f"> **{totals['total']} distinct historical episodes**."
+    )
+    ax_line = (
+        "> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, "
+        "**(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, "
+        "and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**"
+        + (" **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**." if p5_present else ".")
+    )
     lines: List[str] = [
         "# ReschedBench Master Cross-Vendor Leaderboard",
         "",
         f"> Generated (UTC): `{master['generated_at_utc']}` | Schema: `v{master['schema_version']}` | Compiler: pure Python stdlib",
-        "> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**.",
-        f"> **{totals['total']} distinct live graded episodes** = Phase 1 **{totals['phase1']}** "
+        ax_line,
+        grand_banner,
+        f"> Historical breakdown ({totals['total']} distinct episodes) = Phase 1 **{totals['phase1']}** "
         f"({totals['cross_vendor']} cross-vendor + {totals['phase1_ascend_a3']} Ascend A3 + "
         f"{totals['cuda_a10']} NVIDIA A10) + Phase 2 **{totals['phase2_ascend_a3']}** "
         f"+ Phase 3 **{totals['phase3_ascend_a3']}** + Phase 4 **{totals['phase4_ascend_a3']}** "
@@ -2867,6 +3103,11 @@ def render_markdown(master: Dict[str, Any]) -> str:
     lines.extend(render_phase2(ax4["v5_phase2"]))
     for folder, title, _ in LATE_PHASES:
         lines.extend(_render_late_phase(folder, title, ax4[folder]))
+    phase5 = master.get("phase5", {})
+    if phase5.get("present"):
+        lines.extend(render_phase5(phase5))
+        lines.extend(["", f"**Grand total · {totals['grand_total']:,} episodes** "
+                      f"({totals['historical_total']:,} historical + {totals['phase5_total']:,} Phase 5)."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -2880,8 +3121,17 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
     graded = _load_json(graded_path) if graded_path.is_file() else {}
 
     axis1 = build_axis1_classical(zoo, hard)
-    axis2 = build_axis2_code_sandbox(repo_root, scratch_dir, graded, hard)
-    axis3 = build_axis3_pure_llm_nocode(repo_root, scratch_dir, graded, axis2=axis2)
+    # Only a default checkout without the external blind archive may reuse its
+    # published aggregates. Keep the task identity audit for every live input.
+    use_published = (scratch_dir == repo_root / "scripts" and not graded_path.exists()
+                     and not any(scratch_dir.glob("blind_eval*")))
+    if use_published:
+        published = _load_json(repo_root / "demo_outputs/master_cross_vendor_leaderboard.json")
+        axis2 = published["axis_2_code_sandbox_agents"]
+        axis3 = published["axis_3_pure_llm_zero_code"]
+    else:
+        axis2 = build_axis2_code_sandbox(repo_root, scratch_dir, graded, hard)
+        axis3 = build_axis3_pure_llm_nocode(repo_root, scratch_dir, graded, axis2=axis2)
     overthinking = build_overthinking_inversion_matrix(axis2, axis3)
     axis4 = build_axis4_npu_finetuning(repo_root)
     cuda_parity = build_cuda_parity_section(repo_root)
@@ -2897,11 +3147,13 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
     for track, group in (("code", axis2["v03_code_sandbox"]), ("hard_code", axis2["hard_v04_code_sandbox"]),
                          ("zero", axis3["entries"]), ("hard_zero", axis3["hard_v04_entries"])):
         for entry in group:
+            cross_vendor += entry["n"]
+            if use_published:
+                continue
             ids = entry.pop("_task_ids")
             if len(ids) != entry["n"]:
                 raise ValueError(f"Missing task identities for {entry['key']}")
             episodes.update((track, entry["runtime_model_id"], tid) for tid in ids)
-            cross_vendor += entry["n"]
     npu = repo_root / "training/npu_results"
     for track, paths in (
         ("phase1_ascend_a3", (repo_root / t["subdir"] / f"{r['stage_key']}_eval.json"
@@ -2928,26 +3180,30 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
         "v9_ablation": axis4["v9_ablation"]["num_episodes"],
     }
     total = phase1 + phase2_count + sum(later.values())
-    if total != len(episodes):
-        raise ValueError(f"Counted {total} episodes but found {len(episodes)} unique (source_track, agent_id, task_id)")
+    live_count = total - cross_vendor if use_published else total
+    if live_count != len(episodes):
+        raise ValueError(f"Counted {live_count} live episodes but found {len(episodes)} unique (source_track, agent_id, task_id)")
     if (ascend_runs, cross_vendor, ascend, cuda, phase1, phase2_count) != (12, 378, 180, 45, 603, 197):
         raise ValueError(
             f"Incomplete archive or unexpected episode counts: {ascend_runs=}, {cross_vendor=}, "
             f"{ascend=}, {cuda=}, {phase1=}, {phase2_count=}, {total=}"
         )
+    phase5 = build_phase5(repo_root, scratch_dir)
     return {
         "benchmark": "ReschedBench",
-        "schema_version": "1.2",
+        "schema_version": "1.3",
         "episode_totals": {
             "cross_vendor": cross_vendor, "phase1_ascend_a3": ascend, "cuda_a10": cuda,
             "phase1_npu_cuda": ascend + cuda, "phase1": phase1, "phase2_ascend_a3": phase2_count,
-            **later, "total": total,
+            **later, "total": total, "historical_total": total,
+            **phase5["episode_totals"], "grand_total": total + phase5["episode_totals"]["phase5_total"],
         },
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": {
             "heuristic_zoo": "analysis/outputs/heuristic_zoo_leaderboard.json",
             "hard_headroom": "expert_pack/outputs/hard_headroom_report.json",
-            "graded_summary": "external_blind_eval_archive/graded_summary.json",
+            "graded_summary": ("published cross-vendor aggregates" if use_published
+                               else "external_blind_eval_archive/graded_summary.json"),
             "phase2_results_dir": "training/npu_results/v5_phase2",
             "npu_results_dir": "training/npu_results",
             "cuda_parity_results_dir": "training/cuda_parity_results",
@@ -2963,6 +3219,7 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
         "axis_3_pure_llm_zero_code": axis3,
         "overthinking_inversion_matrix": overthinking,
         "axis_4_ascend_a3_finetuning": axis4,
+        "phase5": phase5,
     }
 
 
@@ -3033,7 +3290,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"Phase 2 Ascend A3 episodes={totals['phase2_ascend_a3']} | "
         f"Phase 3={totals['phase3_ascend_a3']} | Phase 4={totals['phase4_ascend_a3']} | "
         f"Phase 4b={totals['phase4b_ascend_a3']} | v9={totals['v9_ablation']} | "
-        f"Total live graded episodes={totals['total']} (unique source_track, agent_id, task_id) | "
+        f"Historical={totals['historical_total']} | Phase 5={totals['phase5_total']} | "
+        f"Grand total={totals['grand_total']} | "
         f"mk03 exact optimum J*={MK03_TRUE_OPTIMUM['exact_optimum_J']} (frozen ref={MK03_TRUE_OPTIMUM['frozen_benchmark_ref_J']})"
     )
     return 0

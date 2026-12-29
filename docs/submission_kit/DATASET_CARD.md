@@ -74,7 +74,7 @@ Each task pairs an unmodified public Job-Shop (OR-Library JSP) or Flexible Job-S
 - **Proven optimal & exact audit**: `31 / 31` standard tasks (`tasks/` + `tasks_v03/`) have solver status `OPTIMAL`; `12` expert-hard tasks (`expert_pack/tasks_hard/`) remain frozen untouched with `11/12 OPTIMAL` + `1/12 FEASIBLE` (`v04_mk03_fjsp_triple_cascade`, `7.67s` `det_time=1.35` frozen ref `J=3178`, `9.82%` MIP gap), while a read-only `10.72s` CP-SAT audit (`seed=2027`, 1 worker) proved the exact optimum **`J* = 3057` (`OPTIMAL`, `0.0%` gap; `-121` / `-3.81%` tighter than the frozen ref)**.
 - **Clean-room audited & hardened**: `0` hard public/private leaks, `31 / 31` deterministic reset matches, unified 18-factory strict source-factory group split (`10` train / `2` val / `6` test; `leakage_check_passed=True`), continuous monotonic P0-4 scoring, strict P0-5 `change_log.json` validation, and held-out redaction in both static and Gradio Studio.
 
-> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **1,310 distinct live graded episodes** across 43 benchmark tasks. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). Phases 3, 4 and 4b added 165, 90 and 240 episodes respectively, followed by 15 in v9. The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
+> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **3,902 graded episodes**. The 1,310 historical episodes use 36 tasks from the 43-task benchmark, and the 2,592 Phase 5 episodes use two sealed 72-task panels. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). Phases 3, 4 and 4b added 165, 90 and 240 episodes respectively, followed by 15 in v9. The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
 
 ---
 
@@ -268,6 +268,20 @@ The [Phase 4b training sets](../../training/npu_results/v8_phase4b/README_PHASE4
 The [v6 comparison](../../training/npu_results/v6_phase3/README_PHASE3.md) started from the same Qwen2.5-7B SFT checkpoint. Off-policy DPO with 623 pairs scored 10/15 (0.7848). On-policy GRPO-DPO with 26 pairs scored 12/15 (0.8848), a gain of 2 PASS and 0.1000.
 
 Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes, **+2 PASS** for Llama `nondom`, **+1 PASS** for Llama `top1` and **+3 PASS** for Qwen3 `top1`. Qwen3 `nondom` tied SFT. The [v9 four-module ablation](../../training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
+
+### Phase 5 · Sealed out-of-distribution panels
+
+[Phase 5](../../training/npu_results/phase5/README_PHASE5.md) added 2,592 episodes (2,304 Ascend A3 + 288 CPU) under a [preregistration](preregistration_phase5.md) and [Amendment 1](preregistration_phase5_amendment1.md). The two panels use 32 factories outside the original 18. Their tasks and manifests are kept outside this repository. Per-task results are published.
+
+| Panel | Tasks | Factories | Clean controls | FJSP | Episodes | Manifest SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| OOD-A | 72 | 16 | 12 | 12 | 1,656 | `46db147cd20ea66b7ebf51ecfb2747abb66f54f2a963a53597681d9634da4408` |
+| OOD-B | 72 | 16 | 13 | 12 | 936 | `d9cb46924dbadf81e92835f9ce8c7dafbb9818fdcb3e566a4e26594730e9958c` |
+
+- **Primary H1, not confirmed.** Qwen2.5-7B on-policy DPO vs SFT on OOD-A gave 60 → 66/72 (p=0.1094).
+- **N=39 pipeline contrast, replicated.** On-policy beat off-policy DPO by 66 to 53 on OOD-A (p=0.00235) and 62 to 53 on OOD-B (p=0.00391). Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap); the pipelines also differ in single-turn vs multi-turn pairs.
+- **Seed spread on OOD-A (descriptive only).** Llama went from 85.19% ± 10.24 to 90.74% ± 1.60 (`s42` mixed-source 9/13 pairs); Qwen2.5 SD widened (6.05 → 6.85) and Qwen3 mean slipped (82.41% → 81.94%).
+- **Strong template baseline.** Qwen2.5-7B v4 SFT and DPO each passed 69/72 on OOD-A, level with the zero-LLM teacher script.
 
 ## Provenance & SHA-256 Summary
 

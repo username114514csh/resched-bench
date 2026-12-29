@@ -13,7 +13,7 @@ Verified reference environment: Python `3.12.10`, `ortools==9.15.6755`, `pytest=
 ```bash
 python -m venv .venv
 # Activate .venv, then:
-pip install -e ".[dev]" --no-build-isolation --no-deps
+python -m pip install -e ".[dev]"
 ```
 
 ---
@@ -104,7 +104,7 @@ Verified references:
 - `demo_outputs/master_cross_vendor_leaderboard.md` (**`378` cross-vendor episodes = `186` Code-Sandbox + `192` Pure-LLM Zero-Code**):
   - **Code-Sandbox (`186` eps)**: `v0.3` (`114` eps, **6** models evaluated: `Neon-H`/`Neon-XH`/`Helium-XH`/`Claude Opus 5.6` [`12/24` partial]/`GPT-6.3-Astra` [`6/24` partial] `1.0000`, `Helium-H` `0.9998`); `Hard v0.4` (`72` eps, all **6** models `12/12`): `Gemini-4-Neon-High 100.0% (0.9993)` -> `Claude Opus 5.6 50.0% (0.8631)`, all `mk03` `3067–3175` strictly above exact `J*=3057`.
   - **Pure-LLM Zero-Code (`192` eps, `allow_python=False`)**: `v0.3` (`120` eps, `5` models × `24`: `GPT-6.3-Astra 95.8% 0.9862` -> `Helium-XH 70.8% 0.8512`) + `Hard v0.4` (`72` eps, all **6** models `12/12`: `Claude Opus 5.6 12/12 0.9987`, `Neon-XH 12/12 0.9871`, `Neon-H 12/12 0.9746`, `GPT-6.3-Astra 11/12 0.9550`, `Helium-H 7/12 0.7596`, `Helium-XH 6/12 0.7773`); **`29/29` (`100%`)** non-PASS errors = `constraint/planning` (`0` `perception/parsing`, `0` `tool/format`); `Gemini-Helium` shows persistent `High > XHigh` Overthinking Inversion across all 3 regimes while `Gemini-4-Neon` scales positively with `XHigh` under Zero-Code.
-- The six suites collect 331 tests. On Windows hosts where Git Bash cannot start, `-k "not (run_hidevlab_train or run_cuda_eval)"` (or `-k "not test_shell_scripts_portable_and_valid_syntax"`) explicitly excludes the two shell syntax cases (**329 passed, 2 deselected**). `-k "not bash"` alone selects both cases.
+- The six suites collect **342 tests**. On Windows hosts where Git Bash cannot start, `-k "not (run_hidevlab_train or run_cuda_eval)"` (or `-k "not test_shell_scripts_portable_and_valid_syntax"`) explicitly excludes the two shell syntax cases (**340 passed, 2 deselected**; all **342 passed** when Git Bash is available). `-k "not bash"` alone selects both cases.
 
 ---
 
@@ -238,7 +238,7 @@ python3 training/eval_gain_report.py \
 
 ## 8. Phase 2 · Train-10 generation and held-out verification
 
-The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **1,310 distinct live graded episodes** including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
+The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **3,902 graded episodes** (1,310 historical + 2,592 in Phase 5), including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
 
 A small public-pack run exercises all four strategies in [explorer.py](../../resched_bench/explorer.py).
 
@@ -286,7 +286,7 @@ Point `BLIND_EVAL_ARCHIVE` at the external archive containing `graded_summary.js
 python scripts/compile_master_leaderboard.py --scratch-dir "$BLIND_EVAL_ARCHIVE"
 ```
 
-Expect **1,310** unique `(source_track, agent_id, task_id)` tuples. Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
+Expect **1,310** unique historical `(source_track, agent_id, task_id)` tuples, plus **2,592** Phase 5 episodes, for a grand total of **3,902**. Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
 
 Use `rankings[0]` for Unseen-15 and group `per_task` by the [split manifest](../../training/unified_18factory_split_manifest.json) for Val-4 and Test-11. Match `eval_config.adapter_sha256` to each checkpoint. Both Qwen2.5 winners have distinct hashes and used 28 (`top1`) and 39 (`nondom`) pairs. All winners had zero failures, frozen violations and clean false alarms.
 
@@ -300,7 +300,32 @@ The [v6 comparison](../../training/npu_results/v6_phase3/README_PHASE3.md) start
 
 Against each matching v8_r32 SFT run (all DPO runs: `lr=5e-6`, `beta=0.1`, `epochs=1.0`, `rpo_alpha=0.5`, LoRA `r=32/α=64`, seed 42; note `run_lora_sft_dpo.py` CLI defaults are `1.5` epochs / `2e-5`), on-policy DPO added **+2 PASS** for Qwen2.5-7B on both recipes (`2/0, p=0.5`), **+2 PASS** for Llama `nondom` (`2/0, p=0.5`; chosen split `9` on-policy / `13` reference), **+1 PASS** for Llama `top1` (`1/0, p=1.0`) and **+3 PASS** for Qwen3 `top1` (`3/0, p=0.25`). Qwen3 `nondom` tied SFT. Single-seed `n=15` gains are directional, not statistically significant at `p<0.05`. As in Phase 1, Phases 3–4b iteratively inspected Unseen-15 diagnostics when designing subsequent Train-10 recipes (no Val/Test tasks ever entered training or rollouts). The [v9 four-module ablation](../../training/npu_results/v9_ablation/README_V9_ABLATION.md) dropped Qwen2.5 SFT to 7/15 (0.7682) with 6.7% frozen violations.
 
-## 10. Validate This Submission Kit
+## 10. Verify Phase 5
+
+[Phase 5](../../training/npu_results/phase5/README_PHASE5.md) follows the [preregistration](preregistration_phase5.md) (`046415e`) and [Amendment 1](preregistration_phase5_amendment1.md) (`fd0d11c`). Its 2,592 episodes are 23 arms × 72 tasks on OOD-A and 13 arms × 72 tasks on OOD-B, of which 2,304 ran on Ascend A3 and 288 are CPU baselines.
+
+Recompute any paired result from the published per-task JSONs. This example is the primary H1 test.
+
+```bash
+python scripts/phase5_stats.py compare \
+  --baseline training/npu_results/phase5/ood_a/qwen25_7b_sft_v8_nondom_r32_s42_ood_a.json \
+  --candidate training/npu_results/phase5/ood_a/qwen25_7b_dpo_v8_nondom_r32_s42_ood_a.json
+```
+
+| Comparison (candidate vs baseline) | PASS | McNemar p | Stats |
+| --- | ---: | ---: | --- |
+| Primary H1, OOD-A, on-policy DPO vs SFT | 66 vs 60/72 | 0.1094, **not confirmed** | [JSON](../../training/npu_results/phase5/stats/ood_a_qwen25_7b_v8_42_sft_to_dpo.json) |
+| OOD-A, on-policy vs off-policy DPO, N=39 | 66 vs 53/72 | 0.00235 | [JSON](../../training/npu_results/phase5/stats/ood_a_qwen25_7b_v8_42_offpolicy_to_dpo.json) |
+| OOD-B, on-policy vs off-policy DPO, N=39 | 62 vs 53/72 | 0.00391 | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_7b_v8_42_offpolicy_to_dpo.json) |
+| OOD-B, 14B vs 7B three-module DPO | 45 vs 62/72 | 1.53e-5, 14B lower | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_14b_v8_42_scale_dpo.json) |
+
+The N=39 comparison covers two pipeline bundles, since the arms also differ in single-turn vs multi-turn pairs. The closed-loop CPU gate results are in [design 1](../../training/npu_results/phase5/wp3/design1_summary.json) (60 tasks) and [design 2](../../training/npu_results/phase5/wp3/design2_summary.json) (59 tasks) and sit outside the episode total.
+
+Lockbox tasks and manifests are held outside the repository. The published JSONs therefore support recomputing the statistics. Regrading the schedules requires the sealed panels.
+
+Apply each frozen DPO adapter to its merged SFT model (Base → merge SFT → merge DPO). An initial Phase 5 batch (logged as `d0` in Amendment 1) skipped the SFT merge on frozen stacked adapters (including the primary H1 arm) and was rerun as a disclosed protocol deviation after partial scores appeared during the one-hour health check.
+
+## 11. Validate This Submission Kit
 
 ```bash
 python docs/submission_kit/validate_kit.py

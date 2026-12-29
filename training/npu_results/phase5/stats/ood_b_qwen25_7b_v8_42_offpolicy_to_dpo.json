@@ -1,0 +1,113 @@
+{
+  "n": 72,
+  "pass_a": 53,
+  "pass_b": 62,
+  "pass_rate_a": 0.7361111111111112,
+  "pass_rate_b": 0.8611111111111112,
+  "b_wins_only": 9,
+  "c_losses_only": 0,
+  "mcnemar_p": 0.00390625,
+  "per_factory": {
+    "ft20": {
+      "delta_pass_count": 0
+    },
+    "la19": {
+      "delta_pass_count": 0
+    },
+    "la20": {
+      "delta_pass_count": 0
+    },
+    "la21": {
+      "delta_pass_count": 1
+    },
+    "la22": {
+      "delta_pass_count": 3
+    },
+    "la23": {
+      "delta_pass_count": 1
+    },
+    "la24": {
+      "delta_pass_count": 1
+    },
+    "la25": {
+      "delta_pass_count": 0
+    },
+    "la26": {
+      "delta_pass_count": 1
+    },
+    "mk07": {
+      "delta_pass_count": 1
+    },
+    "mk08": {
+      "delta_pass_count": 1
+    },
+    "mk09": {
+      "delta_pass_count": 0
+    },
+    "orb07": {
+      "delta_pass_count": 0
+    },
+    "orb08": {
+      "delta_pass_count": 0
+    },
+    "orb09": {
+      "delta_pass_count": 0
+    },
+    "orb10": {
+      "delta_pass_count": 0
+    }
+  },
+  "b_fac": 7,
+  "c_fac": 0,
+  "factory_sign_p": 0.015625,
+  "delta_pass_rate": 0.125,
+  "avg_score_a": 0.8894791666666667,
+  "avg_score_b": 0.9478958333333334,
+  "delta_score": 0.05841666666666667,
+  "bootstrap": {
+    "n_factories": 16,
+    "n_boot": 10000,
+    "seed": 2027,
+    "delta_pass_rate_ci95": [
+      0.05263157894736842,
+      0.2191780821917808
+    ],
+    "delta_avg_score_ci95": [
+      0.025617960526315788,
+      0.09866943181818182
+    ]
+  },
+  "baseline": {
+    "fail_count": 1,
+    "unscheduled_fail_ids": [
+      "ood_b_mk09_order_scope_change_s60064"
+    ],
+    "frozen_viol": 0,
+    "frozen_viol_rate": 0.0,
+    "clean_count": 13,
+    "clean_fa": 0,
+    "clean_fa_rate": 0.0,
+    "feasible_count": 71,
+    "gap_count": 71,
+    "mean_gap_feasible_pct": 17.359054929577464,
+    "failure_counted_score": 0.8894791666666667
+  },
+  "candidate": {
+    "fail_count": 1,
+    "unscheduled_fail_ids": [
+      "ood_b_mk09_order_scope_change_s60064"
+    ],
+    "frozen_viol": 0,
+    "frozen_viol_rate": 0.0,
+    "clean_count": 13,
+    "clean_fa": 0,
+    "clean_fa_rate": 0.0,
+    "feasible_count": 71,
+    "gap_count": 71,
+    "mean_gap_feasible_pct": 6.23237323943662,
+    "failure_counted_score": 0.9478958333333334
+  },
+  "panel": "ood_b",
+  "baseline_run": "qwen25_7b_offpolicy_dpo_n39_s42_ood_b",
+  "candidate_run": "qwen25_7b_dpo_v8_nondom_r32_s42_ood_b"
+}

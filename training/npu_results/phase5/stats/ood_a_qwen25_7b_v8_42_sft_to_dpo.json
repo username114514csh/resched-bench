@@ -1,0 +1,109 @@
+{
+  "n": 72,
+  "pass_a": 60,
+  "pass_b": 66,
+  "pass_rate_a": 0.8333333333333334,
+  "pass_rate_b": 0.9166666666666666,
+  "b_wins_only": 8,
+  "c_losses_only": 2,
+  "mcnemar_p": 0.109375,
+  "per_factory": {
+    "abz6": {
+      "delta_pass_count": 0
+    },
+    "la11": {
+      "delta_pass_count": 0
+    },
+    "la12": {
+      "delta_pass_count": 2
+    },
+    "la13": {
+      "delta_pass_count": 0
+    },
+    "la14": {
+      "delta_pass_count": 1
+    },
+    "la15": {
+      "delta_pass_count": 2
+    },
+    "la16": {
+      "delta_pass_count": 0
+    },
+    "la17": {
+      "delta_pass_count": 1
+    },
+    "la18": {
+      "delta_pass_count": 1
+    },
+    "mk04": {
+      "delta_pass_count": 0
+    },
+    "mk05": {
+      "delta_pass_count": 0
+    },
+    "mk06": {
+      "delta_pass_count": 0
+    },
+    "orb03": {
+      "delta_pass_count": 0
+    },
+    "orb04": {
+      "delta_pass_count": 0
+    },
+    "orb05": {
+      "delta_pass_count": -1
+    },
+    "orb06": {
+      "delta_pass_count": 0
+    }
+  },
+  "b_fac": 5,
+  "c_fac": 1,
+  "factory_sign_p": 0.21875,
+  "delta_pass_rate": 0.08333333333333333,
+  "avg_score_a": 0.9377708333333332,
+  "avg_score_b": 0.9673333333333333,
+  "delta_score": 0.029562500000000047,
+  "bootstrap": {
+    "n_factories": 16,
+    "n_boot": 10000,
+    "seed": 2027,
+    "delta_pass_rate_ci95": [
+      0.0,
+      0.17647058823529413
+    ],
+    "delta_avg_score_ci95": [
+      -0.005673259038259033,
+      0.06977139109697933
+    ]
+  },
+  "baseline": {
+    "fail_count": 0,
+    "unscheduled_fail_ids": [],
+    "frozen_viol": 0,
+    "frozen_viol_rate": 0.0,
+    "clean_count": 12,
+    "clean_fa": 0,
+    "clean_fa_rate": 0.0,
+    "feasible_count": 72,
+    "gap_count": 72,
+    "mean_gap_feasible_pct": 11.405648611111111,
+    "failure_counted_score": 0.9377708333333332
+  },
+  "candidate": {
+    "fail_count": 0,
+    "unscheduled_fail_ids": [],
+    "frozen_viol": 0,
+    "frozen_viol_rate": 0.0,
+    "clean_count": 12,
+    "clean_fa": 0,
+    "clean_fa_rate": 0.0,
+    "feasible_count": 72,
+    "gap_count": 72,
+    "mean_gap_feasible_pct": 5.440769444444445,
+    "failure_counted_score": 0.9673333333333333
+  },
+  "panel": "ood_a",
+  "baseline_run": "qwen25_7b_sft_v8_nondom_r32_s42_ood_a",
+  "candidate_run": "qwen25_7b_dpo_v8_nondom_r32_s42_ood_a"
+}

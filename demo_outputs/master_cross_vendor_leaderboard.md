@@ -1,8 +1,9 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-28T14:44:16Z` | Schema: `v1.2` | Compiler: pure Python stdlib
-> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**.
-> **1310 distinct live graded episodes** = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
+> Generated (UTC): `2026-12-29T17:20:32Z` | Schema: `v1.3` | Compiler: pure Python stdlib
+> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)** **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**.
+> **3,902 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU).
+> Historical breakdown (1310 distinct episodes) = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
 > Phase 1 counts 12 distinct Ascend A3 runs. The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).
 
 ---
@@ -381,3 +382,109 @@ All three Diverse-Code SFT models reached 4/15 PASS. Off-policy Tree-DPO matched
 | Run | Unseen-15 PASS | Score | Gap | FAIL | Frozen | Clean FA | Val-4 | Test-11 | DPO pairs |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Qwen2.5-7B-SFT-v9-Code](../training/npu_results/v9_ablation/qwen25_7b_sft_v9_code.json) | 7/15 (46.7%) | 0.7682 | 26.64% | 1 | 6.7% | 0.0% | 1/4 (0.8436) | 6/11 (0.7407) | — |
+
+## Phase 5 · Out-of-distribution evaluations
+
+**2592 episodes** (1656 OOD-A and 936 OOD-B). Ascend A3 accounts for 2304 and CPU baselines for 288. FAIL scores count as zero. Gap statistics use feasible schedules with recorded gaps.
+
+### OOD-A · 72 tasks, 16 factories
+
+| Agent | PASS / PARTIAL / FAIL | PASS rate | Mean score | Feasible | Gaps | Mean gap | Median gap | Frozen violations | Clean PASS | Clean false alarms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| cpu_script/direct_ils | 67 / 5 / 0 | 93.1% | 0.9760 | 72 | 72 | 3.26% | 0.00% | 0.0% | 12/12 | 0.0% |
+| cpu_script/direct_v4_teacher | 69 / 3 / 0 | 95.8% | 0.9848 | 72 | 72 | 2.32% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-s101-OODA | 64 / 8 / 0 | 88.9% | 0.9654 | 72 | 72 | 3.83% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-s202-OODA | 66 / 6 / 0 | 91.7% | 0.9715 | 72 | 72 | 3.93% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-s42-OODA | 66 / 6 / 0 | 91.7% | 0.9715 | 72 | 72 | 3.93% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-SFT-v8-NonDom-r32-s101-OODA | 53 / 19 / 0 | 73.6% | 0.9165 | 72 | 72 | 12.17% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-SFT-v8-NonDom-r32-s202-OODA | 64 / 7 / 1 | 88.9% | 0.9550 | 71 | 71 | 4.54% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Llama-3.1-8B-SFT-v8-NonDom-r32-s42-OODA | 67 / 5 / 0 | 93.1% | 0.9760 | 72 | 72 | 3.26% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-DPO-v4-s42-OODA | 69 / 3 / 0 | 95.8% | 0.9848 | 72 | 72 | 2.32% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-s101-OODA | 58 / 13 / 1 | 80.6% | 0.9215 | 71 | 71 | 11.68% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-s202-OODA | 67 / 5 / 0 | 93.1% | 0.9760 | 72 | 72 | 3.26% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-s42-OODA | 66 / 6 / 0 | 91.7% | 0.9673 | 72 | 72 | 5.44% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-OffPolicyDPO-N39-s42-OODA | 53 / 19 / 0 | 73.6% | 0.9088 | 72 | 72 | 16.25% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-SFT-v4-s42-OODA | 69 / 3 / 0 | 95.8% | 0.9848 | 72 | 72 | 2.32% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-SFT-v8-NonDom-r32-s101-OODA | 59 / 13 / 0 | 81.9% | 0.9288 | 72 | 72 | 14.06% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-SFT-v8-NonDom-r32-s202-OODA | 67 / 5 / 0 | 93.1% | 0.9731 | 72 | 72 | 3.62% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen2.5-7B-SFT-v8-NonDom-r32-s42-OODA | 60 / 12 / 0 | 83.3% | 0.9378 | 72 | 72 | 11.41% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-s101-OODA | 53 / 19 / 0 | 73.6% | 0.9046 | 72 | 72 | 17.21% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-s202-OODA | 62 / 10 / 0 | 86.1% | 0.9490 | 72 | 72 | 8.95% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-s42-OODA | 62 / 10 / 0 | 86.1% | 0.9552 | 72 | 72 | 7.06% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-SFT-v8-NonDom-r32-s101-OODA | 50 / 22 / 0 | 69.4% | 0.8918 | 72 | 72 | 18.99% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-SFT-v8-NonDom-r32-s202-OODA | 66 / 6 / 0 | 91.7% | 0.9722 | 72 | 72 | 3.94% | 0.00% | 0.0% | 12/12 | 0.0% |
+| hf_npu/Qwen3-8B-SFT-v8-NonDom-r32-s42-OODA | 62 / 10 / 0 | 86.1% | 0.9490 | 72 | 72 | 8.91% | 0.00% | 0.0% | 12/12 | 0.0% |
+
+### OOD-B · 72 tasks, 16 factories
+
+WP4 compares 14B vs 7B/8B. Amendment 1 adds the frozen N=39 off-policy replication as a secondary pipeline comparison. Outliers: `14B four-module SFT` includes `ood_b_mk09_compound_cascade_s60063` (J=38334, gap 25456.0%; remaining feasible mean 14.54%); `14B four-module DPO` includes `ood_b_mk08_machine_breakdown_s60040` (J=4214, gap 1514.6%; remaining mean 5.91%).
+
+| Agent | PASS / PARTIAL / FAIL | PASS rate | Mean score | Feasible | Gaps | Mean gap | Median gap | Frozen violations | Clean PASS | Clean false alarms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| cpu_script/direct_ils | 64 / 8 / 0 | 88.9% | 0.9724 | 72 | 72 | 3.34% | 0.00% | 0.0% | 13/13 | 0.0% |
+| cpu_script/direct_v4_teacher | 72 / 0 / 0 | 100.0% | 0.9988 | 72 | 72 | 0.08% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Llama-3.1-8B-OnPolicyDPO-v8-NonDom-r32-s42-OODB | 64 / 8 / 0 | 88.9% | 0.9647 | 72 | 72 | 5.37% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Llama-3.1-8B-SFT-v8-NonDom-r32-s42-OODB | 62 / 9 / 1 | 86.1% | 0.9474 | 71 | 71 | 5.82% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Qwen2.5-14B-OnPolicyDPO-v8_nondom-r32-s42-OODB | 45 / 12 / 15 | 62.5% | 0.7240 | 57 | 57 | 23.93% | 0.00% | 0.0% | 12/13 | 0.0% |
+| hf_npu/Qwen2.5-14B-OnPolicyDPO-v9_nondom-r32-s42-OODB | 55 / 7 / 10 | 76.4% | 0.8182 | 62 | 62 | 30.24% | 0.00% | 0.0% | 11/13 | 0.0% |
+| hf_npu/Qwen2.5-14B-SFT-v8_nondom-r32-s42-OODB | 44 / 14 / 14 | 61.1% | 0.7188 | 58 | 58 | 30.17% | 0.00% | 0.0% | 12/13 | 0.0% |
+| hf_npu/Qwen2.5-14B-SFT-v9_nondom-r32-s42-OODB | 52 / 9 / 11 | 72.2% | 0.7900 | 61 | 61 | 431.61% | 0.00% | 0.0% | 11/13 | 0.0% |
+| hf_npu/Qwen2.5-7B-OnPolicyDPO-v8-NonDom-r32-s42-OODB | 62 / 9 / 1 | 86.1% | 0.9479 | 71 | 71 | 6.23% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Qwen2.5-7B-OffPolicyDPO-N39-s42-OODB | 53 / 18 / 1 | 73.6% | 0.8895 | 71 | 71 | 17.36% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Qwen2.5-7B-SFT-v8-NonDom-r32-s42-OODB | 54 / 17 / 1 | 75.0% | 0.8957 | 71 | 71 | 16.40% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Qwen3-8B-OnPolicyDPO-v8-NonDom-r32-s42-OODB | 64 / 8 / 0 | 88.9% | 0.9719 | 72 | 72 | 3.37% | 0.00% | 0.0% | 13/13 | 0.0% |
+| hf_npu/Qwen3-8B-SFT-v8-NonDom-r32-s42-OODB | 63 / 9 / 0 | 87.5% | 0.9689 | 72 | 72 | 3.80% | 0.00% | 0.0% | 13/13 | 0.0% |
+
+### WP3 · H2 closed-loop CPU gate
+
+Advancement required ≥15% ILS headroom and ≥6 net PASS over equal-time ILS.
+
+| Design | Tasks | ILS PASS | ILS headroom | Refinement PASS | Net PASS | McNemar p |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Design 1 | 60 | 60 | 0.0% | 60 | 0 | 1.0000 |
+| Design 2 | 59 | 51 | 13.6% | 53 | 2 | 0.6250 |
+
+Amendment 1 records a Design 2 protocol deviation (59/60 proven OPTIMAL). Headroom was **8/59 = 13.6%** and net PASS was +2. Design 2 missed the gate, so H2 Ascend training was canceled.
+
+### Multi-seed results
+
+Descriptive mean ± sample SD within each family. No pooled p-value across seeds or families.
+
+| Panel and family | Seeds | SFT PASS | DPO PASS | ΔPASS | SFT score | DPO score | ΔScore |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| OOD-A · llama31 8b v8 | 42, 101, 202 | 85.2% ± 10.2% | 90.7% ± 1.6% | 5.6% ± 8.7% | 0.9492 ± 0.0301 | 0.9695 ± 0.0035 | 0.0203 ± 0.0269 |
+| OOD-A · qwen25 7b v8 | 42, 101, 202 | 86.1% ± 6.1% | 88.4% ± 6.9% | 2.3% ± 5.3% | 0.9466 ± 0.0234 | 0.9549 ± 0.0293 | 0.0084 ± 0.0190 |
+| OOD-A · qwen3 8b v8 | 42, 101, 202 | 82.4% ± 11.6% | 81.9% ± 7.2% | -0.5% ± 4.9% | 0.9377 ± 0.0414 | 0.9363 ± 0.0276 | -0.0014 ± 0.0192 |
+
+### Paired comparisons
+
+Deltas are candidate minus baseline. Intervals use a paired factory-cluster bootstrap. **Primary H1 (`OOD-A · Qwen2.5-7B s42 SFT → DPO`) was NOT confirmed** (`p = 0.1094`, CI lower bound `0.00`). The `N=39` rows compare pipeline bundles (on-policy single-turn fork vs static multi-turn tree-forked pairs).
+
+| Comparison | n | Wins / losses | ΔPASS (pp) [95% CI] | ΔScore [95% CI] | McNemar p | Factory sign p |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| OOD-A · llama31_8b_sft_v8_nondom_r32_s101_ood_a → llama31_8b_dpo_v8_nondom_r32_s101_ood_a | 72 | 12 / 1 | +15.28 [+5.26, +26.76] | +0.0489 [+0.0143, +0.0944] | 0.0034 | 0.0312 |
+| OOD-A · llama31_8b_sft_v8_nondom_r32_s202_ood_a → llama31_8b_dpo_v8_nondom_r32_s202_ood_a | 72 | 3 / 1 | +2.78 [+0.00, +6.76] | +0.0166 [-0.0026, +0.0461] | 0.6250 | 0.5000 |
+| OOD-A · llama31_8b_sft_v8_nondom_r32_s42_ood_a → llama31_8b_dpo_v8_nondom_r32_s42_ood_a | 72 | 0 / 1 | -1.39 [-4.29, +0.00] | -0.0044 [-0.0137, +0.0000] | 1.0000 | 1.0000 |
+| OOD-A · qwen25_7b_sft_v4_s42_ood_a → qwen25_7b_dpo_v4_s42_ood_a | 72 | 0 / 0 | +0.00 [+0.00, +0.00] | +0.0000 [+0.0000, +0.0000] | 1.0000 | 1.0000 |
+| OOD-A · qwen25_7b_sft_v8_nondom_r32_s101_ood_a → qwen25_7b_dpo_v8_nondom_r32_s101_ood_a | 72 | 2 / 3 | -1.39 [-9.46, +6.76] | -0.0073 [-0.0294, +0.0149] | 1.0000 | 1.0000 |
+| OOD-A · qwen25_7b_sft_v8_nondom_r32_s202_ood_a → qwen25_7b_dpo_v8_nondom_r32_s202_ood_a | 72 | 0 / 0 | +0.00 [+0.00, +0.00] | +0.0028 [+0.0000, +0.0070] | 1.0000 | 1.0000 |
+| OOD-A · qwen25_7b_offpolicy_dpo_n39_s42_ood_a → qwen25_7b_dpo_v8_nondom_r32_s42_ood_a | 72 | 15 / 2 | +18.06 [+8.00, +28.77] | +0.0585 [+0.0148, +0.1074] | 0.0023 | 0.0117 |
+| OOD-A · qwen25_7b_sft_v8_nondom_r32_s42_ood_a → qwen25_7b_dpo_v8_nondom_r32_s42_ood_a **(Primary H1 — NOT CONFIRMED)** | 72 | 8 / 2 | +8.33 [+0.00, +17.65] | +0.0296 [-0.0057, +0.0698] | 0.1094 | 0.2188 |
+| OOD-A · qwen25_7b_sft_v8_nondom_r32_s42_ood_a → qwen25_7b_offpolicy_dpo_n39_s42_ood_a | 72 | 0 / 7 | -9.72 [-16.44, -4.00] | -0.0290 [-0.0563, -0.0079] | 0.0156 | 0.0312 |
+| OOD-A · qwen3_8b_sft_v8_nondom_r32_s101_ood_a → qwen3_8b_dpo_v8_nondom_r32_s101_ood_a | 72 | 5 / 2 | +4.17 [-4.17, +11.76] | +0.0128 [-0.0053, +0.0300] | 0.4531 | 0.2188 |
+| OOD-A · qwen3_8b_sft_v8_nondom_r32_s202_ood_a → qwen3_8b_dpo_v8_nondom_r32_s202_ood_a | 72 | 1 / 5 | -5.56 [-13.70, +1.33] | -0.0232 [-0.0501, +0.0002] | 0.2188 | 0.3750 |
+| OOD-A · qwen3_8b_sft_v8_nondom_r32_s42_ood_a → qwen3_8b_dpo_v8_nondom_r32_s42_ood_a | 72 | 1 / 1 | +0.00 [-4.35, +4.00] | +0.0062 [-0.0073, +0.0250] | 1.0000 | 1.0000 |
+| OOD-B · llama31_8b_sft_v8_nondom_r32_s42_ood_b → llama31_8b_dpo_v8_nondom_r32_s42_ood_b | 72 | 2 / 0 | +2.78 [+0.00, +6.76] | +0.0173 [+0.0000, +0.0466] | 0.5000 | 0.5000 |
+| OOD-B · qwen25_7b_dpo_v8_nondom_r32_s42_ood_b → qwen25_14b_dpo_v8_nondom_r32_s42_ood_b | 72 | 0 / 17 | -23.61 [-38.89, -9.72] | -0.2239 [-0.3542, -0.1010] | <0.0001 | 0.0156 |
+| OOD-B · qwen25_7b_sft_v8_nondom_r32_s42_ood_b → qwen25_14b_sft_v8_nondom_r32_s42_ood_b | 72 | 1 / 11 | -13.89 [-23.29, -4.41] | -0.1769 [-0.2777, -0.0839] | 0.0063 | 0.0391 |
+| OOD-B · qwen25_14b_sft_v8_nondom_r32_s42_ood_b → qwen25_14b_dpo_v8_nondom_r32_s42_ood_b | 72 | 3 / 2 | +1.39 [-6.67, +8.00] | +0.0053 [-0.0743, +0.0739] | 1.0000 | 0.6250 |
+| OOD-B · qwen25_14b_sft_v9_nondom_r32_s42_ood_b → qwen25_14b_dpo_v9_nondom_r32_s42_ood_b | 72 | 7 / 4 | +4.17 [-2.78, +12.86] | +0.0282 [-0.0287, +0.0896] | 0.5488 | 0.6875 |
+| OOD-B · qwen25_14b_dpo_v8_nondom_r32_s42_ood_b → qwen25_14b_dpo_v9_nondom_r32_s42_ood_b | 72 | 20 / 10 | +13.89 [-5.71, +33.33] | +0.0942 [-0.0639, +0.2515] | 0.0987 | 0.5811 |
+| OOD-B · qwen25_14b_sft_v8_nondom_r32_s42_ood_b → qwen25_14b_sft_v9_nondom_r32_s42_ood_b | 72 | 18 / 10 | +11.11 [-6.94, +29.17] | +0.0712 [-0.0843, +0.2152] | 0.1849 | 0.5078 |
+| OOD-B · qwen25_7b_dpo_v8_nondom_r32_s42_ood_b → qwen25_14b_dpo_v9_nondom_r32_s42_ood_b | 72 | 5 / 12 | -9.72 [-21.62, +1.45] | -0.1297 [-0.2132, -0.0600] | 0.1435 | 0.1094 |
+| OOD-B · qwen25_7b_offpolicy_dpo_n39_s42_ood_b → qwen25_7b_dpo_v8_nondom_r32_s42_ood_b | 72 | 9 / 0 | +12.50 [+5.26, +21.92] | +0.0584 [+0.0256, +0.0987] | 0.0039 | 0.0156 |
+| OOD-B · qwen25_7b_sft_v8_nondom_r32_s42_ood_b → qwen25_7b_dpo_v8_nondom_r32_s42_ood_b | 72 | 8 / 0 | +11.11 [+3.95, +20.83] | +0.0522 [+0.0191, +0.0931] | 0.0078 | 0.0312 |
+| OOD-B · qwen25_7b_sft_v8_nondom_r32_s42_ood_b → qwen25_7b_offpolicy_dpo_n39_s42_ood_b | 72 | 1 / 2 | -1.39 [-4.23, +0.00] | -0.0062 [-0.0162, +0.0000] | 1.0000 | 1.0000 |
+| OOD-B · qwen3_8b_sft_v8_nondom_r32_s42_ood_b → qwen3_8b_dpo_v8_nondom_r32_s42_ood_b | 72 | 1 / 0 | +1.39 [+0.00, +4.23] | +0.0031 [-0.0013, +0.0105] | 1.0000 | 1.0000 |
+
+**Grand total · 3,902 episodes** (1,310 historical + 2,592 Phase 5).
