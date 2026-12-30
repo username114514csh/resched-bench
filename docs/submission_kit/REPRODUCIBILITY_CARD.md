@@ -319,7 +319,7 @@ python scripts/phase5_stats.py compare \
 | OOD-B, on-policy vs off-policy DPO, N=39 | 62 vs 53/72 | 0.00391 | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_7b_v8_42_offpolicy_to_dpo.json) |
 | OOD-B, 14B vs 7B three-module DPO | 45 vs 62/72 | 1.53e-5, 14B lower | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_14b_v8_42_scale_dpo.json) |
 
-The N=39 comparison covers two pipeline bundles, since the arms also differ in single-turn vs multi-turn pairs. The closed-loop CPU gate results are in [design 1](../../training/npu_results/phase5/wp3/design1_summary.json) (60 tasks) and [design 2](../../training/npu_results/phase5/wp3/design2_summary.json) (59 tasks) and sit outside the episode total.
+Both N=39 arms used `--dpo-single-turn` (no format confound). [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md) (`f32f3ac`) independently retrained the single-turn off-policy arm on a separate Ascend A3 node and reproduced the exact `adapter_model.safetensors` SHA-256 (`f1a8895fec48c31c94b364609ff461136a86bf93b27ef62aae4f371bd9aeabd8`) and `0/144` diffs across OOD-A and OOD-B (144 replication episodes recorded outside the 3,902 primary total; 4,046 cumulative). The closed-loop CPU gate results are in [design 1](../../training/npu_results/phase5/wp3/design1_summary.json) (60 tasks) and [design 2](../../training/npu_results/phase5/wp3/design2_summary.json) (59 tasks) and sit outside the episode total.
 
 Lockbox tasks and manifests are held outside the repository. The published JSONs therefore support recomputing the statistics. Regrading the schedules requires the sealed panels.
 

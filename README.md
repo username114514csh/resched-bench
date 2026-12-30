@@ -15,7 +15,7 @@ The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts
 | Question | Result | Reading |
 | --- | --- | --- |
 | **Primary H1.** Does on-policy DPO beat SFT for Qwen2.5-7B on OOD-A? | 60 → 66/72, p=0.1094 | **Not confirmed** |
-| On-policy vs off-policy DPO pipeline, 39 pairs each | OOD-A 66 vs 53/72, p=0.00235. OOD-B 62 vs 53/72, p=0.00391 | Replicated. Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap); arms also differ in single-turn vs multi-turn pairs |
+| On-policy vs off-policy DPO, 39 single-turn pairs each | OOD-A 66 vs 53/72, p=0.00235. OOD-B 62 vs 53/72, p=0.00391 | Replicated; format-matched (`--dpo-single-turn`, [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) `0/144` diffs cross-node). Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap) |
 | DPO across three training seeds on OOD-A | Llama 85.19% ± 10.24 → 90.74% ± 1.60 | SD 6.4× narrower (`s42` mixed-source). Qwen2.5 SD widened (6.05 → 6.85); Qwen3 mean slipped (82.41% → 81.94%). Descriptive only |
 | Older v4 template recipe on OOD-A | 69/72 for SFT and DPO | Strongest LLM arm, tied with its teacher script |
 | Qwen2.5-14B with reused 7B settings on OOD-B | Best arm 55/72 vs 62/72 for 7B DPO | Scale gate missed |

@@ -67,7 +67,7 @@ Both arms started from the same Qwen2.5-7B seed 42 SFT checkpoint and used 39 DP
 | OOD-A | 53/72 → 66/72 | +18.06 pp | 15 / 2 | [0.00235](stats/ood_a_qwen25_7b_v8_42_offpolicy_to_dpo.json) | 10 / 1, p=0.0117 | [+8.00, +28.77] pp |
 | OOD-B | 53/72 → 62/72 | +12.50 pp | 9 / 0 | [0.00391](stats/ood_b_qwen25_7b_v8_42_offpolicy_to_dpo.json) | 7 / 0, p=0.0156 | [+5.26, +21.92] pp |
 
-**This contrast compares two pipeline bundles.** The on-policy arm used single-turn forks. The off-policy arm used static, multi-turn, tree-forked pairs. The gap cannot be attributed to on-policy sampling alone.
+**Format-confound check (Phase 6A, `0/144` diffs).** [Phase 6A](../phase6a/README_PHASE6A.md) (`f32f3ac`) verified that the Phase 5 `offpolicy_dpo_n39` run had **already** passed `--dpo-single-turn` (`training/run_lora_sft_dpo.py:232-238`), so both arms were single-turn forks (`N=39`, `0` dropped pairs). Independent retraining on a separate physical Ascend A3 node reproduced the exact `adapter_model.safetensors` bytes (`f1a8895fec48c31c94b364609ff461136a86bf93b27ef62aae4f371bd9aeabd8`) and **`0/144` exact verdict & score diffs** (`OOD-A` 53/72, `OOD-B` 53/72; 144 replication episodes counted separately from the 3,902 primary total). The contrast therefore compares **format-matched, pair-count-matched** arms differing in **pair origin/distribution** (model-sampled on-policy errors vs static synthetic off-policy pairs).
 
 The off-policy arm also fell below SFT on OOD-A, from 60 to 53 ([0 wins, 7 losses, p=0.0156](stats/ood_a_qwen25_7b_v8_42_sft_to_offpolicy.json)). Part of the OOD-A gap is therefore damage from off-policy DPO. On OOD-B the off-policy arm and SFT were close, at 53 and 54 ([p=1.0](stats/ood_b_qwen25_7b_v8_42_sft_to_offpolicy.json)).
 

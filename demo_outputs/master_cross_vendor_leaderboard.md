@@ -1,6 +1,6 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-29T17:20:32Z` | Schema: `v1.3` | Compiler: pure Python stdlib
+> Generated (UTC): `2026-12-30T12:02:48Z` | Schema: `v1.3` | Compiler: pure Python stdlib
 > Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)** **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**.
 > **3,902 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU).
 > Historical breakdown (1310 distinct episodes) = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
@@ -458,7 +458,7 @@ Descriptive mean ± sample SD within each family. No pooled p-value across seeds
 
 ### Paired comparisons
 
-Deltas are candidate minus baseline. Intervals use a paired factory-cluster bootstrap. **Primary H1 (`OOD-A · Qwen2.5-7B s42 SFT → DPO`) was NOT confirmed** (`p = 0.1094`, CI lower bound `0.00`). The `N=39` rows compare pipeline bundles (on-policy single-turn fork vs static multi-turn tree-forked pairs).
+Deltas are candidate minus baseline. Intervals use a paired factory-cluster bootstrap. **Primary H1 (`OOD-A · Qwen2.5-7B s42 SFT → DPO`) was NOT confirmed** (`p = 0.1094`, CI lower bound `0.00`). The `N=39` rows compare format-matched (`--dpo-single-turn`), pair-count-matched (`N=39`) arms differing in pair origin/distribution (on-policy errors vs static off-policy pairs); Phase 6A verified `0/144` diffs across a separate Ascend A3 node (see `training/npu_results/phase6a/README_PHASE6A.md`).
 
 | Comparison | n | Wins / losses | ΔPASS (pp) [95% CI] | ΔScore [95% CI] | McNemar p | Factory sign p |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |

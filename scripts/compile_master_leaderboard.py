@@ -1889,7 +1889,7 @@ def build_axis4_npu_finetuning(repo_root: Path) -> Dict[str, Any]:
     base_sources: Dict[Tuple[str, str], str] = {}
     known_subdirs = {spec["subdir"] for spec in NPU_TRACK_SPECS}
     known_subdirs.update(name for name, _, _ in LATE_PHASES)
-    known_subdirs.update(("v5_phase2", "phase5"))
+    known_subdirs.update(("v5_phase2", "phase5", "phase6a"))
 
     for spec in NPU_TRACK_SPECS:
         t_obj, t_reports = _ingest_npu_track(repo_root, npu_dir, spec, base_sources)
@@ -2497,7 +2497,7 @@ def render_phase5(phase5_data: dict) -> List[str]:
             "", "### Paired comparisons", "",
             "Deltas are candidate minus baseline. Intervals use a paired factory-cluster bootstrap. "
             "**Primary H1 (`OOD-A · Qwen2.5-7B s42 SFT → DPO`) was NOT confirmed** (`p = 0.1094`, CI lower bound `0.00`). "
-            "The `N=39` rows compare pipeline bundles (on-policy single-turn fork vs static multi-turn tree-forked pairs).", "",
+            "The `N=39` rows compare format-matched (`--dpo-single-turn`), pair-count-matched (`N=39`) arms differing in pair origin/distribution (on-policy errors vs static off-policy pairs); Phase 6A verified `0/144` diffs across a separate Ascend A3 node (see `training/npu_results/phase6a/README_PHASE6A.md`).", "",
             "| Comparison | n | Wins / losses | ΔPASS (pp) [95% CI] | ΔScore [95% CI] | McNemar p | Factory sign p |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ])

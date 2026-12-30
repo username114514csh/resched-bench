@@ -21,7 +21,7 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 [Phase 5](../../training/npu_results/phase5/README_PHASE5.md) added 2,592 episodes on two sealed 72-task panels from 32 new factories. The [preregistration](preregistration_phase5.md) and [Amendment 1](preregistration_phase5_amendment1.md) fixed the tests in advance.
 
 - **Primary H1 was not confirmed.** Qwen2.5-7B on-policy DPO vs SFT on OOD-A gave 60 → 66/72 (p=0.1094).
-- **The N=39 pipeline contrast replicated.** On-policy beat off-policy DPO by 66 to 53 on OOD-A (p=0.00235) and 62 to 53 on OOD-B (p=0.00391). Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap); the pipelines also differ in single-turn vs multi-turn pairs.
+- **The N=39 format-matched contrast replicated.** On-policy beat off-policy DPO by 66 to 53 on OOD-A (p=0.00235) and 62 to 53 on OOD-B (p=0.00391). Both arms used `--dpo-single-turn` (verified bit-exact cross-node in [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md), `0/144` diffs), so the gap reflects pair origin/distribution. Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap).
 - **Seed spread on OOD-A (descriptive only).** Llama PASS went from 85.19% ± 10.24 to 90.74% ± 1.60 (`s42` mixed-source 9/13 pairs, 6.4× smaller SD); Qwen2.5 SD widened (6.05 → 6.85) and Qwen3 mean slipped (82.41% → 81.94%).
 
 ## Side-by-Side Comparison
