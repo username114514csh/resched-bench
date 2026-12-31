@@ -1889,7 +1889,7 @@ def build_axis4_npu_finetuning(repo_root: Path) -> Dict[str, Any]:
     base_sources: Dict[Tuple[str, str], str] = {}
     known_subdirs = {spec["subdir"] for spec in NPU_TRACK_SPECS}
     known_subdirs.update(name for name, _, _ in LATE_PHASES)
-    known_subdirs.update(("v5_phase2", "phase5", "phase6a"))
+    known_subdirs.update(("v5_phase2", "phase5", "phase6a", "phase6b"))
 
     for spec in NPU_TRACK_SPECS:
         t_obj, t_reports = _ingest_npu_track(repo_root, npu_dir, spec, base_sources)
@@ -2528,10 +2528,12 @@ def render_markdown(master: Dict[str, Any]) -> str:
 
     totals = master["episode_totals"]
     p5_present = bool(master.get("phase5", {}).get("present"))
+    p6b_total = totals.get("phase6b_total", 0)
+    p6b_suffix = f" + {p6b_total:,} Phase 6B" if p6b_total else ""
     grand_banner = (
         f"> **{totals['grand_total']:,} graded episodes** "
         f"({totals['total']:,} historical + {totals['phase5_total']:,} Phase 5: "
-        f"{totals['phase5_ascend_a3']:,} Ascend A3 + {totals['phase5_cpu_baselines']:,} CPU)."
+        f"{totals['phase5_ascend_a3']:,} Ascend A3 + {totals['phase5_cpu_baselines']:,} CPU{p6b_suffix})."
         if p5_present else
         f"> **{totals['total']} distinct historical episodes**."
     )
@@ -2539,7 +2541,7 @@ def render_markdown(master: Dict[str, Any]) -> str:
         "> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, "
         "**(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, "
         "and **(4) Real Ascend A3 Fine-Tuning (v2–v9)**"
-        + (" **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**." if p5_present else ".")
+        + (" **+ Sealed OOD Lockboxes (`OOD-A`, `OOD-B`, `OOD-C`)**." if p6b_total else (" **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**." if p5_present else "."))
     )
     lines: List[str] = [
         "# ReschedBench Master Cross-Vendor Leaderboard",
@@ -3104,10 +3106,29 @@ def render_markdown(master: Dict[str, Any]) -> str:
     for folder, title, _ in LATE_PHASES:
         lines.extend(_render_late_phase(folder, title, ax4[folder]))
     phase5 = master.get("phase5", {})
+    phase6b = master.get("phase6b") or {}
     if phase5.get("present"):
         lines.extend(render_phase5(phase5))
+    if phase6b:
+        lines.extend([
+            "", "## Phase 6B · OOD-C (114 tasks, 27 new factories)", "",
+            "Full leaderboard, paired tests, outlier sensitivity, and protocol deviations: "
+            "[`training/npu_results/phase6b/README_PHASE6B.md`](../training/npu_results/phase6b/README_PHASE6B.md) | "
+            "[`phase6b_summary.md`](../training/npu_results/phase6b/phase6b_summary.md)", "",
+            "| Arm | PASS/114 | % | avg_score | mean_gap | median_gap | frozen_viol | clean_fa |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for r in phase6b["leaderboard"]:
+            mg = f"{r['mean_gap']:.2f}%" if r.get("mean_gap") is not None else "—"
+            mdg = f"{r['median_gap']:.2f}%" if r.get("median_gap") is not None else "—"
+            lines.append(
+                f"| {r['arm']} | {r['pass_count']}/{r['n']} | {r['pass_rate']*100:.2f}% | "
+                f"{r['avg_score']:.4f} | {mg} | {mdg} | {r['frozen_viol']} | {r['clean_fa']} |"
+            )
+    if phase5.get("present") or phase6b:
+        suffix = f" + {totals['phase6b_total']:,} Phase 6B" if phase6b else ""
         lines.extend(["", f"**Grand total · {totals['grand_total']:,} episodes** "
-                      f"({totals['historical_total']:,} historical + {totals['phase5_total']:,} Phase 5)."])
+                      f"({totals['historical_total']:,} historical + {totals['phase5_total']:,} Phase 5{suffix})."])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -3189,6 +3210,9 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
             f"{ascend=}, {cuda=}, {phase1=}, {phase2_count=}, {total=}"
         )
     phase5 = build_phase5(repo_root, scratch_dir)
+    p6 = repo_root / "training" / "npu_results" / "phase6b" / "phase6b_summary.json"
+    phase6b = _load_json(p6) if p6.is_file() else {}
+    b = phase6b.get("episode_totals", {"phase6b_total": 0})
     return {
         "benchmark": "ReschedBench",
         "schema_version": "1.3",
@@ -3196,7 +3220,8 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
             "cross_vendor": cross_vendor, "phase1_ascend_a3": ascend, "cuda_a10": cuda,
             "phase1_npu_cuda": ascend + cuda, "phase1": phase1, "phase2_ascend_a3": phase2_count,
             **later, "total": total, "historical_total": total,
-            **phase5["episode_totals"], "grand_total": total + phase5["episode_totals"]["phase5_total"],
+            **phase5["episode_totals"], **b,
+            "grand_total": total + phase5["episode_totals"]["phase5_total"] + b["phase6b_total"],
         },
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": {
@@ -3220,6 +3245,7 @@ def compile_master(repo_root: Path, scratch_dir: Path) -> Dict[str, Any]:
         "overthinking_inversion_matrix": overthinking,
         "axis_4_ascend_a3_finetuning": axis4,
         "phase5": phase5,
+        "phase6b": phase6b,
     }
 
 
@@ -3291,6 +3317,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"Phase 3={totals['phase3_ascend_a3']} | Phase 4={totals['phase4_ascend_a3']} | "
         f"Phase 4b={totals['phase4b_ascend_a3']} | v9={totals['v9_ablation']} | "
         f"Historical={totals['historical_total']} | Phase 5={totals['phase5_total']} | "
+        f"Phase 6B={totals['phase6b_total']} | "
         f"Grand total={totals['grand_total']} | "
         f"mk03 exact optimum J*={MK03_TRUE_OPTIMUM['exact_optimum_J']} (frozen ref={MK03_TRUE_OPTIMUM['frozen_benchmark_ref_J']})"
     )

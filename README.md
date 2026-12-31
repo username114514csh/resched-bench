@@ -6,19 +6,21 @@ ReschedBench turns traceable public Job-Shop (OR-Library JSP) and Flexible Job-S
 
 ## Final Ascend A3 results
 
-The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **3,902 graded episodes**, of which 1,310 are historical and 2,592 come from Phase 5. Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
+The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **5,042 graded episodes** (**5,186 cumulative** including 144 separate [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) cross-node reproduction episodes): 1,310 historical, 2,592 in Phase 5, and **1,140 in [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md)** (912 Ascend A3 + 228 CPU). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
 
-### Phase 5 · Preregistered lockbox evaluation
+### Phase 5 & 6B · Preregistered lockbox evaluations (`OOD-A`, `OOD-B`, `OOD-C`)
 
-[Phase 5](training/npu_results/phase5/README_PHASE5.md) evaluated frozen checkpoints and new training runs on two sealed 72-task panels, OOD-A and OOD-B, each built from 16 new factories. The [preregistration](docs/submission_kit/preregistration_phase5.md) and [Amendment 1](docs/submission_kit/preregistration_phase5_amendment1.md) were committed before the evaluations they cover.
+[Phase 5](training/npu_results/phase5/README_PHASE5.md) and [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md) evaluated frozen checkpoints and new training runs across three sealed panels (`OOD-A`: 72 tasks / 16 factories; `OOD-B`: 72 / 16; `OOD-C`: 114 / 27 — **258 tasks, 59 new factories, 77 unique factories total**). [Phase 5 preregistration](docs/submission_kit/preregistration_phase5.md), [Amendment 1](docs/submission_kit/preregistration_phase5_amendment1.md), [Phase 6A](docs/submission_kit/preregistration_phase6.md), and [Phase 6B preregistration](docs/submission_kit/preregistration_phase6b.md) were committed before the evaluations they cover.
 
 | Question | Result | Reading |
 | --- | --- | --- |
-| **Primary H1.** Does on-policy DPO beat SFT for Qwen2.5-7B on OOD-A? | 60 → 66/72, p=0.1094 | **Not confirmed** |
-| On-policy vs off-policy DPO, 39 single-turn pairs each | OOD-A 66 vs 53/72, p=0.00235. OOD-B 62 vs 53/72, p=0.00391 | Replicated; format-matched (`--dpo-single-turn`, [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) `0/144` diffs cross-node). Off-policy fell below SFT on OOD-A (60 → 53, 7/13 of the gap) |
-| DPO across three training seeds on OOD-A | Llama 85.19% ± 10.24 → 90.74% ± 1.60 | SD 6.4× narrower (`s42` mixed-source). Qwen2.5 SD widened (6.05 → 6.85); Qwen3 mean slipped (82.41% → 81.94%). Descriptive only |
-| Older v4 template recipe on OOD-A | 69/72 for SFT and DPO | Strongest LLM arm, tied with its teacher script |
-| Qwen2.5-14B with reused 7B settings on OOD-B | Best arm 55/72 vs 62/72 for 7B DPO | Scale gate missed |
+| **Primary H1 (`OOD-A`).** Qwen2.5-7B on-policy DPO vs SFT | 60 → 66/72, p=0.1094 | **Not confirmed** |
+| **Primary H1 (`OOD-C`).** Qwen2.5-7B on-policy DPO vs SFT | 65 → 67/114, p=0.6875 | **Not confirmed** (`ΔScore=+0.0336`, CI `[+0.0119, +0.0599]`; mean-gap drop driven by one `swv01` outlier) |
+| On-policy vs off-policy DPO, 39 single-turn pairs each | A: 66 vs 53/72 (p=0.00235). B: 62 vs 53/72 (p=0.00391). **C: 67 vs 65/114 (p=0.7266)** | Format-matched (`0/144` diffs cross-node); **did not replicate on `OOD-C`**. Off-policy fell below SFT on A (`60 → 53`) |
+| Cross-family `Qwen3-8B` on `OOD-C` (114 tasks) | **78 → 83/114 (72.81%, p=0.1797)** | **+16 PASS over `Qwen2.5-7B` DPO**; mean/p90 gap (`27.58% / 55.11%`) beat `Direct ILS` (`29.18% / 75.07%`) |
+| DPO across three training seeds on `OOD-A` | Llama 85.19% ± 10.24 → 90.74% ± 1.60 | SD 6.4× narrower (`s42` mixed-source). Qwen2.5 SD widened (6.05 → 6.85); Qwen3 mean slipped (82.41% → 81.94%). Descriptive only |
+| Older `v4` template recipe (`OOD-A` / `OOD-C`) | A: 69/72 (SFT & DPO). **C: 108/114 (SFT)** | Exact match to zero-LLM teacher script (`177/186` on A+C; teacher A+B+C = `249/258`) |
+| `Qwen2.5-14B` (`OOD-B` & recalibrated `c1` `OOD-C`) | B: 55/72. **C: 33 → 32/114 (`72–74 FAIL`)** | Deliverable/JSON collapse (`71/72` SFT FAILs); `c2` stopped early (disclosed protocol deviation) |
 | Closed-loop refinement vs equal-time ILS on CPU | 60 vs 60/60, then 53 vs 51/59 | Canceled before any NPU training |
 
 ### Phase 4b · Development-stage checkpoints

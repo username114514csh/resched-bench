@@ -1,8 +1,8 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-30T12:02:48Z` | Schema: `v1.3` | Compiler: pure Python stdlib
-> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)** **+ Phase 5 Sealed OOD Lockboxes (`OOD-A` & `OOD-B`)**.
-> **3,902 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU).
+> Generated (UTC): `2026-12-31T21:29:32Z` | Schema: `v1.3` | Compiler: pure Python stdlib
+> Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)** **+ Sealed OOD Lockboxes (`OOD-A`, `OOD-B`, `OOD-C`)**.
+> **5,042 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU + 1,140 Phase 6B).
 > Historical breakdown (1310 distinct episodes) = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
 > Phase 1 counts 12 distinct Ascend A3 runs. The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).
 
@@ -487,4 +487,21 @@ Deltas are candidate minus baseline. Intervals use a paired factory-cluster boot
 | OOD-B · qwen25_7b_sft_v8_nondom_r32_s42_ood_b → qwen25_7b_offpolicy_dpo_n39_s42_ood_b | 72 | 1 / 2 | -1.39 [-4.23, +0.00] | -0.0062 [-0.0162, +0.0000] | 1.0000 | 1.0000 |
 | OOD-B · qwen3_8b_sft_v8_nondom_r32_s42_ood_b → qwen3_8b_dpo_v8_nondom_r32_s42_ood_b | 72 | 1 / 0 | +1.39 [+0.00, +4.23] | +0.0031 [-0.0013, +0.0105] | 1.0000 | 1.0000 |
 
-**Grand total · 3,902 episodes** (1,310 historical + 2,592 Phase 5).
+## Phase 6B · OOD-C (114 tasks, 27 new factories)
+
+Full leaderboard, paired tests, outlier sensitivity, and protocol deviations: [`training/npu_results/phase6b/README_PHASE6B.md`](../training/npu_results/phase6b/README_PHASE6B.md) | [`phase6b_summary.md`](../training/npu_results/phase6b/phase6b_summary.md)
+
+| Arm | PASS/114 | % | avg_score | mean_gap | median_gap | frozen_viol | clean_fa |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7B v4 SFT | 108/114 | 94.74% | 0.9784 | — | — | 0 | 0 |
+| Direct v4 teacher | 108/114 | 94.74% | 0.9784 | — | — | 0 | 0 |
+| Direct ILS | 85/114 | 74.56% | 0.8903 | — | — | 0 | 0 |
+| Qwen3 8B DPO | 83/114 | 72.81% | 0.8454 | — | — | 0 | 0 |
+| Qwen3 8B SFT | 78/114 | 68.42% | 0.8106 | — | — | 0 | 0 |
+| 7B v8 DPO | 67/114 | 58.77% | 0.8036 | — | — | 0 | 0 |
+| 7B N39 ST | 65/114 | 57.02% | 0.7809 | — | — | 0 | 0 |
+| 7B v8 SFT | 65/114 | 57.02% | 0.7700 | — | — | 0 | 0 |
+| 14B c1 SFT | 33/114 | 28.95% | 0.3396 | — | — | 0 | 0 |
+| 14B c1 DPO | 32/114 | 28.07% | 0.3225 | — | — | 0 | 0 |
+
+**Grand total · 5,042 episodes** (1,310 historical + 2,592 Phase 5 + 1,140 Phase 6B).

@@ -143,7 +143,10 @@ def test_checkout_historical_totals():
     totals = result["episode_totals"]
     assert result["schema_version"] == "1.3"
     assert totals["total"] == totals["historical_total"] == 1310
-    assert totals["grand_total"] == 1310 + totals["phase5_total"]
+    assert totals["grand_total"] == 1310 + totals["phase5_total"] + totals.get("phase6b_total", 0)
+    if totals.get("phase6b_total"):
+        assert totals["phase6b_total"] == 1140
+        assert totals["grand_total"] == 5042
     assert ("## Phase 5" in master.render_markdown(result)) == result["phase5"]["present"]
 
 
