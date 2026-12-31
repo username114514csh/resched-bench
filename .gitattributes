@@ -1,0 +1,10 @@
+* text=auto eol=lf
+tasks/**/*.json text eol=crlf
+tasks/**/*.md text eol=crlf
+tasks/**/*.yaml text eol=crlf
+tasks_v03/**/*.json text eol=crlf
+tasks_v03/**/*.md text eol=crlf
+tasks_v03/**/*.yaml text eol=crlf
+expert_pack/tasks_hard/**/*.json text eol=crlf
+expert_pack/tasks_hard/**/*.md text eol=crlf
+expert_pack/tasks_hard/**/*.yaml text eol=crlf
