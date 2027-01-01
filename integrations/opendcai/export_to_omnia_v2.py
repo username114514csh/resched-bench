@@ -27,6 +27,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from random import Random
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 
@@ -929,6 +930,9 @@ def export_omnia_v2(
     task_dirs = _discover_task_dirs(tasks_dir)
     if not task_dirs:
         raise RuntimeError(f"No valid task folders (private_eval/task_spec.json) found under {tasks_dir}")
+    if public_only:
+        # Lexical order can put clean controls first within each factory.
+        Random(20270101).shuffle(task_dirs)
 
     task_records: List[Dict[str, Any]] = []
     domain_map_rows: List[Dict[str, Any]] = []

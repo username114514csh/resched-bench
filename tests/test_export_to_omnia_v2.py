@@ -58,6 +58,29 @@ def test_public_export_rejects_embedded_labels_before_writing(omnia, tmp_path, l
     assert not (out / "omnia_v2_tasks.jsonl").exists()
 
 
+def test_public_ids_shuffle_before_assignment(omnia, tmp_path, monkeypatch):
+    source = ROOT / "tasks_v03"
+    assigned = {}
+    build = omnia._build_task_record
+
+    def capture(path, gid, *args, **kwargs):
+        assigned[path.name] = gid
+        return build(path, gid, *args, **kwargs)
+
+    monkeypatch.setattr(omnia, "_build_task_record", capture)
+    omnia.export_omnia_v2(source, tmp_path / "first", public_only=True)
+    first = assigned.copy()
+    assigned.clear()
+    omnia.export_omnia_v2(source, tmp_path / "second", public_only=True)
+    assert assigned == first
+    assert any(gid > min(v for k, v in assigned.items() if k.startswith(name.split("clean_")[0]))
+               for name, gid in assigned.items() if "clean_" in name)
+
+    assigned.clear()
+    omnia.export_omnia_v2(source, tmp_path / "private")
+    assert list(assigned) == sorted(assigned)
+
+
 def test_public_export_rejects_evaluator_trajectories(omnia, tmp_path):
     trajectory = ROOT / "demo_outputs" / "trajectory_pass.json"
     with pytest.raises(ValueError, match="trajector"):
