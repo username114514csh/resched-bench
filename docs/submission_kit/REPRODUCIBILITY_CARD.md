@@ -238,7 +238,7 @@ python3 training/eval_gain_report.py \
 
 ## 8. Phase 2 · Train-10 generation and held-out verification
 
-The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **5,384 primary graded episodes** (1,310 historical + 2,592 in Phase 5 + 1,482 in Phase 6B; 5,528 cumulative incl. 144 Phase 6A), including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
+The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **5,384 primary graded episodes** (1,310 historical + 2,592 in Phase 5 + 1,482 in Phase 6B; 5,528 cumulative incl. 144 Phase 6A). Phase 7's 624 `OOD-D` episodes are kept separate and bring the totals to **6,008 primary** and **6,152 cumulative**. The 5,384 count includes 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
 
 A small public-pack run exercises all four strategies in [explorer.py](../../resched_bench/explorer.py).
 
@@ -286,7 +286,7 @@ Point `BLIND_EVAL_ARCHIVE` at the external archive containing `graded_summary.js
 python scripts/compile_master_leaderboard.py --scratch-dir "$BLIND_EVAL_ARCHIVE"
 ```
 
-Expect **1,310** unique historical `(source_track, agent_id, task_id)` tuples, **2,592** Phase 5 episodes, and **1,482** Phase 6B episodes, for a grand total of **5,384** (**5,528** cumulative incl. 144 Phase 6A replication episodes). Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
+Expect **1,310** unique historical `(source_track, agent_id, task_id)` tuples, **2,592** Phase 5 episodes, and **1,482** Phase 6B episodes, for a grand total of **5,384** (**5,528** cumulative incl. 144 Phase 6A replication episodes). This script does not count the 624 Phase 7 episodes. Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
 
 Use `rankings[0]` for Unseen-15 and group `per_task` by the [split manifest](../../training/unified_18factory_split_manifest.json) for Val-4 and Test-11. Match `eval_config.adapter_sha256` to each checkpoint. Both Qwen2.5 winners have distinct hashes and used 28 (`top1`) and 39 (`nondom`) pairs. All winners had zero failures, frozen violations and clean false alarms.
 
@@ -343,6 +343,35 @@ Llama SFT and DPO both passed `84/114` (`4W/4L`, `p=1.0`). The mean gap fell `49
 Lockbox tasks and manifests are held outside the repository. The published JSONs therefore support recomputing the statistics. Regrading the schedules requires the sealed panels.
 
 Apply each frozen DPO adapter to its merged SFT model (Base → merge SFT → merge DPO). An initial Phase 5 batch (logged as `d0` in Amendment 1) skipped the SFT merge on frozen stacked adapters (including the primary H1 arm) and was rerun as a disclosed protocol deviation after partial scores appeared during the one-hour health check.
+
+### Phase 7 · Verify `OOD-D Hard-Feedback` (`48` tasks, `12` new factories)
+
+[Phase 7](../../training/npu_results/phase7/README_PHASE7.md) follows [`preregistration_phase7.md`](preregistration_phase7.md) (`5268e71`, pushed before any model was evaluated on `OOD-D`). 13 arms × 48 tasks = **624 episodes** (576 Ascend A3 + 48 CPU), reported outside the 5,384-episode master leaderboard. With Phase 7, the repository covers 306 sealed tasks and 89 distinct factories.
+
+Check the [SHA-256 manifest](../../training/npu_results/phase7/phase7_sha256_manifest.json). It covers 27 files (13 runs, 13 paired reports, 1 summary). With the manifest and `README_PHASE7.md`, the directory contains **29 files**.
+
+```bash
+python -c "import hashlib,json,pathlib; r=pathlib.Path('training/npu_results/phase7'); m=json.loads((r/'phase7_sha256_manifest.json').read_text()); assert all(hashlib.sha256((r/k).read_bytes()).hexdigest()==v for k,v in m.items()); print(len(m),'files match')"
+```
+
+Recompute the primary H1 test. The same command and seed reproduce all 13 contrasts.
+
+```bash
+python scripts/phase5_stats.py compare \
+  --baseline training/npu_results/phase7/ood_d/blind_v4.json \
+  --candidate training/npu_results/phase7/ood_d/qwen25_7b_dpo.json \
+  --seed 2027
+```
+
+| H1: DPO vs `blind_v4` | PASS/48 | ΔPASS [95% CI] | Factory W/L, sign p | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Qwen2.5-7B (primary) | 12 → 48 | +75.00 pp [+75.00, +75.00] | 12/0, 0.000488281 | **Supported** |
+| Qwen3-8B (replication) | 12 → 48 | +75.00 pp [+75.00, +75.00] | 12/0, 0.000488281 | **Supported** |
+| Llama-3.1-8B (replication) | 12 → 0 | −25.00 pp [−25.00, −25.00] | 0/12, 0.000488281 | **Failed** |
+
+The factory sign test decides H1. McNemar values are descriptive, and families are never pooled. Llama DPO made no check or solve call, while Llama SFT passed 48/48. The shuffled-feedback control (48 → 0 for both Qwen families) has the preregistered bound `shuffled <= 48 - real`, so its drop is not independent causal evidence. Zero-width intervals mean every factory changed by the same amount and should not be read as high precision across only 12 factories.
+
+`python scripts/build_ood_d_hard_feedback.py --audit` checks that the candidate factories are disjoint from the 77 earlier ones. The sealed task manifest stays outside the repository, so regrading schedules is not possible from the published files.
 
 ## 11. Validate This Submission Kit
 

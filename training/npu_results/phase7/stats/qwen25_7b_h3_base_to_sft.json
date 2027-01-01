@@ -1,0 +1,71 @@
+{
+  "n": 48,
+  "pass_a": 4,
+  "pass_b": 48,
+  "pass_rate_a": 0.08333333333333333,
+  "pass_rate_b": 1.0,
+  "b_wins_only": 44,
+  "c_losses_only": 0,
+  "mcnemar_p": 1.1368683772161603e-13,
+  "per_factory": {
+    "swv06": {
+      "delta_pass_count": 3
+    },
+    "swv07": {
+      "delta_pass_count": 4
+    },
+    "swv08": {
+      "delta_pass_count": 4
+    },
+    "swv09": {
+      "delta_pass_count": 3
+    },
+    "swv10": {
+      "delta_pass_count": 3
+    },
+    "swv11": {
+      "delta_pass_count": 4
+    },
+    "swv12": {
+      "delta_pass_count": 4
+    },
+    "swv13": {
+      "delta_pass_count": 4
+    },
+    "swv14": {
+      "delta_pass_count": 4
+    },
+    "swv15": {
+      "delta_pass_count": 4
+    },
+    "swv16": {
+      "delta_pass_count": 3
+    },
+    "swv17": {
+      "delta_pass_count": 4
+    }
+  },
+  "b_fac": 12,
+  "c_fac": 0,
+  "factory_sign_p": 0.00048828125,
+  "delta_pass_rate": 0.9166666666666666,
+  "avg_score_a": 0.08333333333333333,
+  "avg_score_b": 1.0,
+  "delta_score": 0.9166666666666666,
+  "bootstrap": {
+    "n_factories": 12,
+    "n_boot": 10000,
+    "seed": 2027,
+    "delta_pass_rate_ci95": [
+      0.8541666666666666,
+      0.9791666666666666
+    ],
+    "delta_avg_score_ci95": [
+      0.8541666666666666,
+      0.9791666666666666
+    ]
+  },
+  "baseline": "qwen25_7b_base",
+  "candidate": "qwen25_7b_sft",
+  "factory_sign_p_check": 0.00048828125
+}

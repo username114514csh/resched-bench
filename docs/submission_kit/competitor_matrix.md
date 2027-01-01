@@ -1,6 +1,6 @@
 # ModelScope AIHT 2027 Track 8.1 — Objective Competitor Differentiation Matrix
 
-> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) covers **5,384 primary graded episodes** (1,310 historical = 603 + 197 + 165 + 90 + 240 + 15, plus 2,592 in Phase 5 and **1,482 in Phase 6B**; **5,528 cumulative** incl. 144 Phase 6A reproduction). Peer entries reflect public project descriptions observed on 2026-12-24. `Unverified publicly` indicates missing evidence.
+> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) covers **5,384 primary graded episodes** (1,310 historical = 603 + 197 + 165 + 90 + 240 + 15, plus 2,592 in Phase 5 and **1,482 in Phase 6B**; **5,528 cumulative** incl. 144 Phase 6A reproduction). Phase 7 adds **624 separate `OOD-D` episodes**, for **6,008 primary** / **6,152 cumulative**, **306 sealed tasks** and **89 distinct factories**. Peer entries reflect public project descriptions observed on 2026-12-24. `Unverified publicly` indicates missing evidence.
 
 ## ReschedBench results on held-out factories
 
@@ -26,6 +26,14 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 - **All three families have paired seed-42 SFT/DPO runs on A, B and C.** On C, Llama-3.1-8B tied at `84 → 84/114` (`4W/4L`, `p=1.0`, zero FAILs). Llama DPO recorded `19W/2L` against Qwen2.5-7B v8 DPO (`p=0.000221`) and `4W/3L` against Qwen3-8B DPO (`p=1.0`). These cross-family comparisons are descriptive.
 - **Seed spread on OOD-A (descriptive only).** Llama PASS went from 85.19% ± 10.24 to 90.74% ± 1.60 (`s42` mixed-source 9/13 pairs, 6.4× smaller SD); Qwen2.5 SD widened (6.05 → 6.85) and Qwen3 mean slipped (82.41% → 81.94%).
 
+### Phase 7 · Preregistered hidden-feedback lockbox (`OOD-D Hard-Feedback`)
+
+[Phase 7](../../training/npu_results/phase7/README_PHASE7.md) (13 arms, `624` eps, reported outside the master leaderboard) tests whether agents can use tool feedback that the workspace does not reveal. It has `48` tasks from `12` more factories, with four hidden worlds each. A policy without feedback is capped at 25%.
+
+- **H1, trained DPO agent vs no-feedback `blind_v4` (12/48).** Supported for Qwen2.5-7B (primary) and Qwen3-8B (replication), both `48/48` (`+75.00 pp`, 12/0 factories, `p=0.000488`).
+- **The Llama-3.1-8B replication failed.** DPO fell to `0/48` with no check or solve call, although SFT passed `48/48` (Base `1/48`).
+- **Base → SFT → DPO (descriptive).** Qwen2.5 `4 → 48 → 48`, Qwen3 `22 → 47 → 48`, Llama `1 → 48 → 0`.
+
 ## Side-by-Side Comparison
 
 | Dimension | **`ReschedBench` (Ours)** | `KireasLab` (Public Track 8.1 Peer) | `ReproLab` (Public Peer) | `sciflow-workspace` (Public Peer) | `taskforge-bench` (Public Peer) |
@@ -38,6 +46,7 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 | **Phase 1 Fine-Tuning Corpus, Ascend A3 + CUDA Parity & RL Readiness (SFT + DPO + GRPO)** | **Verified on real Ascend A3 + NVIDIA A10 CUDA (`225` distinct Unseen-15 episodes = `180` NPU across `6` tracks + `45` CUDA parity)**: leak-free `10/2/6` factory split (`val=0/test=0`, `leakage_check_passed=True`) corpora `real_npu_data_{v2,v3,v4}/` (`v4`: `242` `PASS` SFT w/ `30.58%` self-correction & `6` canonical assistant-flow templates + `412` `PASS_vs_FAIL` DPO, `1,066/1,066` replay `PASS`). `Qwen2.5-7B`: `Base 1/15 (0.1581)` → `v2 DPO 12/15 (0.7912)` → `v3 13/15 (0.9748)` → **`v4 SFT/DPO 15/15 (0.9921, gap 0.52%, p=0.0001; Test-11 11/11 0.9899, p=0.0020)`**; **NVIDIA A10 CUDA parity** (`max_steps=12`, zero `torch_npu`): `Base 0/15 (0.0500)` → **`SFT/DPO 15/15 (0.9921, p<0.0001; 0/15 diffs & 0.0000 drift vs A3)`**; `Qwen2.5-3B`: `Base 0/15` → `v3 13/15` → **`v4 SFT 15/15 (0.9921, p<0.0001; Test-11 11/11 0.9899, p=0.0010)`**; `v4` `mk03=3063`, matching zero-LLM **Direct Teacher Template `v4`** (`15/15, 0.9921, gap 0.52%`); `Qwen3-8B` incomplete diagnostic (`Base 0/15`, `SFT 0/2` early-halted). Exports for `ms-swift`/`LLaMA-Factory`/`TRL` + `verl_env/` GRPO. | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` |
 | **Phase 2 generalization** | [197 A3 episodes](../../training/npu_results/v5_phase2/README_PHASE2.md) (13 × 15 + 2). The open-source [explorer](../../resched_bench/explorer.py) (`resched-bench explore`) generated four strategies on Train-10. Diverse-Code SFT lifted Qwen2.5-7B-Instruct, Qwen3-8B and Meta Llama-3.1-8B-Instruct from 0/15 to 4/15 each (means 0.6249, 0.5023 and 0.5878). | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` |
 | **Phase 5 & 6B preregistration and blind testing** | [Phase 5](../../training/npu_results/phase5/README_PHASE5.md) (`2,592` eps) + [Phase 6B](../../training/npu_results/phase6b/README_PHASE6B.md) (13/13 arms complete, `1,482` eps) across three sealed lockboxes (`258` tasks, `59` new factories, `77` distinct factories total), with external SHA-256 manifests, `0/144` cross-node reproduction, and published negative results. | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` |
+| **Phase 7 hidden-feedback lockbox** | [Phase 7](../../training/npu_results/phase7/README_PHASE7.md) (13 arms, `624` eps, `48` tasks, `12` more factories). Qwen2.5-7B and Qwen3-8B DPO passed `48/48` vs `12/48` for `blind_v4`. Llama DPO collapsed to `0/48`. | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` | `Unverified publicly` |
 
 ---
 
@@ -59,6 +68,9 @@ The following comparisons use different training data and evaluation budgets.
    - The zero-LLM `v4` teacher script scored `69/72` (`OOD-A`), `72/72` (`OOD-B`), and `108/114` (`OOD-C`, `249/258` total). `Qwen2.5-7B v4` SFT and DPO matched the teacher on all 186 tasks across A and C (177/186 PASS each). Neither v4 model ran on B.
    - `Qwen2.5-14B` reached `55/72` on `OOD-B` (reused 7B settings) and, even after internal `Holdout-2` calibration (`c1`: `lr=4e-5, ep=2, r=32`, `5/8` PASS; `c2` stopped early without full record — disclosed deviation), collapsed to `33 → 32/114` on `OOD-C` (`71/72` SFT FAILs = deliverable/JSON errors).
    - `OOD-C` rejected `48/162` (`29.6%`) harder candidates at the 60s CP-SAT proof cap (`46/48` in rush/breakdown/cascade). Closed-loop refinement missed its CPU gate twice (`60/60`, `53 vs 51/59`) and was canceled.
+7. **Phase 7 limits.** H1 credits the trained agent with feedback and a CP-SAT tool. It does not credit DPO, because Qwen2.5 SFT already passed `48/48` and DPO added one task for Qwen3 (`p=1.0`).
+   - `blind_v4` is capped at 25% by design. The shuffled-feedback drop (`48 → 0`) was also guaranteed by the design, so it is not independent causal evidence.
+   - The cause of the Llama DPO collapse has not been isolated. The panel has 12 factories from one source family, one training seed and several scores at the ceiling.
 
 ## Key References
 
@@ -66,6 +78,8 @@ The following comparisons use different training data and evaluation budgets.
 - [README_PHASE5.md](../../training/npu_results/phase5/README_PHASE5.md)
 - [preregistration_phase5.md](preregistration_phase5.md)
 - [preregistration_phase5_amendment1.md](preregistration_phase5_amendment1.md)
+- [README_PHASE7.md](../../training/npu_results/phase7/README_PHASE7.md)
+- [preregistration_phase7.md](preregistration_phase7.md)
 - [unified_18factory_split_manifest.json](../../training/unified_18factory_split_manifest.json)
 - [real_npu_data_v4/dataset_stats.json](../../training/real_npu_data_v4/dataset_stats.json)
 - [v4/gain_report_unseen15.md](../../training/npu_results/v4/gain_report_unseen15.md)

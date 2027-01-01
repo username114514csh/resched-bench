@@ -75,6 +75,8 @@ Each task pairs an unmodified public Job-Shop (OR-Library JSP) or Flexible Job-S
 - **Clean-room audited & hardened**: `0` hard public/private leaks, `31 / 31` deterministic reset matches, unified 18-factory strict source-factory group split (`10` train / `2` val / `6` test; `leakage_check_passed=True`), continuous monotonic P0-4 scoring, strict P0-5 `change_log.json` validation, and held-out redaction in both static and Gradio Studio.
 
 > The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **5,384 primary graded episodes** (**5,528 cumulative** incl. 144 separate [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md) reproduction episodes). The 1,310 historical episodes use 36 tasks from the 43-task benchmark, 2,592 Phase 5 episodes use two sealed 72-task panels, and **1,482 Phase 6B episodes** use the sealed 114-task `OOD-C` panel (27 new factories, **77 distinct factories total**). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). Phases 3, 4 and 4b added 165, 90 and 240 episodes respectively, followed by 15 in v9. The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
+>
+> [Phase 7](../../training/npu_results/phase7/README_PHASE7.md) adds **624 `OOD-D` episodes outside the master leaderboard**, on 48 sealed tasks from 12 more factories. Combined totals are **6,008 primary** and **6,152 cumulative** episodes, **306 sealed tasks** and **89 distinct factories**.
 
 ---
 
@@ -285,6 +287,20 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 - **Aligned seed-42 SFT and DPO runs across A/B/C.** Qwen2.5-7B, Qwen3-8B and Llama-3.1-8B all cover the three panels. Llama passed `67 → 66/72` on A, `62 → 64/72` on B and `84 → 84/114` on C (`4W/4L`, `p=1.0`, zero FAILs). The same `yn2` rush task produced both C gap maxima (1779.66%).
 - **Seed spread on OOD-A (descriptive only).** Llama went from 85.19% ± 10.24 to 90.74% ± 1.60 (`s42` mixed-source 9/13 pairs); Qwen2.5 SD widened (6.05 → 6.85) and Qwen3 mean slipped (82.41% → 81.94%).
 - **Strong template baseline & `14B` collapse.** Qwen2.5-7B `v4` SFT and DPO matched `direct_v4_teacher` on all 186 tasks evaluated together (`OOD-A` `69/72`, `OOD-C` `108/114`, `177/186` PASS each). The teacher passed `249/258` across A+B+C. Recalibrated `14B c1` fell to `33 → 32/114` (`71/72` SFT FAILs = deliverable/JSON errors; `48/162 = 29.6%` `OOD-C` candidates excluded at 60s proof cap).
+
+### Phase 7 · Sealed hidden-feedback panel (`OOD-D Hard-Feedback`)
+
+[Phase 7](../../training/npu_results/phase7/README_PHASE7.md) ran 13 arms for **624 episodes** (576 Ascend A3 + 48 CPU) under its own [preregistration](preregistration_phase7.md) (`5268e71`). They are not part of the 5,384 in the master leaderboard.
+
+| Panel | Tasks | Factories | Hidden worlds per factory | Episodes | Manifest SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| OOD-D | 48 | 12 (`swv06–swv17`) | 4 | 624 | `c7d4cdf76e2c467c095a2d488c084aae3d8c20c9123f185dba05aad42c931552` |
+
+- **Construction.** Routings and durations come from JSPLIB. Due dates and the two possible material delays per factory are synthetic. The four worlds share one visible workspace, and CP-SAT proved that no schedule passes in two of them, which caps any no-feedback policy at 25%. The [source digests](../../data/phase7_source_sha256.json) have no overlap with the 77 earlier factories.
+- **Training data.** Train-10 v2 has 200 SFT rows and 50 DPO pairs from the ten training factories (`val=test=ood=0`). File digests are in the [Phase 7 report](../../training/npu_results/phase7/README_PHASE7.md#design).
+- **H1, trained DPO agent vs no-feedback `blind_v4` (12/48).** Supported for Qwen2.5-7B (primary) and Qwen3-8B, both `48/48` (`+75.00 pp`, 12/0 factories, `p=0.000488`). **Failed for Llama-3.1-8B**, whose DPO model passed `0/48` with no check or solve call, while its SFT model passed `48/48`. The cause has not been isolated.
+- **Base → SFT → DPO.** Qwen2.5 `4 → 48 → 48`, Qwen3 `22 → 47 → 48`, Llama `1 → 48 → 0`. H1 is not evidence for DPO itself.
+- **Limits.** The shuffled-feedback drop (`48 → 0` for both Qwen families) was guaranteed by the design and is not independent causal evidence. The panel has 12 factories from one source family, one training seed and several scores at the ceiling. Published files omit world labels, objective values and raw replies.
 
 ## Provenance & SHA-256 Summary
 

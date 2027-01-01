@@ -1,0 +1,447 @@
+{
+  "arm": "blind_v4",
+  "manifest_sha256": "c7d4cdf76e2c467c095a2d488c084aae3d8c20c9123f185dba05aad42c931552",
+  "eval_config": {
+    "seed": 42,
+    "model": "blind_v4",
+    "family": "CP-SAT",
+    "device": "cpu",
+    "dtype": "int64",
+    "model_sha256": null,
+    "adapter_sha256": null
+  },
+  "per_task": [
+    {
+      "task_id": "ood_d_001",
+      "factory_id": "swv14",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_002",
+      "factory_id": "swv13",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_003",
+      "factory_id": "swv14",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_004",
+      "factory_id": "swv07",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_005",
+      "factory_id": "swv12",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_006",
+      "factory_id": "swv07",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_007",
+      "factory_id": "swv09",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_008",
+      "factory_id": "swv15",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_009",
+      "factory_id": "swv15",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_010",
+      "factory_id": "swv17",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_011",
+      "factory_id": "swv12",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_012",
+      "factory_id": "swv11",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_013",
+      "factory_id": "swv14",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_014",
+      "factory_id": "swv07",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_015",
+      "factory_id": "swv10",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_016",
+      "factory_id": "swv06",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_017",
+      "factory_id": "swv07",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_018",
+      "factory_id": "swv11",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_019",
+      "factory_id": "swv08",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_020",
+      "factory_id": "swv06",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_021",
+      "factory_id": "swv12",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_022",
+      "factory_id": "swv13",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_023",
+      "factory_id": "swv15",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_024",
+      "factory_id": "swv17",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_025",
+      "factory_id": "swv17",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_026",
+      "factory_id": "swv13",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_027",
+      "factory_id": "swv16",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_028",
+      "factory_id": "swv10",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_029",
+      "factory_id": "swv13",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_030",
+      "factory_id": "swv08",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_031",
+      "factory_id": "swv17",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_032",
+      "factory_id": "swv10",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_033",
+      "factory_id": "swv14",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_034",
+      "factory_id": "swv15",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_035",
+      "factory_id": "swv10",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_036",
+      "factory_id": "swv09",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_037",
+      "factory_id": "swv11",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_038",
+      "factory_id": "swv08",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_039",
+      "factory_id": "swv16",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_040",
+      "factory_id": "swv09",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_041",
+      "factory_id": "swv08",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_042",
+      "factory_id": "swv11",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_043",
+      "factory_id": "swv06",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_044",
+      "factory_id": "swv09",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_045",
+      "factory_id": "swv12",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_046",
+      "factory_id": "swv16",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_047",
+      "factory_id": "swv16",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    },
+    {
+      "task_id": "ood_d_048",
+      "factory_id": "swv06",
+      "verdict": "FAIL",
+      "score": 0,
+      "checks": 0,
+      "solves": 1,
+      "frozen_prefix_violated": false
+    }
+  ]
+}

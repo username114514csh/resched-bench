@@ -7,8 +7,8 @@ Can an agent spot when a factory schedule needs repair and leave it alone when i
 | Scope | Coverage |
 | --- | --- |
 | **43 public tasks** | 7 in `tasks/`, 24 in `tasks_v03/` and 12 in `expert_pack/tasks_hard/` across 18 SHA-256-verified OR-Library JSP and Brandimarte FJSP factories |
-| **258 sealed evaluation tasks** | OOD-A (72), OOD-B (72) and OOD-C (114) cover **59 new factories**, bringing the total to **77 distinct factories** |
-| **5,384 primary graded episodes** | **5,528 cumulative episodes** include 144 separate cross-node reproductions |
+| **306 sealed evaluation tasks** | Phases 5 and 6B: 258 sealed tasks in OOD-A (72), OOD-B (72) and OOD-C (114) from **59 new factories**, for 77 distinct factories. Phase 7: 48 `OOD-D` tasks from 12 more, for **89 distinct factories** |
+| **6,008 primary graded episodes** | 5,384 primary in the master leaderboard (5,528 cumulative with 144 cross-node reproductions) + **624 in Phase 7 `OOD-D`**, reported separately. **6,152 cumulative** in total |
 
 ## Quickstart
 
@@ -21,15 +21,33 @@ python -m pip install -e ".[dev]"
 python scripts/run_demo.py
 ```
 
-## Three findings from the sealed evaluations
+## Four findings from the sealed evaluations
 
-1. **H1 remains unconfirmed.** On-policy DPO increased Qwen2.5-7B PASS counts from 60 to 66 of 72 on OOD-A (p=0.1094) and from 65 to 67 of 114 on OOD-C (p=0.6875). Neither difference reached statistical significance.
+1. **The Phase 5/6B H1 remains unconfirmed.** On-policy DPO increased Qwen2.5-7B PASS counts from 60 to 66 of 72 on OOD-A (p=0.1094) and from 65 to 67 of 114 on OOD-C (p=0.6875). Neither difference reached statistical significance.
 2. **The v4 template set a ceiling of 108/114 on OOD-C.** SFT and DPO matched the direct teacher on every task. This measures how faithfully the models executed the teacher's workflow.
 3. **Qwen2.5-14B suffered format collapse.** On OOD-C, 71 of 72 `c1` SFT failures involved missing or invalid deliverables (43) or malformed JSON (28). The [agent runner](resched_bench/agent_runner.py) now returns bounded sandbox tracebacks and schema issues for retries. The reported runs predate this fix, so its effect on PASS rates is unknown.
+4. **Two of three DPO models used hidden feedback on OOD-D, and one collapsed.** In the preregistered [Phase 7](training/npu_results/phase7/README_PHASE7.md) test, Qwen2.5-7B (primary) and Qwen3-8B (replication) each passed 48/48, against 12/48 for the no-feedback solver `blind_v4` (p=0.000488 each). The Llama-3.1-8B replication failed: 0/48 after DPO, although its SFT model had passed 48/48. `blind_v4` is capped at 25% by design, and Qwen2.5 SFT already passed 48/48, so the gain is not evidence for DPO itself.
 
 ## Final Ascend A3 results
 
 The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **5,384 primary graded episodes** (**5,528 cumulative** including 144 separate [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) cross-node reproduction episodes). It includes 1,310 historical episodes, 2,592 in Phase 5, and **1,482 in [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md)** (1,254 Ascend A3 + 228 CPU). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
+
+Phase 7 adds **624 `OOD-D` episodes** (576 Ascend A3 + 48 CPU) outside the master leaderboard because the task interface and scoring differ. Together they make **6,008 primary** and **6,152 cumulative** episodes.
+
+### Phase 7 · Preregistered hidden-feedback lockbox (`OOD-D Hard-Feedback`)
+
+[Phase 7](training/npu_results/phase7/README_PHASE7.md) uses 12 new factories (`swv06–swv17`) × 4 hidden material-delay worlds = **48 tasks**. The four worlds look identical to the agent and no schedule passes in two of them, so a policy without feedback can pass at most 25%. The [preregistration](docs/submission_kit/preregistration_phase7.md) (`5268e71`) was pushed before any model was evaluated on `OOD-D`. All 13 arms had zero frozen-prefix violations.
+
+| Family (PASS/48) | Base → SFT → DPO | DPO, shuffled feedback | H1: DPO vs `blind_v4` (12/48) |
+| --- | ---: | ---: | --- |
+| Qwen2.5-7B (primary) | 4 → 48 → 48 | 0 | **Supported**: +75.00 pp, 12/0 factories, p=0.000488 |
+| Qwen3-8B (replication) | 22 → 47 → 48 | 0 | **Supported**: +75.00 pp, 12/0 factories, p=0.000488 |
+| Llama-3.1-8B (replication) | 1 → 48 → 0 | 0 | **Failed**: −25.00 pp, 0/12 factories, p=0.000488 |
+
+- **What H1 shows.** The two Qwen agents learned to query, pass the revealed release times to a CP-SAT tool and submit the repair. SFT → DPO added 0 tasks for Qwen2.5 and 1 for Qwen3 (p=1.0), so the gain is not evidence for DPO itself.
+- **Llama DPO collapse.** It failed at the first action in all 48 tasks, with no check or solve call. The cause has not been isolated.
+- **Shuffled feedback.** The 48 → 0 drop was guaranteed by the design once real-feedback PASS reached 48, as preregistered. It adds no independent causal evidence.
+- **Small sample.** There are 12 factories from one source family and one training seed. Scores at the ceiling cannot rank the trained models that reached it.
 
 ### Phase 5 & 6B · Preregistered lockbox evaluations (`OOD-A`, `OOD-B`, `OOD-C`)
 
