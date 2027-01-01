@@ -8,7 +8,7 @@ Can an agent spot when a factory schedule needs repair and leave it alone when i
 | --- | --- |
 | **43 public tasks** | 7 in `tasks/`, 24 in `tasks_v03/` and 12 in `expert_pack/tasks_hard/` across 18 SHA-256-verified OR-Library JSP and Brandimarte FJSP factories |
 | **306 sealed evaluation tasks** | Phases 5 and 6B: 258 sealed tasks in OOD-A (72), OOD-B (72) and OOD-C (114) from **59 new factories**, for 77 distinct factories. Phase 7: 48 `OOD-D` tasks from 12 more, for **89 distinct factories** |
-| **6,008 primary graded episodes** | 5,384 primary in the master leaderboard (5,528 cumulative with 144 cross-node reproductions) + **624 in Phase 7 `OOD-D`**, reported separately. **6,152 cumulative** in total |
+| **6,392 primary graded episodes** | 5,384 primary in the master leaderboard (5,528 cumulative with 144 cross-node reproductions) + **624 in Phase 7 `OOD-D`** (preregistered) + **384 in Phase 8** (post-hoc), both reported separately. **6,536 cumulative** in total |
 
 ## Quickstart
 
@@ -32,7 +32,7 @@ python scripts/run_demo.py
 
 The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **5,384 primary graded episodes** (**5,528 cumulative** including 144 separate [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) cross-node reproduction episodes). It includes 1,310 historical episodes, 2,592 in Phase 5, and **1,482 in [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md)** (1,254 Ascend A3 + 228 CPU). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
 
-Phase 7 adds **624 `OOD-D` episodes** (576 Ascend A3 + 48 CPU) outside the master leaderboard because the task interface and scoring differ. Together they make **6,008 primary** and **6,152 cumulative** episodes.
+Phase 7 adds **624 `OOD-D` episodes** (576 Ascend A3 + 48 CPU) outside the master leaderboard because the task interface and scoring differ. Together they make **6,008 primary** and **6,152 cumulative** episodes. Phase 8 adds **384 post-hoc episodes** on the same panel, for **6,392 primary** and **6,536 cumulative**.
 
 ### Phase 7 · Preregistered hidden-feedback lockbox (`OOD-D Hard-Feedback`)
 
@@ -48,6 +48,14 @@ Phase 7 adds **624 `OOD-D` episodes** (576 Ascend A3 + 48 CPU) outside the maste
 - **Llama DPO collapse.** It failed at the first action in all 48 tasks, with no check or solve call. The cause has not been isolated.
 - **Shuffled feedback.** The 48 → 0 drop was guaranteed by the design once real-feedback PASS reached 48, as preregistered. It adds no independent causal evidence.
 - **Small sample.** There are 12 factories from one source family and one training seed. Scores at the ceiling cannot rank the trained models that reached it.
+
+### Phase 8 · Post-hoc extensions on `OOD-D`
+
+[Phase 8](training/npu_results/phase8/README_PHASE8.md) ran 8 more arms (384 episodes) after the Phase 7 scores were known. It does not change the preregistered results above.
+
+- **Qwen2.5-14B, same recipe.** Base → SFT → DPO passed 0 → 48 → 48 of 48.
+- **Llama collapse, diagnosed on training factories.** After the Phase 7 DPO run, the model wrote the tool's `args` as a JSON array instead of an object, and the parser rejected it. Two gentler DPO runs (lr 5e-6, beta 0.2, 1 epoch) each passed 48/48. Three settings changed together, so the responsible one is unknown.
+- **Limits.** The panel was no longer blind, and the fixed Llama models only match their SFT model, task for task. All shuffled-feedback arms scored 0/48, as the design guarantees.
 
 ### Phase 5 & 6B · Preregistered lockbox evaluations (`OOD-A`, `OOD-B`, `OOD-C`)
 
@@ -156,6 +164,10 @@ resched-bench explore --help
 pytest tests/ analysis/ training/ eval_kit/ expert_pack/ verl_env/ -v
 python docs/submission_kit/validate_kit.py
 ```
+
+## AI tools and compute
+
+We fine-tuned Qwen2.5 (3B, 7B, 14B), Qwen3-8B and Llama-3.1-8B on Huawei Ascend NPUs, with a parity check on an NVIDIA A10. Google, OpenAI and Anthropic models were evaluated as benchmark agents, and Claude Code assisted with the documentation.
 
 ## Provenance
 

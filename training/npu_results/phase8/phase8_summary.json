@@ -1,0 +1,148 @@
+{
+  "phase": "phase8_ood_d_posthoc_extensions",
+  "manifest_sha256": "c7d4cdf76e2c467c095a2d488c084aae3d8c20c9123f185dba05aad42c931552",
+  "note": "Post-hoc extensions & diagnostic ablations; locked Phase 7 preregistered results remain untouched.",
+  "n_tasks": 48,
+  "n_factories": 12,
+  "total_episodes": 384,
+  "leaderboard": [
+    {
+      "arm": "qwen25_14b_base",
+      "n": 48,
+      "pass_count": 0,
+      "pass_rate": 0.0,
+      "frozen_viol": 0,
+      "avg_checks": 0.08,
+      "avg_solves": 0.08
+    },
+    {
+      "arm": "qwen25_14b_sft",
+      "n": 48,
+      "pass_count": 48,
+      "pass_rate": 1.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "qwen25_14b_dpo",
+      "n": 48,
+      "pass_count": 48,
+      "pass_rate": 1.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "qwen25_14b_shuffled",
+      "n": 48,
+      "pass_count": 0,
+      "pass_rate": 0.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "llama31_8b_dpo_fix_lr5e6_b02_ep1_st",
+      "n": 48,
+      "pass_count": 48,
+      "pass_rate": 1.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "llama31_8b_dpo_fix_lr5e6_b02_ep1_st_shuffled",
+      "n": 48,
+      "pass_count": 0,
+      "pass_rate": 0.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "llama31_8b_dpo_fix_lr5e6_b02_ep1_ft",
+      "n": 48,
+      "pass_count": 48,
+      "pass_rate": 1.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    },
+    {
+      "arm": "llama31_8b_dpo_fix_lr5e6_b02_ep1_ft_shuffled",
+      "n": 48,
+      "pass_count": 0,
+      "pass_rate": 0.0,
+      "frozen_viol": 0,
+      "avg_checks": 1.75,
+      "avg_solves": 1.0
+    }
+  ],
+  "contrasts": {
+    "qwen25_14b_blind_to_dpo": {
+      "pass_a": 12,
+      "pass_b": 48,
+      "delta_pp": 75.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "qwen25_14b_shuffled_to_dpo": {
+      "pass_a": 0,
+      "pass_b": 48,
+      "delta_pp": 100.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "qwen25_14b_base_to_sft": {
+      "pass_a": 0,
+      "pass_b": 48,
+      "delta_pp": 100.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "qwen25_14b_sft_to_dpo": {
+      "pass_a": 48,
+      "pass_b": 48,
+      "delta_pp": 0.0,
+      "b_fac": 0,
+      "c_fac": 0,
+      "factory_sign_p": 1.0
+    },
+    "llama31_8b_fix_st_blind_to_dpo": {
+      "pass_a": 12,
+      "pass_b": 48,
+      "delta_pp": 75.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "llama31_8b_fix_st_shuffled_to_dpo": {
+      "pass_a": 0,
+      "pass_b": 48,
+      "delta_pp": 100.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "llama31_8b_fix_ft_blind_to_dpo": {
+      "pass_a": 12,
+      "pass_b": 48,
+      "delta_pp": 75.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    },
+    "llama31_8b_fix_ft_shuffled_to_dpo": {
+      "pass_a": 0,
+      "pass_b": 48,
+      "delta_pp": 100.0,
+      "b_fac": 12,
+      "c_fac": 0,
+      "factory_sign_p": 0.00048828125
+    }
+  }
+}

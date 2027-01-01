@@ -1,0 +1,496 @@
+{
+  "arm": "llama31_8b_dpo_fix_lr5e6_b02_ep1_ft",
+  "post_hoc_extension": true,
+  "manifest_sha256": "c7d4cdf76e2c467c095a2d488c084aae3d8c20c9123f185dba05aad42c931552",
+  "eval_config": {
+    "seed": 42,
+    "model": "sft_merged",
+    "family": "llama",
+    "device": "npu:0",
+    "dtype": "bfloat16",
+    "model_sha256": "751c4dc05d4b9f20a34fe4b47cea1fec0fe6cb1018b69640f9e17748f316d0e0",
+    "adapter_sha256": "3ca9837260b966e4fd27e692c6d3756a59ef3b82754d10eec0332cbaf2fa31e6"
+  },
+  "per_task": [
+    {
+      "task_id": "ood_d_001",
+      "factory_id": "swv14",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "5bba4b97ab1a5b16363c297e3f5d4e9d56a227813a2c6827e1f0e5bf1ecb9eeb"
+    },
+    {
+      "task_id": "ood_d_002",
+      "factory_id": "swv13",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "5e4891fa8740ecbb8e9b9b288741bdb8e9c1bcd72091e04e7d6c17d43a528f72"
+    },
+    {
+      "task_id": "ood_d_003",
+      "factory_id": "swv14",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "3bbe76517e790f477b89ee98200c56f85e0e92e66d79fee4bb90f858bddfaeed"
+    },
+    {
+      "task_id": "ood_d_004",
+      "factory_id": "swv07",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "ee2fb6dbff6b5e846d15b41613bd3895a2e2b4953350bcc47fdf0f0ddd646f1c"
+    },
+    {
+      "task_id": "ood_d_005",
+      "factory_id": "swv12",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "8d5e8ac1acfb70520dd5649c25804083538ec98fd035dfc15cb45fd466fde7bd"
+    },
+    {
+      "task_id": "ood_d_006",
+      "factory_id": "swv07",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "e49bc32bc55324984516333be276c36b71eb1de12260c15d5380e259446453cc"
+    },
+    {
+      "task_id": "ood_d_007",
+      "factory_id": "swv09",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "a52ab251ee4a47124cd0924a2e9ac0cde54691d020aa3f2104ae452b66e60468"
+    },
+    {
+      "task_id": "ood_d_008",
+      "factory_id": "swv15",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "d11e168e93a4761d4f02a300c539578b809c34d7db43fdeff130d99c42148a22"
+    },
+    {
+      "task_id": "ood_d_009",
+      "factory_id": "swv15",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "1b49dd5ff243bcc23f71697119ab46aab8585adabf16d6ff0d8045474b1d56aa"
+    },
+    {
+      "task_id": "ood_d_010",
+      "factory_id": "swv17",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "5c7ee38913c6aaefe9632c2e94762528ab90077f3926a4ab6a2a78788ce9810c"
+    },
+    {
+      "task_id": "ood_d_011",
+      "factory_id": "swv12",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "18673ac671170231255277aeca00836d7e5c6a08226cb39cd73452b2bc119183"
+    },
+    {
+      "task_id": "ood_d_012",
+      "factory_id": "swv11",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "aebd149fc1cdc8b3f94c9b34a75504ef902ca49a0acc94ffbca98be56814dd3e"
+    },
+    {
+      "task_id": "ood_d_013",
+      "factory_id": "swv14",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "f2e7b5a3fecb1169589138aabf3372f236e47babdde246017b178492e66e5eee"
+    },
+    {
+      "task_id": "ood_d_014",
+      "factory_id": "swv07",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "46b24c2fedc6bb8246cf4c10e345a997ddcce680ee5aa537a65669735e0bba38"
+    },
+    {
+      "task_id": "ood_d_015",
+      "factory_id": "swv10",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "9110efc26d35c86f497360a23683ba2ef723910dd119ab099e633c42c82301cb"
+    },
+    {
+      "task_id": "ood_d_016",
+      "factory_id": "swv06",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "d13948ce411207892cfbdf3aeb756a76341659f303c5f40b7a64782605a0d79c"
+    },
+    {
+      "task_id": "ood_d_017",
+      "factory_id": "swv07",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "354ff729f381a5f51627dc2268d805744e23dc9f0e6fd3178f8a8bc8bf7c6300"
+    },
+    {
+      "task_id": "ood_d_018",
+      "factory_id": "swv11",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "4f3d9746301dfc214dcf212c573031499ebf3daf6b1b6aefab2043c4490f1e87"
+    },
+    {
+      "task_id": "ood_d_019",
+      "factory_id": "swv08",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "871f63692ac5fc8ccc67b126f3d06fcd0f87b48e84006c862c224b2b7ce9f53c"
+    },
+    {
+      "task_id": "ood_d_020",
+      "factory_id": "swv06",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "057f8d94606604f60f713a2a3608480fe5627eb47716902f69dd02b771adc853"
+    },
+    {
+      "task_id": "ood_d_021",
+      "factory_id": "swv12",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "65764cd8d3a3489976c1df78e4fb225a8355054643152725634d7182ba1530fb"
+    },
+    {
+      "task_id": "ood_d_022",
+      "factory_id": "swv13",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "2bcd5356edf970849ebec7966df2d801341412bbb0bc4c24f3bdbebc27e942d2"
+    },
+    {
+      "task_id": "ood_d_023",
+      "factory_id": "swv15",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "49edbd7f0d8ac9e345c21acb8fff210331c628017e6c979ec8964ea89fdefd85"
+    },
+    {
+      "task_id": "ood_d_024",
+      "factory_id": "swv17",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "57044d2d0cc4ad4976faa723dc00274c9ff669e79cb5d580f8caa8d74d118c20"
+    },
+    {
+      "task_id": "ood_d_025",
+      "factory_id": "swv17",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "e5c603cf529afaf8ce196fe2753104acb47cd854318436df3cb58f6557e9f41c"
+    },
+    {
+      "task_id": "ood_d_026",
+      "factory_id": "swv13",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "1b4482692dc7b88aa7e4e1e5ed971b706418edd73ae1d218746edf0653275c7b"
+    },
+    {
+      "task_id": "ood_d_027",
+      "factory_id": "swv16",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "53469d1b00389b8cce03b24f29579a378b05a15fa86fbb57c655985a0c7ff68b"
+    },
+    {
+      "task_id": "ood_d_028",
+      "factory_id": "swv10",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "a53af26f0ab1faef569ef089cc7747209e4ff5ddc37a0a7c31ffb8e262a53d76"
+    },
+    {
+      "task_id": "ood_d_029",
+      "factory_id": "swv13",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "6de2fbc2257f75e9d3170a032f57f50171969d2350f466f2239bab59a9128723"
+    },
+    {
+      "task_id": "ood_d_030",
+      "factory_id": "swv08",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "6ed09be0338824d7681d518373cf0e7d45b196d23fb39a14cb29e322e8ae10e2"
+    },
+    {
+      "task_id": "ood_d_031",
+      "factory_id": "swv17",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "6f343e6c8b556d9bd3865cf04b6247d29b19303396fad8a448ab1a24b02a4268"
+    },
+    {
+      "task_id": "ood_d_032",
+      "factory_id": "swv10",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "c0f2946178c0c8936b5901186ec1e1675bad4b4172e45518d1d863ffcbb6496d"
+    },
+    {
+      "task_id": "ood_d_033",
+      "factory_id": "swv14",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "9623ebdfcbcf3bb811f471b2b3e454e939d3f5409df6c7c73530f5a2660d9b12"
+    },
+    {
+      "task_id": "ood_d_034",
+      "factory_id": "swv15",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "8d2911c9052c7bbcc6ec5cf179d73e522b15e5cd6ad1044940e5247aa5449af5"
+    },
+    {
+      "task_id": "ood_d_035",
+      "factory_id": "swv10",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "0157cb6dfbf9ab9dcb27ddf8663aed5df135a2afa476cc5209bb6d657ce872cd"
+    },
+    {
+      "task_id": "ood_d_036",
+      "factory_id": "swv09",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "5a9c6b1e33477892b04dfeb953a7b7b2d97e5afddf99a043c848e2da737262cb"
+    },
+    {
+      "task_id": "ood_d_037",
+      "factory_id": "swv11",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "dfeed9f682d9829f11296c1f8edf6d5afa63971e1e696c0b072c7ebb676bca24"
+    },
+    {
+      "task_id": "ood_d_038",
+      "factory_id": "swv08",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "8bb0e1d680199101a34b36a41c652219f2b307d905988d304cf77b732060ce0d"
+    },
+    {
+      "task_id": "ood_d_039",
+      "factory_id": "swv16",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 1,
+      "solves": 0,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "658e2faad2dc02491d96f3dbefa4d5407f0202f565d52b0063dd73fe1f594fd9"
+    },
+    {
+      "task_id": "ood_d_040",
+      "factory_id": "swv09",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "b164d4dcb98290b6490455e82fbc4bdec95d97f9f5b997b6691c239b64504c43"
+    },
+    {
+      "task_id": "ood_d_041",
+      "factory_id": "swv08",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "999615c2d3e073c22d21c367626efd4ffbcb4454367420ee9c2b51ecf8345270"
+    },
+    {
+      "task_id": "ood_d_042",
+      "factory_id": "swv11",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "63056a34042d85faad1847c4688b7679c5ccbf234d718ff1fd9dce3b310bdcee"
+    },
+    {
+      "task_id": "ood_d_043",
+      "factory_id": "swv06",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "262ed771b9f3113a85156c701126ad9349062b926d44f1651cd464338a89f850"
+    },
+    {
+      "task_id": "ood_d_044",
+      "factory_id": "swv09",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "d3ffd5b7ce0e125a273afdabe63b5e3fdd71e141a7efe500df01feb87e2988ac"
+    },
+    {
+      "task_id": "ood_d_045",
+      "factory_id": "swv12",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "d8d5a060913634562160f572c81b416507662e8a943590598bd3af0c4a7698ed"
+    },
+    {
+      "task_id": "ood_d_046",
+      "factory_id": "swv16",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 2,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "f5c30aa30ac149a6dd15e8acc8872746b5e86b337bb451547e9a8b5baa0acf26"
+    },
+    {
+      "task_id": "ood_d_047",
+      "factory_id": "swv16",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "569ef90f22506cd7c24d3a6b9f00a84567f3e0fdb51bca3bee0a0e6388d385ca"
+    },
+    {
+      "task_id": "ood_d_048",
+      "factory_id": "swv06",
+      "verdict": "PASS",
+      "score": 1,
+      "checks": 2,
+      "solves": 1,
+      "frozen_prefix_violated": false,
+      "trace_sha256": "d73404d399685d14d8509ac63d1191d114979e3075ae037af37091abadefaeae"
+    }
+  ]
+}

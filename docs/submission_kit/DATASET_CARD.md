@@ -76,7 +76,7 @@ Each task pairs an unmodified public Job-Shop (OR-Library JSP) or Flexible Job-S
 
 > The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) records **5,384 primary graded episodes** (**5,528 cumulative** incl. 144 separate [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md) reproduction episodes). The 1,310 historical episodes use 36 tasks from the 43-task benchmark, 2,592 Phase 5 episodes use two sealed 72-task panels, and **1,482 Phase 6B episodes** use the sealed 114-task `OOD-C` panel (27 new factories, **77 distinct factories total**). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Phase 2 added 197 A3 episodes (13 × 15 + a two-task canary). Phases 3, 4 and 4b added 165, 90 and 240 episodes respectively, followed by 15 in v9. The trained v4 checkpoints had 0/15 task differences and 0.0000 score drift across A3 and A10.
 >
-> [Phase 7](../../training/npu_results/phase7/README_PHASE7.md) adds **624 `OOD-D` episodes outside the master leaderboard**, on 48 sealed tasks from 12 more factories. Combined totals are **6,008 primary** and **6,152 cumulative** episodes, **306 sealed tasks** and **89 distinct factories**.
+> [Phase 7](../../training/npu_results/phase7/README_PHASE7.md) adds **624 `OOD-D` episodes outside the master leaderboard**, on 48 sealed tasks from 12 more factories. Combined totals are **6,008 primary** and **6,152 cumulative** episodes, **306 sealed tasks** and **89 distinct factories**. [Phase 8](../../training/npu_results/phase8/README_PHASE8.md) adds **384 post-hoc episodes** on the same 48 tasks, for **6,392 primary** and **6,536 cumulative**.
 
 ---
 
@@ -301,6 +301,13 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 - **H1, trained DPO agent vs no-feedback `blind_v4` (12/48).** Supported for Qwen2.5-7B (primary) and Qwen3-8B, both `48/48` (`+75.00 pp`, 12/0 factories, `p=0.000488`). **Failed for Llama-3.1-8B**, whose DPO model passed `0/48` with no check or solve call, while its SFT model passed `48/48`. The cause has not been isolated.
 - **Base → SFT → DPO.** Qwen2.5 `4 → 48 → 48`, Qwen3 `22 → 47 → 48`, Llama `1 → 48 → 0`. H1 is not evidence for DPO itself.
 - **Limits.** The shuffled-feedback drop (`48 → 0` for both Qwen families) was guaranteed by the design and is not independent causal evidence. The panel has 12 factories from one source family, one training seed and several scores at the ceiling. Published files omit world labels, objective values and raw replies.
+
+### Phase 8 · Post-hoc extensions on `OOD-D`
+
+[Phase 8](../../training/npu_results/phase8/README_PHASE8.md) ran 8 arms for **384 episodes** on the same panel after the Phase 7 scores were known. It adds no tasks or factories, and the Phase 7 results stand.
+
+- **Qwen2.5-14B, same recipe.** Base → SFT → DPO `0 → 48 → 48`, shuffled feedback `0/48`.
+- **Llama-3.1-8B DPO fix.** A Train-10 probe traced the collapse to `args` written as a JSON array instead of an object. Two DPO reruns (`lr=5e-6`, `beta=0.2`, 1 epoch, single-turn or full-turn) each passed `48/48`, with shuffled feedback at `0/48`. They match the Llama SFT traces on all 48 tasks, so they show no gain from DPO.
 
 ## Provenance & SHA-256 Summary
 

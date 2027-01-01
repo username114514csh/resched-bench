@@ -1,6 +1,6 @@
 # ModelScope AIHT 2027 Track 8.1 — Objective Competitor Differentiation Matrix
 
-> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) covers **5,384 primary graded episodes** (1,310 historical = 603 + 197 + 165 + 90 + 240 + 15, plus 2,592 in Phase 5 and **1,482 in Phase 6B**; **5,528 cumulative** incl. 144 Phase 6A reproduction). Phase 7 adds **624 separate `OOD-D` episodes**, for **6,008 primary** / **6,152 cumulative**, **306 sealed tasks** and **89 distinct factories**. Peer entries reflect public project descriptions observed on 2026-12-24. `Unverified publicly` indicates missing evidence.
+> The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.md) covers **5,384 primary graded episodes** (1,310 historical = 603 + 197 + 165 + 90 + 240 + 15, plus 2,592 in Phase 5 and **1,482 in Phase 6B**; **5,528 cumulative** incl. 144 Phase 6A reproduction). Phase 7 adds **624 separate `OOD-D` episodes**, for **6,008 primary** / **6,152 cumulative**, **306 sealed tasks** and **89 distinct factories**. Phase 8 adds **384 post-hoc episodes** on the same panel, for **6,392 primary** / **6,536 cumulative**. Peer entries reflect public project descriptions observed on 2026-12-24. `Unverified publicly` indicates missing evidence.
 
 ## ReschedBench results on held-out factories
 
@@ -33,6 +33,10 @@ Against each matching v8_r32 SFT run, on-policy DPO added **+2 PASS** for Qwen2.
 - **H1, trained DPO agent vs no-feedback `blind_v4` (12/48).** Supported for Qwen2.5-7B (primary) and Qwen3-8B (replication), both `48/48` (`+75.00 pp`, 12/0 factories, `p=0.000488`).
 - **The Llama-3.1-8B replication failed.** DPO fell to `0/48` with no check or solve call, although SFT passed `48/48` (Base `1/48`).
 - **Base → SFT → DPO (descriptive).** Qwen2.5 `4 → 48 → 48`, Qwen3 `22 → 47 → 48`, Llama `1 → 48 → 0`.
+
+### Phase 8 · Post-hoc extensions on `OOD-D`
+
+[Phase 8](../../training/npu_results/phase8/README_PHASE8.md) (8 arms, `384` eps) was run after the Phase 7 scores were known and leaves them unchanged. Qwen2.5-14B went `0 → 48 → 48` with the same recipe. The Llama DPO collapse was traced to `args` written as a JSON array instead of an object, and two gentler DPO reruns each passed `48/48`. All shuffled-feedback arms scored `0/48`.
 
 ## Side-by-Side Comparison
 
@@ -71,6 +75,7 @@ The following comparisons use different training data and evaluation budgets.
 7. **Phase 7 limits.** H1 credits the trained agent with feedback and a CP-SAT tool. It does not credit DPO, because Qwen2.5 SFT already passed `48/48` and DPO added one task for Qwen3 (`p=1.0`).
    - `blind_v4` is capped at 25% by design. The shuffled-feedback drop (`48 → 0`) was also guaranteed by the design, so it is not independent causal evidence.
    - The cause of the Llama DPO collapse has not been isolated. The panel has 12 factories from one source family, one training seed and several scores at the ceiling.
+8. **Phase 8 limits.** These runs are post-hoc on a panel that was no longer blind. The Llama fixes match the SFT model's traces on all 48 tasks, so they repair DPO without improving on SFT. Learning rate, beta and epochs changed together, so the cause within the DPO settings remains unknown.
 
 ## Key References
 
@@ -80,6 +85,7 @@ The following comparisons use different training data and evaluation budgets.
 - [preregistration_phase5_amendment1.md](preregistration_phase5_amendment1.md)
 - [README_PHASE7.md](../../training/npu_results/phase7/README_PHASE7.md)
 - [preregistration_phase7.md](preregistration_phase7.md)
+- [README_PHASE8.md](../../training/npu_results/phase8/README_PHASE8.md)
 - [unified_18factory_split_manifest.json](../../training/unified_18factory_split_manifest.json)
 - [real_npu_data_v4/dataset_stats.json](../../training/real_npu_data_v4/dataset_stats.json)
 - [v4/gain_report_unseen15.md](../../training/npu_results/v4/gain_report_unseen15.md)
