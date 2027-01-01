@@ -1,8 +1,8 @@
 # ReschedBench Master Cross-Vendor Leaderboard
 
-> Generated (UTC): `2026-12-31T21:29:32Z` | Schema: `v1.3` | Compiler: pure Python stdlib
+> Generated (UTC): `2027-01-01T10:34:35Z` | Schema: `v1.3` | Compiler: pure Python stdlib
 > Covers all 4 evaluation axes: **(1) Classical Non-Cheating Baselines**, **(2) Code-Sandbox Agents (`v0.3` & `Hard v0.4`)**, **(3) Pure-LLM Zero-Code (`v0.3` & `Hard v0.4`, `allow_python=False`) + Overthinking Inversion Matrix**, and **(4) Real Ascend A3 Fine-Tuning (v2–v9)** **+ Sealed OOD Lockboxes (`OOD-A`, `OOD-B`, `OOD-C`)**.
-> **5,042 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU + 1,140 Phase 6B).
+> **5,384 graded episodes** (1,310 historical + 2,592 Phase 5: 2,304 Ascend A3 + 288 CPU + 1,482 Phase 6B).
 > Historical breakdown (1310 distinct episodes) = Phase 1 **603** (378 cross-vendor + 180 Ascend A3 + 45 NVIDIA A10) + Phase 2 **197** + Phase 3 **165** + Phase 4 **90** + Phase 4b **240** + v9 **15**.
 > Phase 1 counts 12 distinct Ascend A3 runs. The 7B Base run appears in `v2`, `v3` and `v4`, and the 3B Base run appears in `qwen3b` and `qwen3b_v4`. Counting each Base run once excludes 45 repeated episode references (30 + 15).
 
@@ -493,15 +493,18 @@ Full leaderboard, paired tests, outlier sensitivity, and protocol deviations: [`
 
 | Arm | PASS/114 | % | avg_score | mean_gap | median_gap | frozen_viol | clean_fa |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7B v4 SFT | 108/114 | 94.74% | 0.9784 | — | — | 0 | 0 |
-| Direct v4 teacher | 108/114 | 94.74% | 0.9784 | — | — | 0 | 0 |
-| Direct ILS | 85/114 | 74.56% | 0.8903 | — | — | 0 | 0 |
-| Qwen3 8B DPO | 83/114 | 72.81% | 0.8454 | — | — | 0 | 0 |
-| Qwen3 8B SFT | 78/114 | 68.42% | 0.8106 | — | — | 0 | 0 |
-| 7B v8 DPO | 67/114 | 58.77% | 0.8036 | — | — | 0 | 0 |
-| 7B N39 ST | 65/114 | 57.02% | 0.7809 | — | — | 0 | 0 |
-| 7B v8 SFT | 65/114 | 57.02% | 0.7700 | — | — | 0 | 0 |
-| 14B c1 SFT | 33/114 | 28.95% | 0.3396 | — | — | 0 | 0 |
-| 14B c1 DPO | 32/114 | 28.07% | 0.3225 | — | — | 0 | 0 |
+| 7B v4 DPO | 108/114 | 94.74% | 0.9784 | 3.04% | 0.00% | 0 | 0 |
+| 7B v4 SFT | 108/114 | 94.74% | 0.9784 | 3.04% | 0.00% | 0 | 0 |
+| Direct v4 teacher | 108/114 | 94.74% | 0.9784 | 3.04% | 0.00% | 0 | 0 |
+| Direct ILS | 85/114 | 74.56% | 0.8903 | 29.18% | 0.00% | 0 | 0 |
+| Llama 3.1 8B SFT | 84/114 | 73.68% | 0.8858 | 49.23% | 0.00% | 0 | 0 |
+| Llama 3.1 8B DPO | 84/114 | 73.68% | 0.8844 | 43.43% | 0.00% | 0 | 0 |
+| Qwen3 8B DPO | 83/114 | 72.81% | 0.8454 | 27.58% | 0.00% | 0 | 0 |
+| Qwen3 8B SFT | 78/114 | 68.42% | 0.8106 | 28.03% | 0.00% | 0 | 0 |
+| 7B v8 DPO | 67/114 | 58.77% | 0.8036 | 47.12% | 0.05% | 0 | 0 |
+| 7B N39 ST | 65/114 | 57.02% | 0.7809 | 57.68% | 0.10% | 0 | 0 |
+| 7B v8 SFT | 65/114 | 57.02% | 0.7700 | 59.42% | 0.16% | 0 | 0 |
+| 14B c1 SFT | 33/114 | 28.95% | 0.3396 | 22.52% | 0.00% | 0 | 0 |
+| 14B c1 DPO | 32/114 | 28.07% | 0.3225 | 25.02% | 0.00% | 0 | 0 |
 
-**Grand total · 5,042 episodes** (1,310 historical + 2,592 Phase 5 + 1,140 Phase 6B).
+**Grand total · 5,384 episodes** (1,310 historical + 2,592 Phase 5 + 1,482 Phase 6B).

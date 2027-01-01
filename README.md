@@ -6,22 +6,33 @@ ReschedBench turns traceable public Job-Shop (OR-Library JSP) and Flexible Job-S
 
 ## Final Ascend A3 results
 
-The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **5,042 graded episodes** (**5,186 cumulative** including 144 separate [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) cross-node reproduction episodes): 1,310 historical, 2,592 in Phase 5, and **1,140 in [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md)** (912 Ascend A3 + 228 CPU). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
+The [master leaderboard](demo_outputs/master_cross_vendor_leaderboard.md) counts **5,384 primary graded episodes** (**5,528 cumulative** including 144 separate [Phase 6A](training/npu_results/phase6a/README_PHASE6A.md) cross-node reproduction episodes). It includes 1,310 historical episodes, 2,592 in Phase 5, and **1,482 in [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md)** (1,254 Ascend A3 + 228 CPU). Phase 1 contributed 603 (378 cross-vendor, 180 Ascend A3, 45 NVIDIA A10). Later A3 evaluations added 197 in Phase 2, 165 in Phase 3, 90 in Phase 4, 240 in Phase 4b and 15 in v9. Phase 5 added 2,304 on Ascend A3 and 288 from CPU baselines.
 
 ### Phase 5 & 6B · Preregistered lockbox evaluations (`OOD-A`, `OOD-B`, `OOD-C`)
 
 [Phase 5](training/npu_results/phase5/README_PHASE5.md) and [Phase 6B](training/npu_results/phase6b/README_PHASE6B.md) evaluated frozen checkpoints and new training runs across three sealed panels (`OOD-A`: 72 tasks / 16 factories; `OOD-B`: 72 / 16; `OOD-C`: 114 / 27 — **258 tasks, 59 new factories, 77 unique factories total**). [Phase 5 preregistration](docs/submission_kit/preregistration_phase5.md), [Amendment 1](docs/submission_kit/preregistration_phase5_amendment1.md), [Phase 6A](docs/submission_kit/preregistration_phase6.md), and [Phase 6B preregistration](docs/submission_kit/preregistration_phase6b.md) were committed before the evaluations they cover.
+
+**OOD-C · 13/13 arms complete.** All three families now have paired `v8_nondom_r32` evaluations at seed 42 across A, B and C. Each cell shows SFT → DPO PASS counts. [All 16 OOD-C contrasts](training/npu_results/phase6b/README_PHASE6B.md#all-16-paired-contrasts) include paired tests and 95% confidence intervals.
+
+| Family | OOD-A (72) | OOD-B (72) | OOD-C (114) |
+| --- | ---: | ---: | ---: |
+| Qwen2.5-7B | 60 → 66 | 54 → 62 | 65 → 67 |
+| Qwen3-8B | 62 → 62 | 63 → 64 | 78 → 83 |
+| Llama-3.1-8B | 67 → 66 | 62 → 64 | 84 → 84 |
 
 | Question | Result | Reading |
 | --- | --- | --- |
 | **Primary H1 (`OOD-A`).** Qwen2.5-7B on-policy DPO vs SFT | 60 → 66/72, p=0.1094 | **Not confirmed** |
 | **Primary H1 (`OOD-C`).** Qwen2.5-7B on-policy DPO vs SFT | 65 → 67/114, p=0.6875 | **Not confirmed** (`ΔScore=+0.0336`, CI `[+0.0119, +0.0599]`; mean-gap drop driven by one `swv01` outlier) |
 | On-policy vs off-policy DPO, 39 single-turn pairs each | A: 66 vs 53/72 (p=0.00235). B: 62 vs 53/72 (p=0.00391). **C: 67 vs 65/114 (p=0.7266)** | Format-matched (`0/144` diffs cross-node); **did not replicate on `OOD-C`**. Off-policy fell below SFT on A (`60 → 53`) |
-| Cross-family `Qwen3-8B` on `OOD-C` (114 tasks) | **78 → 83/114 (72.81%, p=0.1797)** | **+16 PASS over `Qwen2.5-7B` DPO**; mean/p90 gap (`27.58% / 55.11%`) beat `Direct ILS` (`29.18% / 75.07%`) |
+| Cross-family `Qwen3-8B` on `OOD-C` (114 tasks) | **78 → 83/114 (72.81%, p=0.1797)** | **+16 PASS over `Qwen2.5-7B` DPO**; feasible mean/p90 gaps (`27.58% / 55.11%`) were lower than `Direct ILS` (`29.18% / 75.07%`) |
+| Llama-3.1-8B on `OOD-C` | **84 → 84/114** (4W/4L, p=1.0), zero FAILs | Mean gap fell from 49.23% to 43.43%. The same `yn2` rush order produced both maxima (1779.66%). DPO passed one more task than Qwen3 DPO (4W/3L, p=1.0) |
 | DPO across three training seeds on `OOD-A` | Llama 85.19% ± 10.24 → 90.74% ± 1.60 | SD 6.4× narrower (`s42` mixed-source). Qwen2.5 SD widened (6.05 → 6.85); Qwen3 mean slipped (82.41% → 81.94%). Descriptive only |
-| Older `v4` template recipe (`OOD-A` / `OOD-C`) | A: 69/72 (SFT & DPO). **C: 108/114 (SFT)** | Exact match to zero-LLM teacher script (`177/186` on A+C; teacher A+B+C = `249/258`) |
+| Older `v4` template recipe (`OOD-A` / `OOD-C`) | A: 69/72 (SFT & DPO). **C: 108/114 (SFT & DPO)** | Both matched the teacher on all 186 tasks on A+C (177 PASS each). Teacher A+B+C = `249/258` |
 | `Qwen2.5-14B` (`OOD-B` & recalibrated `c1` `OOD-C`) | B: 55/72. **C: 33 → 32/114 (`72–74 FAIL`)** | Deliverable/JSON collapse (`71/72` SFT FAILs); `c2` stopped early (disclosed protocol deviation) |
 | Closed-loop refinement vs equal-time ILS on CPU | 60 vs 60/60, then 53 vs 51/59 | Canceled before any NPU training |
+
+The 60-second proof cap excluded 48/162 OOD-C candidates (29.6%), including 46 rush, breakdown or cascade tasks. Results apply to the retained tasks. [Phase 5](training/npu_results/phase5/README_PHASE5.md) discloses the `d0` rerun after partial results revealed a missing SFT merge.
 
 ### Phase 4b · Development-stage checkpoints
 
@@ -90,7 +101,7 @@ The [four-strategy explorer](resched_bench/explorer.py) (`resched-bench explore`
      - *Template distillation vs code-free reasoning*: `v2/v3/v4` SFT trajectories are distilled from a single canonical pure-stdlib teacher solver workflow (`v4`: `242` tasks, `6` unique assistant-flow templates including self-correction). Pairing `3B`/`7B` with the zero-LLM Direct Teacher Template `v4` baseline (`15/15, 0.9921, gap 0.52%`) isolates **solver ceiling** from **LLM multi-turn workflow-execution fidelity** (Base `0%/6.7%` -> SFT `100.0%`, `0` frozen viol / `0` clean FA), while the `192`-episode Pure-LLM Zero-Code matrix evaluates code-free planning.
      - *`DPO == SFT` zero-result & progression caveats*: `v3`, `v4`, and `qwen3b` DPO tie SFT identically at greedy `temp=0` (zero marginal gain over saturated SFT; `v2` demonstrates `+13.33 pp` DPO lift with a `mk03_triple_cascade` trade-off; `v4` DPO used `lora_r=16`, `161.5 MB` to fit 64 GB HBM). `v2 -> v3 -> v4` is an iterative teacher-template and data-scale progression (not an isolated causal ablation); `Base` ran `max_steps=10` vs SFT/DPO `12`, and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
      - The Phase 1 `Qwen3-8B` diagnostic stopped after two SFT tasks. The Phase 2 template fix enabled full Base, SFT and DPO runs. NVIDIA A10 parity applies to the two trained Qwen2.5-7B v4 checkpoints, each with `0/15` differences and `0.0000` score drift vs Ascend A3.
-   - `studio/`, `integrations/opendcai/`, `docs/submission_kit/`: Offline/online workbench, upstream `DataFlow-Agent` fix patch (`52/52` pytest, live PR [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1)) & `OmniaBench` 2.0 exporter, and validated submission kit.
+   - `studio/`, `integrations/opendcai/`, `docs/submission_kit/`: Offline/online workbench, upstream `DataFlow-Agent` fix patch (`52/52` pytest, [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1) awaiting review) & `OmniaBench` 2.0 exporter, and validated submission kit.
 
 ## Quickstart
 

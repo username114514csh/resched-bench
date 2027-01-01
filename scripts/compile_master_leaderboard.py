@@ -340,6 +340,14 @@ def _load_json(path: Path) -> Dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _legacy_reference(row: Dict[str, Any]) -> Optional[int]:
+    """Read the optimal cost from legacy verifier rows, distinct from the baseline cost."""
+    if "ref_J" in row:
+        return row["ref_J"]
+    costs = {k.removesuffix("_objective"): v for k, v in row.items() if k.endswith("_objective")}
+    return costs.get("optimal")
+
+
 def _normalize_taxonomy(raw: Optional[Dict[str, Any]]) -> Dict[str, int]:
     src = raw or {}
     return {cat: int(src.get(cat, 0)) for cat in TRACK81_CATEGORIES}
@@ -425,7 +433,7 @@ def _grade_workspace_dir(
                 "verdict": rd.get("verdict"),
                 "score": round(float(rd.get("score", 0.0)), 6),
                 "objective_value": rd.get("objective_value"),
-                "optimal_objective": rd.get("optimal_objective"),
+                "ref_J": _legacy_reference(rd),
                 "optimality_gap_pct": rd.get("optimality_gap_pct"),
                 "frozen_prefix_violated": frozen_viol,
                 "is_clean_control": is_clean,
@@ -470,7 +478,7 @@ def _aggregate_task_rows(
     beat_ref: List[Dict[str, Any]] = []
     for r in rows:
         aj = r.get("objective_value")
-        rj = r.get("optimal_objective")
+        rj = _legacy_reference(r)
         if aj is not None and rj is not None and aj < rj:
             delta = aj - rj
             signed_gap_pct = round(100.0 * delta / rj, 2) if rj > 0 else 0.0
@@ -552,7 +560,7 @@ def _format_agent_entry(key: str, graded: Dict[str, Any], suite: str) -> Dict[st
     beat_ref: List[Dict[str, Any]] = []
     for t in graded.get("tasks", []):
         aj = t.get("objective_value")
-        rj = t.get("optimal_objective")
+        rj = _legacy_reference(t)
         if aj is not None and rj is not None and aj < rj:
             delta = aj - rj
             beat_ref.append(
@@ -593,7 +601,7 @@ def _format_agent_entry(key: str, graded: Dict[str, Any], suite: str) -> Dict[st
                 "verdict": t["verdict"],
                 "score": t["score"],
                 "agent_J": t.get("objective_value"),
-                "ref_J": t.get("optimal_objective"),
+                "ref_J": _legacy_reference(t),
                 "gap_pct": t.get("optimality_gap_pct"),
                 "failed_checks": t.get("failed_checks", []),
                 "track81_error_category": t.get("track81_error_category"),
@@ -689,7 +697,11 @@ def build_axis1_classical(
         "solvers": rows,
         "hard_oracle_reference": oracle_ref,
         "hard_headroom_checks": hard.get("headroom_checks", {}),
-        "mk03_oracle_cap_note": mk03_oracle,
+        # Keep the public solver result without duplicating the verifier reference.
+        "mk03_oracle_cap_note": (
+            {k: v for k, v in mk03_oracle.items() if not k.endswith("_objective")}
+            if mk03_oracle is not None else None
+        ),
         "mk03_verified_true_optimum": MK03_TRUE_OPTIMUM,
     }
 
@@ -2075,6 +2087,12 @@ def build_cuda_parity_section(repo_root: Path) -> Optional[Dict[str, Any]]:
 
     env = _load_json(env_p)
     audit = _load_json(audit_p)
+    # Use the leaderboard label for the reference field in historical parity metadata.
+    for check in audit.get("parity_checks", {}).values():
+        if "fields_checked" in check:
+            check["fields_checked"] = [
+                "ref_J" if field.endswith("_objective") else field for field in check["fields_checked"]
+            ]
     stage_labels = {"base": "Base-CUDA", "sft": "SFT-v4-CUDA", "dpo": "DPO-v4-CUDA"}
     adapters: Dict[str, Dict[str, Any]] = {}
     for skey, info in audit.get("verified_adapters", {}).items():
@@ -3119,8 +3137,8 @@ def render_markdown(master: Dict[str, Any]) -> str:
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ])
         for r in phase6b["leaderboard"]:
-            mg = f"{r['mean_gap']:.2f}%" if r.get("mean_gap") is not None else "—"
-            mdg = f"{r['median_gap']:.2f}%" if r.get("median_gap") is not None else "—"
+            mg = f"{r['mean_gap_feasible_pct']:.2f}%" if r.get("mean_gap_feasible_pct") is not None else "—"
+            mdg = f"{r['median_gap_feasible_pct']:.2f}%" if r.get("median_gap_feasible_pct") is not None else "—"
             lines.append(
                 f"| {r['arm']} | {r['pass_count']}/{r['n']} | {r['pass_rate']*100:.2f}% | "
                 f"{r['avg_score']:.4f} | {mg} | {mdg} | {r['frozen_viol']} | {r['clean_fa']} |"

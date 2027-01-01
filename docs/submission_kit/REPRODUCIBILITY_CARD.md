@@ -238,7 +238,7 @@ python3 training/eval_gain_report.py \
 
 ## 8. Phase 2 · Train-10 generation and held-out verification
 
-The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **5,042 graded episodes** (1,310 historical + 2,592 in Phase 5 + 1,140 in Phase 6B; 5,186 cumulative incl. 144 Phase 6A), including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
+The [Phase 2 report](../../training/npu_results/v5_phase2/README_PHASE2.md) covers 197 A3 episodes (13 × 15 + a separate two-task canary) and 9.27 card-hours. The [master leaderboard](../../demo_outputs/master_cross_vendor_leaderboard.json) counts **5,384 primary graded episodes** (1,310 historical + 2,592 in Phase 5 + 1,482 in Phase 6B; 5,528 cumulative incl. 144 Phase 6A), including 603 in Phase 1 (378 cross-vendor + 180 A3 + 45 A10). The 12 distinct Phase 1 A3 runs include one 7B Base run shared across `v2`, `v3` and `v4` and one 3B Base run shared across `qwen3b` and `qwen3b_v4`. Counting each once excludes 30 + 15 repeated episode references.
 
 A small public-pack run exercises all four strategies in [explorer.py](../../resched_bench/explorer.py).
 
@@ -286,7 +286,7 @@ Point `BLIND_EVAL_ARCHIVE` at the external archive containing `graded_summary.js
 python scripts/compile_master_leaderboard.py --scratch-dir "$BLIND_EVAL_ARCHIVE"
 ```
 
-Expect **1,310** unique historical `(source_track, agent_id, task_id)` tuples, **2,592** Phase 5 episodes, and **1,140** Phase 6B episodes, for a grand total of **5,042** (**5,186** cumulative incl. 144 Phase 6A replication episodes). Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
+Expect **1,310** unique historical `(source_track, agent_id, task_id)` tuples, **2,592** Phase 5 episodes, and **1,482** Phase 6B episodes, for a grand total of **5,384** (**5,528** cumulative incl. 144 Phase 6A replication episodes). Phase 1 and Phase 2 contribute 603 and 197. The [v6](../../training/npu_results/v6_phase3/README_PHASE3.md), [v7](../../training/npu_results/v7_phase4/README_PHASE4.md), [v8](../../training/npu_results/v8_phase4b/README_PHASE4B.md) and v9 evaluations add 165, 90, 240 and 15. Exclude training rollouts and count each split only through its full evaluation.
 
 Use `rankings[0]` for Unseen-15 and group `per_task` by the [split manifest](../../training/unified_18factory_split_manifest.json) for Val-4 and Test-11. Match `eval_config.adapter_sha256` to each checkpoint. Both Qwen2.5 winners have distinct hashes and used 28 (`top1`) and 39 (`nondom`) pairs. All winners had zero failures, frozen violations and clean false alarms.
 
@@ -319,20 +319,26 @@ python scripts/phase5_stats.py compare \
 | OOD-B, on-policy vs off-policy DPO, N=39 | 62 vs 53/72 | 0.00391 | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_7b_v8_42_offpolicy_to_dpo.json) |
 | OOD-B, 14B vs 7B three-module DPO | 45 vs 62/72 | 1.53e-5, 14B lower | [JSON](../../training/npu_results/phase5/stats/ood_b_qwen25_14b_v8_42_scale_dpo.json) |
 
-Both N=39 arms used `--dpo-single-turn` (no format confound). [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md) (`f32f3ac`) independently retrained the single-turn off-policy arm on a separate Ascend A3 node and reproduced the exact `adapter_model.safetensors` SHA-256 (`f1a8895fec48c31c94b364609ff461136a86bf93b27ef62aae4f371bd9aeabd8`) and `0/144` diffs across OOD-A and OOD-B (144 replication episodes recorded outside the 5,042 primary total; 5,186 cumulative). The closed-loop CPU gate results are in [design 1](../../training/npu_results/phase5/wp3/design1_summary.json) (60 tasks) and [design 2](../../training/npu_results/phase5/wp3/design2_summary.json) (59 tasks) and sit outside the episode total.
+Both N=39 arms used `--dpo-single-turn` (no format confound). [Phase 6A](../../training/npu_results/phase6a/README_PHASE6A.md) (`f32f3ac`) independently retrained the single-turn off-policy arm on a separate Ascend A3 node and reproduced the exact `adapter_model.safetensors` SHA-256 (`f1a8895fec48c31c94b364609ff461136a86bf93b27ef62aae4f371bd9aeabd8`) and `0/144` diffs across OOD-A and OOD-B (144 replication episodes recorded outside the 5,384 primary total; 5,528 cumulative). The closed-loop CPU gate results are in [design 1](../../training/npu_results/phase5/wp3/design1_summary.json) (60 tasks) and [design 2](../../training/npu_results/phase5/wp3/design2_summary.json) (59 tasks) and sit outside the episode total.
 
 ### Phase 6B · Verify `OOD-C` (`114` tasks, `27` new factories)
 
-[Phase 6B](../../training/npu_results/phase6b/README_PHASE6B.md) follows [`preregistration_phase6b.md`](preregistration_phase6b.md) (`c6d8423`, pushed before eval). Recompute any paired result directly from the sanitized `ood_c/` JSONs (both `optimal_objective` and `objective_value` are redacted; `phase6b_sha256_manifest.json` covers all 23 files):
+[Phase 6B](../../training/npu_results/phase6b/README_PHASE6B.md) follows [`preregistration_phase6b.md`](preregistration_phase6b.md) (`c6d8423`, pushed before eval). **13/13 arms complete** × 114 tasks = 1,482 episodes (1,254 Ascend A3 + 228 CPU). The [SHA-256 manifest](../../training/npu_results/phase6b/phase6b_sha256_manifest.json) covers 31 files (13 runs, 16 paired reports, 2 summaries); the directory contains **33 files total** (those 31 hashed files, the manifest, and `README_PHASE6B.md`). Per-task JSONs omit both reference and submitted costs.
+
+All three families have paired seed-42 `v8_nondom_r32` results on A/B/C. Llama-3.1-8B DPO used two disjoint shards (68 + 46 = 114 tasks) with identical SFT and DPO adapter hashes. Count only the merged JSON. Both Llama DPO and Qwen2.5-7B `v4` DPO used Base → SFT → DPO. See [adapter hashes](../../training/npu_results/phase6b/README_PHASE6B.md#evaluation-provenance).
+
+Recompute H1 from the sanitized rows with the same 10,000 factory bootstrap draws and seed used for all 16 contrasts.
 
 ```bash
 python scripts/phase5_stats.py compare \
-  --baseline training/npu_results/phase6b/ood_c/qwen25_7b_sft_v8_nondom_r32_s42.json \
-  --candidate training/npu_results/phase6b/ood_c/qwen25_7b_dpo_v8_nondom_r32_s42.json \
+  --baseline training/npu_results/phase6b/ood_c/qwen25_7b_sft_v8_nondom_r32_s42_ood_c.json \
+  --candidate training/npu_results/phase6b/ood_c/qwen25_7b_dpo_v8_nondom_r32_s42_ood_c.json \
   --seed 2027
 ```
 
-Key `OOD-C` checks: H1 `65 → 67/114` (`p=0.6875`, **not confirmed**; `ΔScore=+0.0336`, CI `[+0.0119, +0.0599]`; mean-gap drop depends on one `swv01` outlier), `N=39` ST `67 vs 65/114` (`p=0.7266`, did not replicate), `Qwen3-8B` `78 → 83/114` (`p=0.1797`), `14B c1` `33 → 32/114` (`71/72` SFT FAILs = deliverable/JSON errors; `c2` early stop disclosed as deviation), and `7B v4 SFT` `108/114` (matching `direct_v4_teacher`).
+Key `OOD-C` checks: H1 `65 → 67/114` (`p=0.6875`, **not confirmed**; `ΔScore=+0.0336`, CI `[+0.0119, +0.0599]`; mean-gap drop depends on one `swv01` outlier), `N=39` ST `67 vs 65/114` (`p=0.7266`, did not replicate), `Qwen3-8B` `78 → 83/114` (`p=0.1797`), `14B c1` `33 → 32/114` (`71/72` SFT FAILs = deliverable/JSON errors; `c2` early stop disclosed as deviation), and `7B v4` SFT and DPO both `108/114` (matching `direct_v4_teacher`).
+
+Llama SFT and DPO both passed `84/114` (`4W/4L`, `p=1.0`). The mean gap fell `49.23% → 43.43%` despite the same single `yn2` rush maximum (1779.66%) in each arm. Llama DPO recorded `19W/2L` against Qwen2.5-7B v8 DPO and `4W/3L` against Qwen3-8B DPO. The 60-second proof cap excluded 48/162 candidates (29.6%).
 
 Lockbox tasks and manifests are held outside the repository. The published JSONs therefore support recomputing the statistics. Regrading the schedules requires the sealed panels.
 

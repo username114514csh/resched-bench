@@ -143,10 +143,14 @@ def test_checkout_historical_totals():
     totals = result["episode_totals"]
     assert result["schema_version"] == "1.3"
     assert totals["total"] == totals["historical_total"] == 1310
-    assert totals["grand_total"] == 1310 + totals["phase5_total"] + totals.get("phase6b_total", 0)
-    if totals.get("phase6b_total"):
-        assert totals["phase6b_total"] == 1140
-        assert totals["grand_total"] == 5042
+    assert totals["phase6b_total"] == 1482
+    assert totals["grand_total"] == 1310 + totals["phase5_total"] + totals["phase6b_total"] == 5384
+    assert totals["phase6b_ascend_a3"] == 1254
+    assert totals["phase6b_cpu_baselines"] == 228
+    assert len(result["phase6b"]["leaderboard"]) == 13
+    assert len(result["phase6b"]["contrasts"]) == 16
+    assert not result["phase6b"]["pending_contrasts"]
+    assert "| Llama 3.1 8B DPO | 84/114 | 73.68% | 0.8844 | 43.43% | 0.00% |" in master.render_markdown(result)
     assert ("## Phase 5" in master.render_markdown(result)) == result["phase5"]["present"]
 
 

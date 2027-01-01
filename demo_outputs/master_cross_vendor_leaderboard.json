@@ -19,12 +19,12 @@
     "phase5_ood_a": 1656,
     "phase5_ood_b": 936,
     "phase5_total": 2592,
-    "phase6b_total": 1140,
+    "phase6b_total": 1482,
     "phase6b_cpu_baselines": 228,
-    "phase6b_ascend_a3": 912,
-    "grand_total": 5042
+    "phase6b_ascend_a3": 1254,
+    "grand_total": 5384
   },
-  "generated_at_utc": "2026-12-31T21:29:32Z",
+  "generated_at_utc": "2027-01-01T10:34:35Z",
   "sources": {
     "heuristic_zoo": "analysis/outputs/heuristic_zoo_leaderboard.json",
     "hard_headroom": "expert_pack/outputs/hard_headroom_report.json",
@@ -218,7 +218,6 @@
       "verdict": "PASS",
       "score": 1.0,
       "objective_value": 3178,
-      "optimal_objective": 3178,
       "optimality_gap_pct": 0.0,
       "solver_status": "FEASIBLE",
       "proven_gap_pct": 9.8175,
@@ -6209,7 +6208,7 @@
             "verdict",
             "score",
             "objective_value",
-            "optimal_objective",
+            "ref_J",
             "optimality_gap_pct",
             "num_steps",
             "frozen_prefix_violated",
@@ -6227,7 +6226,7 @@
             "verdict",
             "score",
             "objective_value",
-            "optimal_objective",
+            "ref_J",
             "optimality_gap_pct",
             "num_steps",
             "frozen_prefix_violated",
@@ -6245,7 +6244,7 @@
             "verdict",
             "score",
             "objective_value",
-            "optimal_objective",
+            "ref_J",
             "optimality_gap_pct",
             "num_steps",
             "frozen_prefix_violated",
@@ -6263,7 +6262,7 @@
             "verdict",
             "score",
             "objective_value",
-            "optimal_objective",
+            "ref_J",
             "optimality_gap_pct",
             "num_steps",
             "frozen_prefix_violated",
@@ -12738,11 +12737,30 @@
     "n": 114,
     "n_factories": 27,
     "episode_totals": {
-      "phase6b_total": 1140,
+      "phase6b_total": 1482,
       "phase6b_cpu_baselines": 228,
-      "phase6b_ascend_a3": 912
+      "phase6b_ascend_a3": 1254
     },
     "leaderboard": [
+      {
+        "arm": "7B v4 DPO",
+        "n": 114,
+        "pass_count": 108,
+        "pass_rate": 0.9473684210526315,
+        "partial_count": 6,
+        "fail_count": 0,
+        "avg_score": 0.9784324561403509,
+        "feasible_count": 114,
+        "gap_count": 114,
+        "mean_gap_feasible_pct": 3.043264035087719,
+        "median_gap_feasible_pct": 0.0,
+        "p90_gap_feasible_pct": 2.25917,
+        "max_gap_feasible_pct": 143.4412,
+        "frozen_viol": 0,
+        "clean_fa": 0,
+        "clean_pass": 27,
+        "clean_count": 27
+      },
       {
         "arm": "7B v4 SFT",
         "n": 114,
@@ -12798,6 +12816,44 @@
         "frozen_viol": 0,
         "clean_fa": 0,
         "clean_pass": 27,
+        "clean_count": 27
+      },
+      {
+        "arm": "Llama 3.1 8B SFT",
+        "n": 114,
+        "pass_count": 84,
+        "pass_rate": 0.7368421052631579,
+        "partial_count": 30,
+        "fail_count": 0,
+        "avg_score": 0.8857938596491228,
+        "feasible_count": 114,
+        "gap_count": 114,
+        "mean_gap_feasible_pct": 49.230440350877195,
+        "median_gap_feasible_pct": 0.0,
+        "p90_gap_feasible_pct": 84.27826999999999,
+        "max_gap_feasible_pct": 1779.661,
+        "frozen_viol": 0,
+        "clean_fa": 0,
+        "clean_pass": 26,
+        "clean_count": 27
+      },
+      {
+        "arm": "Llama 3.1 8B DPO",
+        "n": 114,
+        "pass_count": 84,
+        "pass_rate": 0.7368421052631579,
+        "partial_count": 30,
+        "fail_count": 0,
+        "avg_score": 0.8843701754385965,
+        "feasible_count": 114,
+        "gap_count": 114,
+        "mean_gap_feasible_pct": 43.430300877192984,
+        "median_gap_feasible_pct": 0.0,
+        "p90_gap_feasible_pct": 77.99708000000001,
+        "max_gap_feasible_pct": 1779.661,
+        "frozen_viol": 0,
+        "clean_fa": 0,
+        "clean_pass": 26,
         "clean_count": 27
       },
       {
@@ -13253,6 +13309,151 @@
         "baseline": "Direct v4 teacher",
         "candidate": "7B v4 SFT",
         "primary": false
+      },
+      "ood_c_qwen25_7b_v4_sft_to_v4_dpo": {
+        "n": 114,
+        "pass_a": 108,
+        "pass_b": 108,
+        "b_wins_only": 0,
+        "c_losses_only": 0,
+        "mcnemar_p": 1.0,
+        "b_fac": 0,
+        "c_fac": 0,
+        "factory_sign_p": 1.0,
+        "delta_pass_rate": 0.0,
+        "delta_score": 0.0,
+        "bootstrap": {
+          "n_factories": 27,
+          "n_boot": 10000,
+          "seed": 2027,
+          "delta_pass_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "delta_avg_score_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "baseline": "7B v4 SFT",
+        "candidate": "7B v4 DPO",
+        "primary": false
+      },
+      "ood_c_llama31_8b_v8_sft_to_dpo": {
+        "n": 114,
+        "pass_a": 84,
+        "pass_b": 84,
+        "b_wins_only": 4,
+        "c_losses_only": 4,
+        "mcnemar_p": 1.0,
+        "b_fac": 2,
+        "c_fac": 2,
+        "factory_sign_p": 1.0,
+        "delta_pass_rate": 0.0,
+        "delta_score": -0.0014236842105262992,
+        "bootstrap": {
+          "n_factories": 27,
+          "n_boot": 10000,
+          "seed": 2027,
+          "delta_pass_rate_ci95": [
+            -0.034482758620689655,
+            0.035398230088495575
+          ],
+          "delta_avg_score_ci95": [
+            -0.01677968380327337,
+            0.011480934210526313
+          ]
+        },
+        "baseline": "Llama 3.1 8B SFT",
+        "candidate": "Llama 3.1 8B DPO",
+        "primary": false
+      },
+      "ood_c_qwen25_7b_v8_dpo_to_llama31_8b_dpo": {
+        "n": 114,
+        "pass_a": 67,
+        "pass_b": 84,
+        "b_wins_only": 19,
+        "c_losses_only": 2,
+        "mcnemar_p": 0.00022125244140625,
+        "b_fac": 13,
+        "c_fac": 1,
+        "factory_sign_p": 0.0018310546875,
+        "delta_pass_rate": 0.14912280701754385,
+        "delta_score": 0.08080087719298257,
+        "bootstrap": {
+          "n_factories": 27,
+          "n_boot": 10000,
+          "seed": 2027,
+          "delta_pass_rate_ci95": [
+            0.07842710997442455,
+            0.2222222222222222
+          ],
+          "delta_avg_score_ci95": [
+            0.040405580662393165,
+            0.12473753369272235
+          ]
+        },
+        "baseline": "7B v8 DPO",
+        "candidate": "Llama 3.1 8B DPO",
+        "primary": false
+      },
+      "ood_c_qwen3_8b_v8_dpo_to_llama31_8b_dpo": {
+        "n": 114,
+        "pass_a": 83,
+        "pass_b": 84,
+        "b_wins_only": 4,
+        "c_losses_only": 3,
+        "mcnemar_p": 1.0,
+        "b_fac": 3,
+        "c_fac": 2,
+        "factory_sign_p": 1.0,
+        "delta_pass_rate": 0.008771929824561403,
+        "delta_score": 0.03893157894736854,
+        "bootstrap": {
+          "n_factories": 27,
+          "n_boot": 10000,
+          "seed": 2027,
+          "delta_pass_rate_ci95": [
+            -0.02830188679245283,
+            0.045871559633027525
+          ],
+          "delta_avg_score_ci95": [
+            0.005141150758251562,
+            0.076988375646711
+          ]
+        },
+        "baseline": "Qwen3 8B DPO",
+        "candidate": "Llama 3.1 8B DPO",
+        "primary": false
+      },
+      "ood_c_qwen25_7b_v8_sft_to_llama31_8b_sft": {
+        "n": 114,
+        "pass_a": 65,
+        "pass_b": 84,
+        "b_wins_only": 22,
+        "c_losses_only": 3,
+        "mcnemar_p": 0.00015652179718017578,
+        "b_fac": 14,
+        "c_fac": 1,
+        "factory_sign_p": 0.0009765625,
+        "delta_pass_rate": 0.16666666666666666,
+        "delta_score": 0.11579210526315797,
+        "bootstrap": {
+          "n_factories": 27,
+          "n_boot": 10000,
+          "seed": 2027,
+          "delta_pass_rate_ci95": [
+            0.09433962264150944,
+            0.23636363636363636
+          ],
+          "delta_avg_score_ci95": [
+            0.07110158552631579,
+            0.16259363043478256
+          ]
+        },
+        "baseline": "7B v8 SFT",
+        "candidate": "Llama 3.1 8B SFT",
+        "primary": false
       }
     },
     "pending_contrasts": {},
@@ -13262,11 +13463,14 @@
         "pass_count": {
           "Direct ILS": 27,
           "Direct v4 teacher": 27,
+          "Llama 3.1 8B DPO": 26,
+          "Llama 3.1 8B SFT": 26,
           "14B c1 DPO": 14,
           "14B c1 SFT": 15,
           "7B v8 DPO": 27,
           "7B N39 ST": 27,
           "7B v8 SFT": 27,
+          "7B v4 DPO": 27,
           "7B v4 SFT": 27,
           "Qwen3 8B DPO": 27,
           "Qwen3 8B SFT": 26
@@ -13277,11 +13481,14 @@
         "pass_count": {
           "Direct ILS": 6,
           "Direct v4 teacher": 13,
+          "Llama 3.1 8B DPO": 6,
+          "Llama 3.1 8B SFT": 6,
           "14B c1 DPO": 0,
           "14B c1 SFT": 0,
           "7B v8 DPO": 3,
           "7B N39 ST": 3,
           "7B v8 SFT": 3,
+          "7B v4 DPO": 13,
           "7B v4 SFT": 13,
           "Qwen3 8B DPO": 6,
           "Qwen3 8B SFT": 5
@@ -13292,11 +13499,14 @@
         "pass_count": {
           "Direct ILS": 15,
           "Direct v4 teacher": 23,
+          "Llama 3.1 8B DPO": 16,
+          "Llama 3.1 8B SFT": 17,
           "14B c1 DPO": 8,
           "14B c1 SFT": 9,
           "7B v8 DPO": 10,
           "7B N39 ST": 11,
           "7B v8 SFT": 11,
+          "7B v4 DPO": 23,
           "7B v4 SFT": 23,
           "Qwen3 8B DPO": 16,
           "Qwen3 8B SFT": 12
@@ -13307,11 +13517,14 @@
         "pass_count": {
           "Direct ILS": 22,
           "Direct v4 teacher": 25,
+          "Llama 3.1 8B DPO": 22,
+          "Llama 3.1 8B SFT": 22,
           "14B c1 DPO": 4,
           "14B c1 SFT": 4,
           "7B v8 DPO": 17,
           "7B N39 ST": 16,
           "7B v8 SFT": 17,
+          "7B v4 DPO": 25,
           "7B v4 SFT": 25,
           "Qwen3 8B DPO": 21,
           "Qwen3 8B SFT": 21
@@ -13322,11 +13535,14 @@
         "pass_count": {
           "Direct ILS": 7,
           "Direct v4 teacher": 7,
+          "Llama 3.1 8B DPO": 7,
+          "Llama 3.1 8B SFT": 6,
           "14B c1 DPO": 4,
           "14B c1 SFT": 3,
           "7B v8 DPO": 4,
           "7B N39 ST": 3,
           "7B v8 SFT": 3,
+          "7B v4 DPO": 7,
           "7B v4 SFT": 7,
           "Qwen3 8B DPO": 6,
           "Qwen3 8B SFT": 7
@@ -13337,11 +13553,14 @@
         "pass_count": {
           "Direct ILS": 8,
           "Direct v4 teacher": 13,
+          "Llama 3.1 8B DPO": 7,
+          "Llama 3.1 8B SFT": 7,
           "14B c1 DPO": 2,
           "14B c1 SFT": 2,
           "7B v8 DPO": 6,
           "7B N39 ST": 5,
           "7B v8 SFT": 4,
+          "7B v4 DPO": 13,
           "7B v4 SFT": 13,
           "Qwen3 8B DPO": 7,
           "Qwen3 8B SFT": 7
@@ -13354,11 +13573,14 @@
         "pass_count": {
           "Direct ILS": 11,
           "Direct v4 teacher": 12,
+          "Llama 3.1 8B DPO": 11,
+          "Llama 3.1 8B SFT": 11,
           "14B c1 DPO": 5,
           "14B c1 SFT": 5,
           "7B v8 DPO": 9,
           "7B N39 ST": 7,
           "7B v8 SFT": 8,
+          "7B v4 DPO": 12,
           "7B v4 SFT": 12,
           "Qwen3 8B DPO": 10,
           "Qwen3 8B SFT": 11
@@ -13369,11 +13591,14 @@
         "pass_count": {
           "Direct ILS": 14,
           "Direct v4 teacher": 18,
+          "Llama 3.1 8B DPO": 12,
+          "Llama 3.1 8B SFT": 13,
           "14B c1 DPO": 4,
           "14B c1 SFT": 3,
           "7B v8 DPO": 12,
           "7B N39 ST": 11,
           "7B v8 SFT": 11,
+          "7B v4 DPO": 18,
           "7B v4 SFT": 18,
           "Qwen3 8B DPO": 14,
           "Qwen3 8B SFT": 13
@@ -13384,11 +13609,14 @@
         "pass_count": {
           "Direct ILS": 8,
           "Direct v4 teacher": 13,
+          "Llama 3.1 8B DPO": 8,
+          "Llama 3.1 8B SFT": 7,
           "14B c1 DPO": 3,
           "14B c1 SFT": 4,
           "7B v8 DPO": 6,
           "7B N39 ST": 6,
           "7B v8 SFT": 6,
+          "7B v4 DPO": 13,
           "7B v4 SFT": 13,
           "Qwen3 8B DPO": 8,
           "Qwen3 8B SFT": 8
@@ -13399,11 +13627,14 @@
         "pass_count": {
           "Direct ILS": 25,
           "Direct v4 teacher": 27,
+          "Llama 3.1 8B DPO": 25,
+          "Llama 3.1 8B SFT": 25,
           "14B c1 DPO": 11,
           "14B c1 SFT": 11,
           "7B v8 DPO": 16,
           "7B N39 ST": 15,
           "7B v8 SFT": 15,
+          "7B v4 DPO": 27,
           "7B v4 SFT": 27,
           "Qwen3 8B DPO": 24,
           "Qwen3 8B SFT": 24
@@ -13414,11 +13645,14 @@
         "pass_count": {
           "Direct ILS": 3,
           "Direct v4 teacher": 5,
+          "Llama 3.1 8B DPO": 3,
+          "Llama 3.1 8B SFT": 3,
           "14B c1 DPO": 3,
           "14B c1 SFT": 3,
           "7B v8 DPO": 3,
           "7B N39 ST": 4,
           "7B v8 SFT": 3,
+          "7B v4 DPO": 5,
           "7B v4 SFT": 5,
           "Qwen3 8B DPO": 3,
           "Qwen3 8B SFT": 2
@@ -13429,11 +13663,14 @@
         "pass_count": {
           "Direct ILS": 13,
           "Direct v4 teacher": 15,
+          "Llama 3.1 8B DPO": 13,
+          "Llama 3.1 8B SFT": 12,
           "14B c1 DPO": 3,
           "14B c1 SFT": 3,
           "7B v8 DPO": 10,
           "7B N39 ST": 10,
           "7B v8 SFT": 10,
+          "7B v4 DPO": 15,
           "7B v4 SFT": 15,
           "Qwen3 8B DPO": 13,
           "Qwen3 8B SFT": 12
@@ -13444,11 +13681,14 @@
         "pass_count": {
           "Direct ILS": 11,
           "Direct v4 teacher": 18,
+          "Llama 3.1 8B DPO": 12,
+          "Llama 3.1 8B SFT": 13,
           "14B c1 DPO": 3,
           "14B c1 SFT": 4,
           "7B v8 DPO": 11,
           "7B N39 ST": 12,
           "7B v8 SFT": 12,
+          "7B v4 DPO": 18,
           "7B v4 SFT": 18,
           "Qwen3 8B DPO": 11,
           "Qwen3 8B SFT": 8
