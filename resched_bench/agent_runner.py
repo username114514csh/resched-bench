@@ -29,7 +29,7 @@ from typing import Any, Callable, Collection, Dict, List, Optional, Protocol, Se
 import yaml
 
 from .heuristic_v03 import build_v03_problem, solve_v03
-from .sandbox import ReschedSandboxClient
+from .sandbox import ReschedSandboxClient, ToolResult
 
 FAILURE_CATEGORIES: Tuple[str, ...] = (
     "none",
@@ -83,6 +83,23 @@ class ActionFormatError(ValueError):
 
 class BackendEnvironmentError(RuntimeError):
     """Raised when backend infrastructure (HTTP/API/subprocess/config) fails."""
+
+
+def _tool_feedback(result: ToolResult) -> str:
+    """Keep successful observations intact and retain the exception at the end of tracebacks."""
+    obs = result.observation
+    text = obs if isinstance(obs, str) else json.dumps(obs, ensure_ascii=False)
+    if result.ok:
+        return text
+
+    details = [result.error, text.strip() if obs is not None else None]
+    message = f"ERROR({result.code}): " + "\n".join(filter(None, details))
+    limit = 2000
+    if len(message) > limit:
+        marker = "\n...[truncated]...\n"
+        keep = (limit - len(marker)) // 2
+        message = message[:keep] + marker + message[-keep:]
+    return message
 
 
 def estimate_tokens(text: str) -> int:
@@ -2169,10 +2186,8 @@ class AgentRunner:
                     }
                 )
 
-                obs_val = res.observation if res.ok else f"ERROR({res.code}): {res.error}"
-                obs_str = obs_val if isinstance(obs_val, str) else json.dumps(obs_val, ensure_ascii=False)
                 messages.append({"role": "assistant", "content": action_json_str})
-                messages.append({"role": "tool", "content": obs_str})
+                messages.append({"role": "tool", "content": _tool_feedback(res)})
 
                 if res.is_final:
                     termination_reason = "finished"

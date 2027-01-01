@@ -2,7 +2,30 @@
 
 > **ModelScope AI Open 2027 · Track 8.1 (DCAI@PKU)** — Industrial Manufacturing Disruption Rescheduling Workspace for `Workspace2Dataset` & `Workspace2Bench`.
 
-ReschedBench turns traceable public Job-Shop (OR-Library JSP) and Flexible Job-Shop (Brandimarte FJSP) benchmarks (`18 / 18` SHA-256-verified factories) and explicitly labeled disruption scenarios (machine breakdown, material delay, rush order, compound cascade, order scope change, and clean no-conflict advisory controls) into **bit-for-bit resettable, snapshot-forkable, deterministically replayable, and OR-Tools CP-SAT-verified** long-horizon agent tasks (**`43` total tasks**: `7` legacy `tasks/` + `24` coupled `tasks_v03/` + `12` high-headroom `expert_pack/tasks_hard/`).
+Can an agent spot when a factory schedule needs repair and leave it alone when it doesn't? ReschedBench gives agents production records and an operational notice. An independent verifier checks the revised schedule and change log against hard constraints and an OR-Tools CP-SAT reference. Each workspace supports reset, branching from a snapshot and deterministic replay.
+
+| Scope | Coverage |
+| --- | --- |
+| **43 public tasks** | 7 in `tasks/`, 24 in `tasks_v03/` and 12 in `expert_pack/tasks_hard/` across 18 SHA-256-verified OR-Library JSP and Brandimarte FJSP factories |
+| **258 sealed evaluation tasks** | OOD-A (72), OOD-B (72) and OOD-C (114) cover **59 new factories**, bringing the total to **77 distinct factories** |
+| **5,384 primary graded episodes** | **5,528 cumulative episodes** include 144 separate cross-node reproductions |
+
+## Quickstart
+
+**[Offline Studio preview](studio/static_studio.html)** · Open the HTML file from your checkout in a browser to inspect schedules and replay traces. No server or installation is required.
+
+For a verifier/harness smoke demo, run the following from the repository root. The PASS branch copies the reference solution. The FAIL branch deliberately moves a frozen operation. Neither branch is an autonomous agent solve.
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/run_demo.py
+```
+
+## Three findings from the sealed evaluations
+
+1. **H1 remains unconfirmed.** On-policy DPO increased Qwen2.5-7B PASS counts from 60 to 66 of 72 on OOD-A (p=0.1094) and from 65 to 67 of 114 on OOD-C (p=0.6875). Neither difference reached statistical significance.
+2. **The v4 template set a ceiling of 108/114 on OOD-C.** SFT and DPO matched the direct teacher on every task. This measures how faithfully the models executed the teacher's workflow.
+3. **Qwen2.5-14B suffered format collapse.** On OOD-C, 71 of 72 `c1` SFT failures involved missing or invalid deliverables (43) or malformed JSON (28). The [agent runner](resched_bench/agent_runner.py) now returns bounded sandbox tracebacks and schema issues for retries. The reported runs predate this fix, so its effect on PASS rates is unknown.
 
 ## Final Ascend A3 results
 
@@ -65,6 +88,8 @@ The [four-strategy explorer](resched_bench/explorer.py) (`resched-bench explore`
 
 ## Key Properties
 
+The public packs cover machine breakdowns, material delays, rush orders, compound disruptions, order scope changes and clean advisories that require no schedule edits.
+
 1. **Strict Public/Private Split & Hardened Sandbox**:
    - `public_workspace/` (agent-visible): `orders.csv`, `machines.json`, `operations.csv`, `baseline_schedule.csv`, `disruption_notice.md`, `policies.yaml` (plus v0.3/v0.4 `shipping_slots.csv`, `inventory_lots.csv`, `maintenance_log.json`).
    - `private_eval/` (evaluator-only): `task_spec.json`, `reference_solution.json` (provenance SHA-256, `S*`, `J*`, `J_0`, solver metadata).
@@ -101,12 +126,11 @@ The [four-strategy explorer](resched_bench/explorer.py) (`resched-bench explore`
      - *Template distillation vs code-free reasoning*: `v2/v3/v4` SFT trajectories are distilled from a single canonical pure-stdlib teacher solver workflow (`v4`: `242` tasks, `6` unique assistant-flow templates including self-correction). Pairing `3B`/`7B` with the zero-LLM Direct Teacher Template `v4` baseline (`15/15, 0.9921, gap 0.52%`) isolates **solver ceiling** from **LLM multi-turn workflow-execution fidelity** (Base `0%/6.7%` -> SFT `100.0%`, `0` frozen viol / `0` clean FA), while the `192`-episode Pure-LLM Zero-Code matrix evaluates code-free planning.
      - *`DPO == SFT` zero-result & progression caveats*: `v3`, `v4`, and `qwen3b` DPO tie SFT identically at greedy `temp=0` (zero marginal gain over saturated SFT; `v2` demonstrates `+13.33 pp` DPO lift with a `mk03_triple_cascade` trade-off; `v4` DPO used `lora_r=16`, `161.5 MB` to fit 64 GB HBM). `v2 -> v3 -> v4` is an iterative teacher-template and data-scale progression (not an isolated causal ablation); `Base` ran `max_steps=10` vs SFT/DPO `12`, and `v4` was engineered after inspecting `v3` Unseen-15 diagnostics (zero Train/Val/Test factory overlap, reused dev-eval suite).
      - The Phase 1 `Qwen3-8B` diagnostic stopped after two SFT tasks. The Phase 2 template fix enabled full Base, SFT and DPO runs. NVIDIA A10 parity applies to the two trained Qwen2.5-7B v4 checkpoints, each with `0/15` differences and `0.0000` score drift vs Ascend A3.
-   - `studio/`, `integrations/opendcai/`, `docs/submission_kit/`: Offline/online workbench, upstream `DataFlow-Agent` fix patch (`52/52` pytest, [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1) awaiting review) & `OmniaBench` 2.0 exporter, and validated submission kit.
+   - `studio/`, `integrations/opendcai/`, `docs/submission_kit/`: Offline/online workbench, upstream `DataFlow-Agent` fix patch (`52/52` pytest, [OpenDCAI/DataFlow-Agent#1](https://github.com/OpenDCAI/DataFlow-Agent/pull/1) submitted, awaiting review) & `OmniaBench` 2.0 exporter, and validated submission kit.
 
-## Quickstart
+## Calibration and verification
 
 ```bash
-python -m pip install -e ".[dev]"
 resched-bench calibrate --all tasks
 resched-bench calibrate --all tasks_v03
 resched-bench calibrate --all expert_pack/tasks_hard

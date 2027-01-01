@@ -213,6 +213,29 @@ def test_mock_clean_control_false_alarm_detection() -> None:
     assert ep["failure_attribution"]["sub_reason"] == "clean_control_false_alarm"
 
 
+def test_tool_feedback_preserves_bounded_traceback_and_schema_issues() -> None:
+    feedback = []
+
+    def submit(messages, tool_schemas):
+        feedback.extend(m["content"] for m in messages if m["role"] == "tool")
+        return {"thought": "Submit", "tool": "finish", "args": {"answer": "Done"}}
+
+    backend = MockScriptedBackend([
+        {"thought": "Inspect", "tool": "list_files", "args": {}},
+        {"thought": "Run", "tool": "run_python", "args": {"code": "print('x' * 2500)\n1 / 0"}},
+        {"thought": "Check", "tool": "check_schema", "args": {}},
+        submit,
+    ])
+    AgentRunner().run_episode(TASKS_DIR / "ft06_breakdown", backend, max_steps=4)
+    files, traceback, schema = feedback
+    assert "baseline_schedule.csv" in json.loads(files)
+    assert traceback.startswith("ERROR(1): exit=1")
+    assert len(traceback) <= 2000
+    assert "ZeroDivisionError" in traceback
+    assert schema.startswith("ERROR(4001):") and "None" not in schema
+    assert "missing revised_schedule.csv" in schema and "missing change_log.json" in schema
+
+
 def test_mock_dead_loop_detection() -> None:
     task_dir = TASKS_DIR / "ft06_breakdown"
     backend = MockScriptedBackend(

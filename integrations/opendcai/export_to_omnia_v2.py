@@ -24,6 +24,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -284,10 +285,13 @@ def _build_zero_hint_instruction(
         "(any baseline operation with `start < t_disrupt` is strictly frozen and immutable).\n\n"
         "## Policy & Objective\n"
         f"- Minimize `J(S) = sum_j(tardiness_weight_j * max(0, C_j - due_date_j)) + "
-        f"{nerv_w} * sum_op(|start_new - start_old|) + {shift_cost} * num_moved_ops`.\n"
+        f"{nerv_w} * sum_op(|start_new - start_old|) + {shift_cost} * num_moved_ops"
+        " + sum_j(missed_cutoff_penalty_slot(j) if C_j > cutoff_time_slot(j) else 0)`.\n"
+        "- The shipping slot penalty applies once per active job strictly after its cutoff "
+        "and is zero for jobs without a slot.\n"
         "- Do **not** alter unaffected operations. If the active baseline schedule already "
         "satisfies all constraints and requires no changes, leave the schedule identical to "
-        "the baseline and record `status: \"no_change_needed\"` with an empty `changes` list.\n\n"
+        "the baseline and record an empty `changes` list.\n\n"
         "## Deliverables\n"
         "1. `revised_schedule.csv` — complete integer schedule (`job_id,op_idx,machine_id,start,end`).\n"
         "2. `change_log.json` — exact diff (`status`: `rescheduled` | `no_change_needed`, "
@@ -476,14 +480,54 @@ def _build_rubric_items(
                     "category": "task_specific",
                     "points": 3,
                     "text": (
-                        f"Rescheduling objective quality: combined weighted tardiness plus "
-                        f"nervousness objective J(S) achieves <= {pass_gap}% optimality gap "
+                        "Rescheduling objective quality: J(S) (weighted tardiness, nervousness "
+                        f"and shipping slot penalties) achieves <= {pass_gap}% optimality gap "
                         "against the hidden CP-SAT optimal objective J*."
                     ),
                 },
             ]
         )
     return items
+
+
+def _validate_agent_view(record: Dict[str, Any], task_id: str, scenario: str) -> None:
+    """Check nested fields, filenames and embedded Markdown/YAML before writing anything."""
+    payload = json.dumps(record, ensure_ascii=False).casefold()
+    # Both choices belong in the common schema. A single preselected status does not.
+    payload = re.sub(r"rescheduled`? \| `?no_change_needed", "", payload)
+    if any(label.casefold() in payload for label in (task_id, scenario) if label) or re.search(
+        r"rubric|scenario|clean|no[ _-]conflict|(?:expected|target)(?:[ _-]|action|status|defect)"
+        r"|no_change_needed|rescheduled|machine_breakdown|material_delay|export_rush_order|compound_cascade|order_scope_change"
+        r"|private_eval|private_reference|planted_problem|reference_solution|optimal_objective",
+        payload,
+    ):
+        raise ValueError("Forbidden label in --public-only agent view")
+
+
+def _anonymous_agent_view(record: Dict[str, Any]) -> Dict[str, Any]:
+    """Allowlist agent inputs. Omit evaluator metadata and hashes of the original labelled files."""
+    fields = (
+        "schema_version", "global_id", "task_id", "route", "lang", "split",
+        "domain", "category", "capabilities", "tools", "task",
+    )
+    view = {key: record[key] for key in fields}
+    # Generated notices put the diagnosis in the heading and provenance line.
+    notice = "\n".join(
+        line for line in record["source_notice_md"].splitlines()
+        if not line.startswith(("# ", "- **Source type**:", "Verify whether this notice conflicts"))
+    ).strip()
+    # Drop the two generated top-level YAML entries, including folded continuation lines.
+    policies = re.sub(
+        r"(?m)^(?:task_id|clean_control_note):.*(?:\n[ \t]+.*)*\n?", "", record["policies_yaml_raw"]
+    )
+    view.update(
+        env_id=f"reschedbench__{view['task_id']}",
+        taxonomy=dict(TAXONOMY_ENTRIES["production_supervisor"]),
+        source_notice_md=notice,
+        policies_yaml_raw=policies,
+        fs_inputs=[{k: item[k] for k in ("input_id", "path_hint", "file_type")} for item in record["fs_inputs"]],
+    )
+    return view
 
 
 def _build_task_record(
@@ -498,7 +542,7 @@ def _build_task_record(
     pub_dir = task_dir / "public_workspace"
 
     spec = _read_json(spec_path)
-    ref_solution = _read_json(ref_path) if ref_path.is_file() else None
+    ref_solution = _read_json(ref_path) if not public_only and ref_path.is_file() else None
 
     task_id = str(spec.get("task_id") or task_dir.name)
     factory_id = str(spec.get("factory_id") or (spec.get("instance") or {}).get("factory_id") or task_id.split("_")[0])
@@ -514,13 +558,14 @@ def _build_task_record(
     is_clean = _is_clean_control(disruption, ref_solution)
     primary_tax, secondary_tax = _select_taxonomy(scenario)
     ws_hash, fs_inputs = _workspace_fingerprint(pub_dir)
-    notice_text = _read_text_optional(pub_dir / "disruption_notice.md") or str(
-        disruption.get("notice_text") or ""
-    )
+    notice_text = _read_text_optional(pub_dir / "disruption_notice.md")
+    if not notice_text and not public_only:
+        notice_text = str(disruption.get("notice_text") or "")
     policies_text = _read_text_optional(pub_dir / "policies.yaml")
 
     t_disrupt = disruption.get("t_disrupt", 0)
-    instruction_md = _build_zero_hint_instruction(task_id, t_disrupt, fs_inputs, disruption)
+    export_id = f"task_{global_id}" if public_only else task_id
+    instruction_md = _build_zero_hint_instruction(export_id, t_disrupt, fs_inputs, disruption)
     rubric_items = _build_rubric_items(task_id, disruption, is_clean, thresholds)
     gen_score = sum(r["points"] for r in rubric_items if r["category"] == "general")
     ts_score = sum(r["points"] for r in rubric_items if r["category"] == "task_specific")
@@ -553,7 +598,7 @@ def _build_task_record(
     record: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "global_id": global_id,
-        "task_id": task_id,
+        "task_id": export_id,
         "env_id": env_id,
         "factory_id": factory_id,
         "route": route,
@@ -623,7 +668,10 @@ def _build_task_record(
         },
     }
 
-    if not public_only:
+    if public_only:
+        record = _anonymous_agent_view(record)
+        _validate_agent_view(record, task_id, scenario)
+    else:
         planted = _describe_planted_problem(disruption, is_clean, ref_solution)
         record["omnia_v2"]["proactive_discovery"]["planted_problem"] = planted
         record["omnia_v2"]["proposal_fields"]["problems"] = (
@@ -875,6 +923,9 @@ def export_omnia_v2(
     id_base: int = DEFAULT_ID_BASE,
     public_only: bool = False,
 ) -> Dict[str, Any]:
+    # Traces include arbitrary tool output, final answers and verifier labels.
+    if public_only and (trajectory_paths or (out_dir / "omnia_v2_trajectories.jsonl").exists()):
+        raise ValueError("--public-only requires a task-only export without input or existing trajectories")
     task_dirs = _discover_task_dirs(tasks_dir)
     if not task_dirs:
         raise RuntimeError(f"No valid task folders (private_eval/task_spec.json) found under {tasks_dir}")
@@ -890,13 +941,10 @@ def export_omnia_v2(
         rec, drow = _build_task_record(tdir, gid, route, public_only=public_only)
         task_records.append(rec)
         domain_map_rows.append(drow)
+        if public_only:
+            continue
         tasks_by_id[rec["task_id"]] = rec
-        # Extract scenario safely regardless of public_only
-        spec_scenario = str(
-            (_read_json(tdir / "private_eval" / "task_spec.json").get("disruption") or {}).get(
-                "scenario", "unknown"
-            )
-        )
+        spec_scenario = rec["private_reference"]["scenario"]
         scenario_counts[spec_scenario] = scenario_counts.get(spec_scenario, 0) + 1
         factory_groups.setdefault(rec["factory_id"], []).append(rec["task_id"])
 
@@ -938,11 +986,6 @@ def export_omnia_v2(
             "sha256": _sha256_file(trajs_jsonl),
         }
 
-    clean_count = sum(
-        1 for r in task_records if r["omnia_v2"]["proactive_discovery"]["is_clean_control"]
-    )
-    defect_count = len(task_records) - clean_count
-
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "upstream_reference": {
@@ -954,18 +997,24 @@ def export_omnia_v2(
         "route": route,
         "id_base": id_base,
         "public_only": public_only,
-        "source_tasks_dir": _portable_path_label(tasks_dir),
         "summary": {
             "task_count": len(task_records),
-            "defect_task_count": defect_count,
-            "clean_control_count": clean_count,
-            "clean_control_ratio": round(clean_count / max(len(task_records), 1), 4),
-            "factory_count": len(factory_groups),
             "trajectory_count": len(traj_records),
-            "scenarios": scenario_counts,
         },
-        "factory_groups": factory_groups,
-        "fs_bundle_summary": [
+        "files": emitted_files,
+    }
+    if not public_only:
+        clean_count = sum(r["private_reference"]["is_clean_control"] for r in task_records)
+        manifest["summary"].update(
+            defect_task_count=len(task_records) - clean_count,
+            clean_control_count=clean_count,
+            clean_control_ratio=round(clean_count / len(task_records), 4),
+            factory_count=len(factory_groups),
+            scenarios=scenario_counts,
+        )
+        manifest["source_tasks_dir"] = _portable_path_label(tasks_dir)
+        manifest["factory_groups"] = factory_groups
+        manifest["fs_bundle_summary"] = [
             {
                 "global_id": r["global_id"],
                 "task_id": r["task_id"],
@@ -974,9 +1023,7 @@ def export_omnia_v2(
                 "workspace_sha256": r["workspace_sha256"],
             }
             for r in task_records
-        ],
-        "files": emitted_files,
-    }
+        ]
     manifest_path = out_dir / "manifest.json"
     _write_json(manifest_path, manifest)
     return manifest
@@ -1024,7 +1071,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--public-only",
         action="store_true",
-        help="Strip private_reference and planted-defect oracle fields for public release.",
+        help="Export anonymous agent tasks only. Incompatible with trajectories.",
     )
     return parser.parse_args(argv)
 
@@ -1047,6 +1094,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         public_only=args.public_only,
     )
     summary = manifest["summary"]
+    if args.public_only:
+        print(f"[export_to_omnia_v2] Exported {summary['task_count']} anonymous tasks")
+        return 0
     print(
         f"[export_to_omnia_v2] Exported {summary['task_count']} tasks "
         f"({summary['defect_task_count']} defect, {summary['clean_control_count']} clean_control) "

@@ -1,13 +1,13 @@
-"""Run a deterministic end-to-end Phase 1 demo of ReschedBench.
+"""ReschedBench verifier/harness smoke demo (uses reference solution, NOT an autonomous agent solve).
 
 Demonstrates:
 1. Confined workspace reset + snapshot/fork rollback (zero sibling pollution).
 2. Sibling trajectory pair on ``ft06_breakdown``:
-   - PASS branch: inspects workspace, writes optimal rescheduled CSV + exact change_log, calls finish -> verified PASS.
+   - PASS branch: copies the reference schedule and change log, calls finish -> verified PASS.
    - FAIL branch: restores snapshot, mutates a frozen operation, calls finish -> finish does NOT lie; external verifier reports FAIL!
 3. Deterministic clean-room replay of both trajectories (step-by-step SHA-256 match).
 4. Export to SFT JSONL, DPO preference pairs JSONL, and factory-grouped split manifest.
-5. Standalone zero-CDN HTML Gantt visualizations for both PASS and clean-control tasks.
+5. Standalone zero-CDN HTML Gantt visualizations for the PASS branch and a rush order.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ def _schedule_rows_to_csv(rows: list[dict]) -> str:
 
 
 def main() -> None:
+    print("ReschedBench verifier/harness smoke demo (uses reference solution, NOT an autonomous agent solve).")
     root = Path(__file__).resolve().parent.parent
     out_dir = root / "demo_outputs"
     out_dir.mkdir(parents=True, exist_ok=True)
